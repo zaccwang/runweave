@@ -4,7 +4,7 @@ import {addTrace} from './trace-store.mjs';
 import {remoteSolve} from './peer.mjs';
 import {ROUTE_ORIGIN} from './peer-config.mjs';
 import {workHeadwind} from './weather.mjs';
-import {describeMode,quickRoutePresentation,comparisonRows,inspectDistance,phasePresentation} from './ui-presentation.mjs';
+import {describeMode,quickRoutePresentation,comparisonRows,inspectDistance,phasePresentation,routeBounds,profilePlot,profileDistanceAtPoint} from './ui-presentation.mjs';
 
 import {decodeGraph,nearest,normalizePlan} from './engine.mjs';
 const $=id=>document.getElementById(id);
@@ -18,12 +18,12 @@ let regionId=DEFAULT_REGION,regionEpoch=0,oriDefault=null,workerTimer=null;
 export function getRegionId(){return regionId;}
 let mode='tempo',phases=structuredClone(modePresets.tempo),g,worker,ready=false,busy=false,start=-1,result=null,selected=0,reqId=0,view={x:0,y:0,scale:.1},dirty=true;
 const canvas=$('map'),ctx=canvas.getContext('2d'),profile=$('elevation');
-let inspectionRoute=null,inspectionDistance=null,viewKind='region';
+let inspectionRoute=null,inspectionDistance=null,viewKind='region',showAlternatives=false;
 const phaseNames=['Warm-up','Easy run','Tempo','Hill work','Interval','Recovery','Cool-down'];
 const parsePace=value=>{let m=String(value).trim().match(/^(\d{1,2}):(\d{2})$/);return m&&Number(m[2])<60?Number(m[1])+Number(m[2])/60:NaN;};
 export function request(){return {regionId,mode,start,budget:Number($('budget').value),phases:phases.map(p=>({...p,pace:parsePace(p.pace)}))}}
 function status(t,error=false){$('status').textContent=t;$('status').classList.toggle('error',error)}
-function invalidate(){$('exampleNotice').hidden=true;window.dispatchEvent(new Event('runweave-context-change'));if(ready)$('generate').textContent='Generate routes';dirty=true;result=null;selected=0;reqId++;busy=false;$('download').disabled=true;renderResults();draw();}
+function invalidate(){$('exampleNotice').hidden=true;window.dispatchEvent(new Event('runweave-context-change'));if(ready)$('generate').textContent='Generate routes';dirty=true;result=null;selected=0;showAlternatives=false;reqId++;busy=false;$('download').disabled=true;renderResults();draw();}
 function updateSummary(){
   let planned=phases.reduce((s,p)=>s+Number(p.minutes),0),km=phases.reduce((s,p)=>s+Number(p.minutes)/parsePace(p.pace),0);
   $('plannedKm').innerHTML=Number.isFinite(km)?km.toFixed(2)+' <em>km</em>':'—';
@@ -81,7 +81,7 @@ function setStart(n,snap=0,preset=''){
 export function launch(){
  if(!ready||busy||!g||start<0)return;
  try{normalizePlan(request())}catch(e){status(e.message,true);return;}
- busy=true;dirty=false;result=null;routeSource='Local worker';renderResults();$('generate').disabled=true;$('generate').textContent='Finding loops…';status('Searching local road network…');
+ busy=true;dirty=false;result=null;showAlternatives=false;routeSource='Local worker';renderResults();draw();$('generate').disabled=true;$('generate').textContent='Finding loops…';status('Searching local road network…');
  worker.postMessage({type:'generate',id:++reqId,req:request()});
 }
 $('generate').onclick=launch;
@@ -122,7 +122,7 @@ function trace(c,r,project,from=0,to=r.length){
 }
 function currentInspection(r=result?.routes[selected]){return inspectionRoute===r?inspectDistance(r,inspectionDistance):null;}
 function draw(){
- const {w,h,c}=resolution(canvas);c.fillStyle='#e9efe9';c.fillRect(0,0,w,h);
+ const {w,h,c}=resolution(canvas);c.fillStyle='#f0f3ee';c.fillRect(0,0,w,h);
  if(!g)return;
  const project=(x,y)=>point(x,y,w,h);
  const [minX,maxY]=unpoint(-8,-8,w,h),[maxX,minY]=unpoint(w+8,h+8,w,h);
@@ -136,24 +136,24 @@ function draw(){
     c.moveTo(ax,ay);c.lineTo(...project(g.x[v],g.y[v]));
    }
   }
-  c.lineWidth=cls===2?2.4:cls===3?1.3:cls===1?1.05:.65;
-  c.strokeStyle=cls===2?'#bdc7bd':cls===3?'#fff':cls===1?'#9dc1a7':'#d0dad1';c.stroke();
+  c.lineWidth=cls===2?2.2:cls===3?1.4:cls===1?1:.65;
+  c.strokeStyle=cls===2?'#becabe':cls===3?'#fff':cls===1?'#aec7b1':'#d4ddd3';c.stroke();
  }
  if(view.scale>.065){
-  c.fillStyle='#6b7e71';c.font='10px system-ui';c.textAlign='center';let occupied=[];
+  c.fillStyle='#63776b';c.font='11px system-ui';c.textAlign='center';let occupied=[];
   for(const l of g.meta.labels){
-   const [x,y]=project(l.x,l.y);if(x<40||x>w-40||y<40||y>h-35||occupied.some(p=>Math.hypot(x-p[0],y-p[1])<100))continue;occupied.push([x,y]);c.save();c.strokeStyle='#edf3eb';c.lineWidth=3;c.strokeText(l.name,x,y);c.fillText(l.name,x,y);c.restore();
+   const [x,y]=project(l.x,l.y);if(x<40||x>w-40||y<40||y>h-35||occupied.some(p=>Math.hypot(x-p[0],y-p[1])<100))continue;occupied.push([x,y]);c.save();c.strokeStyle='#f0f3ee';c.lineWidth=3;c.strokeText(l.name,x,y);c.fillText(l.name,x,y);c.restore();
   }
  }
  c.lineCap='round';c.lineJoin='round';
  if(result?.routes.length){
-  for(let j=0;j<result.routes.length;j++)if(j!==selected){c.lineWidth=2.2;c.strokeStyle='#789b9388';c.setLineDash([5,4]);trace(c,result.routes[j],project);}
+  if(showAlternatives)for(let j=0;j<result.routes.length;j++)if(j!==selected){c.lineWidth=2.2;c.strokeStyle='#6e8c8199';c.setLineDash([5,4]);trace(c,result.routes[j],project);}
   c.setLineDash([]);
   const r=result.routes[selected],inspected=currentInspection(r);
-  c.strokeStyle='#fff';c.lineWidth=8;trace(c,r,project);
+  c.strokeStyle='#fff';c.lineWidth=9;trace(c,r,project);
   for(const [i,p] of r.phases.entries()){
    const active=inspected?.phaseIndex===i;
-   c.lineWidth=active?7:4.8;c.strokeStyle=colors[p.kind];c.globalAlpha=inspected&&!active ? .38 : 1;
+   c.lineWidth=active?7:5.4;c.strokeStyle=colors[p.kind];c.globalAlpha=inspected&&!active ? .38 : 1;
    trace(c,r,project,p.from,p.to);c.globalAlpha=1;
   }
   c.strokeStyle='#fff';c.lineWidth=1.5;c.fillStyle='#e68b38';for(const d of r.hits){const [x,y]=project(...interp(r,d));c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill();c.stroke();}
@@ -181,12 +181,28 @@ function resetView(){viewKind='region';if(!g){draw();return;}const [a,c,b,d]=g.m
 function fitRoutes(){
  if(!result?.routes.length){resetView();return;}
  viewKind='fit';
- let xs=[],ys=[];for(const r of result.routes)for(const node of r.nodes){xs.push(g.x[node]);ys.push(g.y[node]);}
- let a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+ const bounds=routeBounds(showAlternatives?result.routes:[result.routes[selected]],g.x,g.y);
+ if(!bounds){resetView();return;}
+ const {minX:a,maxX:b,minY:c,maxY:d}=bounds;
  view={x:(a+b)/2,y:(c+d)/2,scale:Math.max(.01,Math.min((canvas.clientWidth-115)/Math.max(200,b-a),(canvas.clientHeight-105)/Math.max(200,d-c)))};
  draw();
 }
 $('fit').onclick=fitRoutes;$('reset').onclick=resetView;
+function syncMapControls(){
+ const n=result?.routes.length??0;
+ $('showAlternatives').disabled=n<2;
+ $('showAlternatives').setAttribute('aria-pressed',String(n>1&&showAlternatives));
+ $('showAlternatives').textContent=n>1&&showAlternatives?'Hide alternatives':'Show alternatives';
+ $('alternativeLegend').hidden=!(n>1&&showAlternatives);
+ $('mapTitle').textContent=n?'Route '+String.fromCharCode(65+selected):'Your running loop';
+}
+function drawSelection(){
+ if(viewKind==='fit')fitRoutes();else draw();
+}
+$('showAlternatives').onclick=()=>{
+ if((result?.routes.length??0)<2)return;
+ showAlternatives=!showAlternatives;syncMapControls();drawSelection();
+};
 function changeZoom(f,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
  viewKind='manual';const before=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.scale=Math.min(1.2,Math.max(.02,view.scale*f));const after=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.x+=before[0]-after[0];view.y+=before[1]-after[1];draw();
 }
@@ -208,18 +224,25 @@ canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return
 canvas.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null;});
 canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;let moved=drag.moved;drag=null;if(moved||!g)return;const rect=canvas.getBoundingClientRect(),p=unpoint(e.clientX-rect.left,e.clientY-rect.top,canvas.clientWidth,canvas.clientHeight),n=nearest(g,...p);if(n.distance>350){status('No mapped path within 350 m. Choose a point closer to the network.',true);return;}setStart(n.node,n.distance);});
 canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')changeZoom(1.35);else if(e.key==='-')changeZoom(1/1.35);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();viewKind='manual';view.x+=e.key==='ArrowLeft'?-60/view.scale:e.key==='ArrowRight'?60/view.scale:0;view.y+=e.key==='ArrowUp'?60/view.scale:e.key==='ArrowDown'?-60/view.scale:0;draw();}});
-function mini(el,r){
- const {w,h,c}=resolution(el),xs=r.nodes.map(n=>g.x[n]),ys=r.nodes.map(n=>g.y[n]),a=Math.min(...xs),b=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),s=Math.min((w-18)/Math.max(1,b-a),(h-14)/Math.max(1,hi-lo));
+function mini(el,r,bounds){
+ const {w,h,c}=resolution(el);
+ c.clearRect(0,0,w,h);
+ if(!bounds||w<18||h<18)return;
+ const {minX:a,maxX:b,minY:lo,maxY:hi}=bounds,s=Math.min((w-16)/Math.max(1,b-a),(h-14)/Math.max(1,hi-lo));
  const project=(x,y)=>[(x-(a+b)/2)*s+w/2,((lo+hi)/2-y)*s+h/2];
- c.lineWidth=2.2;c.lineCap='round';c.lineJoin='round';for(const p of r.phases){c.strokeStyle=colors[p.kind];trace(c,r,project,p.from,p.to);}
+ c.lineWidth=4.4;c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round';trace(c,r,project);
+ c.lineWidth=2.6;for(const p of r.phases){c.strokeStyle=colors[p.kind];trace(c,r,project,p.from,p.to);}
+ const [sx,sy]=project(g.x[r.nodes[0]],g.y[r.nodes[0]]);
+ c.beginPath();c.arc(sx,sy,3,0,Math.PI*2);c.fillStyle='#235449';c.fill();c.strokeStyle='#fff';c.lineWidth=1.25;c.stroke();
 }
 let activeWeather=null,weatherLabel='',routeSource='Local worker';
 export function setWeatherWindow(w,label=''){activeWeather=w;weatherLabel=w?label:'';renderResults();draw();}
-export function chooseWindRoute(){if(!activeWeather||!result?.routes.length)return;selected=result.routes.reduce((best,r,i)=>workHeadwind(r,g,activeWeather)<workHeadwind(result.routes[best],g,activeWeather)?i:best,0);renderResults();draw();}
+export function chooseWindRoute(){if(!activeWeather||!result?.routes.length)return;selected=result.routes.reduce((best,r,i)=>workHeadwind(r,g,activeWeather)<workHeadwind(result.routes[best],g,activeWeather)?i:best,0);renderResults();drawSelection();}
 export function getPublicPlan(){const r=request();let plan;try{plan=normalizePlan(r)}catch(e){return {ok:false,regionId,reason:e.message}};return {ok:true,regionId,mode:r.mode,budget:r.budget,phases:r.phases.map(({kind,minutes,pace})=>({kind,minutes,pace})),targetKm:plan.target/1000,routeSource,routes:result?.routes.map(r=>({km:r.length/1000,minutes:r.estimatedMinutes,ascentM:r.gain,workSignals:r.focusSignals}))??[],peer:ROUTE_ORIGIN,limitations:'No exact origin, history, or raw GPX is included. No live road information.'};}
 function renderResults({focusSelected=false}={}){
  const holder=$('routes'),target=$('routeTarget'),explain=$('rankExplanation');
  const restoreFocus=focusSelected||holder.contains(document.activeElement);
+ syncMapControls();
  holder.replaceChildren();target.hidden=true;explain.textContent='';$('rankDetails').hidden=true;
  $('comparisonPanel').hidden=true;$('comparisonLink').hidden=true;$('comparisonTable').replaceChildren();$('computeInfo').textContent='';$('routeWeather').hidden=true;$('routeWeather').textContent='';
  $('windPick').disabled=!(activeWeather&&result?.routes.length);
@@ -240,6 +263,7 @@ function renderResults({focusSelected=false}={}){
   $('routeWeather').textContent='Headwind estimate · '+weatherLabel;
   $('routeWeather').hidden=false;
  }
+ const previewBounds=routeBounds(result.routes,g.x,g.y);
  result.routes.forEach((r,i)=>{
   const el=document.createElement('button');el.type='button';el.className='route'+(selected===i?' active':'');el.setAttribute('aria-pressed',String(selected===i));
   const view=quickRoutePresentation(r,mode);
@@ -247,20 +271,20 @@ function renderResults({focusSelected=false}={}){
   const routeName=document.createElement('span');routeName.textContent='Route '+String.fromCharCode(65+i);title.append(routeName);
   const flags=document.createElement('span');flags.className='r-flags';
   if(i===0){const top=document.createElement('span');top.className='recommend';top.textContent='Top match';flags.append(top)}
-  if(selected===i){const sel=document.createElement('span');sel.className='selection-state';sel.textContent='Selected';flags.append(sel)}
+  if(selected===i){const sel=document.createElement('span');sel.className='selection-state';sel.textContent='✓ Selected';flags.append(sel)}
   title.append(flags);
   const distance=document.createElement('div');distance.className='route-distance';
   const value=document.createElement('strong');value.textContent=view.distance;
   const moving=document.createElement('span');moving.textContent=view.movingTime;distance.append(value,moving);
-  const preview=document.createElement('canvas');preview.className='minimap';preview.setAttribute('aria-label','Route outline');
+  const preview=document.createElement('canvas');preview.className='minimap';preview.setAttribute('aria-hidden','true');preview.title='Route outline · same scale as other candidates';
   const objectives=document.createElement('div');objectives.className='route-objectives';
   for(const metric of view.objectives){
    const item=document.createElement('div');item.className='quick-metric';
    const number=document.createElement('b'),label=document.createElement('span');number.textContent=metric.value;label.textContent=metric.label;item.append(number,label);objectives.append(item);
   }
   el.append(title,distance,preview,objectives);
-  el.onclick=()=>{selected=i;renderResults({focusSelected:true});draw();};
-  holder.append(el);mini(preview,r);
+  el.onclick=()=>{selected=i;renderResults({focusSelected:true});drawSelection();};
+  holder.append(el);mini(preview,r,previewBounds);
  });
  renderComparison(plan,headwinds);
  if(restoreFocus)holder.querySelector('.route.active')?.focus({preventScroll:true});
@@ -309,9 +333,11 @@ function renderDetail(){
  if(r)for(const [i,p] of r.phases.entries()){
   const data=phasePresentation(p);
   const el=document.createElement('button');el.type='button';el.className='phase-choice '+(p.kind==='work'?'work-choice':'easy-choice');
-  el.style.flexGrow=p.to-p.from;
-  const title=document.createElement('strong');title.textContent=(i+1)+'. '+p.name;
-  const time=document.createElement('span');time.textContent=data.minutes;
+  const title=document.createElement('strong');
+  const marker=document.createElement('span');marker.className='phase-number';marker.textContent=String(i+1);
+  const name=document.createElement('span');name.className='phase-name';name.textContent=p.name;
+  title.append(marker,name);
+  const time=document.createElement('span');time.className='phase-brief';time.textContent=data.minutes+' · '+data.pace;
   el.append(title,time);
   el.setAttribute('aria-label',p.name+', '+data.range+', '+data.minutes+', '+data.pace+', estimated ascent '+data.ascent+', '+data.signals+' mapped signals');
   el.setAttribute('aria-pressed','false');el.onclick=()=>{inspectionDistance=(p.from+p.to)/2;updateInspector();draw();};
@@ -354,15 +380,35 @@ $('routePosition').oninput=()=>{
  inspectionDistance=Math.max(0,Math.min(1,Number($('routePosition').value)/1000))*r.length;updateInspector();draw();
 };
 $('clearInspection').onclick=()=>{inspectionDistance=null;updateInspector();draw();$('routePosition').focus({preventScroll:true});};
+// Click/tap the plot to seek the real route distance. Native range input
+// remains the keyboard and fine-adjustment path; no pointer capture/scroll trap.
+profile.addEventListener('click',e=>{
+ const r=result?.routes[selected];if(!r?.elevation?.length)return;
+ const rect=profile.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const d=profileDistanceAtPoint(r.length,profile.clientWidth,profile.clientHeight,
+  (e.clientX-rect.left)*profile.clientWidth/rect.width,(e.clientY-rect.top)*profile.clientHeight/rect.height);
+ if(d===null)return;
+ inspectionDistance=d;updateInspector();draw();
+});
 function drawElevation(r){
  if(!r)return;
  const {w,h,c}=resolution(profile);c.clearRect(0,0,w,h);
- const data=r.elevation;if(!data?.length||w<60||h<50)return;
- const lo=Math.floor(Math.min(...data)/10)*10,hi=Math.max(lo+10,Math.ceil(Math.max(...data)/10)*10),L=40,R=w-15,T=16,B=h-27,px=t=>L+t*(R-L),py=e=>B-(e-lo)/(hi-lo)*(B-T);
+ const plot=profilePlot(w,h),data=r.elevation;
+ if(!data?.length||!plot)return;
+ const {left:L,right:R,top:T,bottom:B,bandTop,bandBottom}=plot;
+ const lo=Math.floor(Math.min(...data)/10)*10,hi=Math.max(lo+10,Math.ceil(Math.max(...data)/10)*10),px=t=>L+t*(R-L),py=e=>B-(e-lo)/(hi-lo)*(B-T);
  const inspected=currentInspection(r);
  for(const [i,p] of r.phases.entries()){
   c.fillStyle=inspected?.phaseIndex===i?(p.kind==='work'?'#c7e8d6':'#d2e1f5'):p.kind==='work'?'#e6f3e9':'#edf1f8';
-  c.fillRect(px(p.from/r.length),T,px(p.to/r.length)-px(p.from/r.length),B-T);
+  const x=px(p.from/r.length),end=px(p.to/r.length);
+  c.fillRect(x,T,end-x,B-T);
+  // Exact distance-proportional band, even for very short phases.
+  c.fillStyle=colors[p.kind];c.globalAlpha=inspected&&inspected.phaseIndex!==i ? .44 : 1;
+  c.fillRect(x,bandTop,end-x,bandBottom-bandTop);c.globalAlpha=1;
+  if(end-x>=18){
+   c.fillStyle='#fff';c.font='bold 10px system-ui';c.textAlign='center';c.textBaseline='middle';
+   c.fillText(String(i+1),(x+end)/2,(bandTop+bandBottom)/2);c.textBaseline='alphabetic';
+  }
  }
  c.fillStyle='#4b6259';c.strokeStyle='#c4d5ca';c.font='11px system-ui';c.textAlign='right';
  for(let i=0;i<=3;i++){const z=lo+(hi-lo)*i/3,y=py(z);c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke();c.fillText(Math.round(z)+'m',L-5,y+3);}
@@ -371,17 +417,17 @@ function drawElevation(r){
  c.lineTo(R,py(data[0]));c.lineTo(R,B);c.closePath();c.fillStyle='#285b4d13';c.fill();
  c.beginPath();data.forEach((e,i)=>i?c.lineTo(px(i/data.length),py(e)):c.moveTo(L,py(e)));c.lineTo(R,py(data[0]));c.strokeStyle='#285b4d';c.lineWidth=2;c.stroke();
  for(const [i,p] of r.phases.entries()){
-  const x=px(p.from/r.length),end=px(p.to/r.length);
+  const x=px(p.from/r.length);
   c.strokeStyle='#73877d';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();c.setLineDash([]);
-  if(end-x>=16){c.fillStyle=colors[p.kind];c.font='bold 11px system-ui';c.textAlign='center';c.fillText(String(i+1),(x+end)/2,11);}
  }
  if(inspected){
-  const x=px(inspected.distance/r.length);c.strokeStyle='#173d35';c.lineWidth=1.5;c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();
+  const x=px(inspected.distance/r.length);c.strokeStyle='#173d35';c.lineWidth=1.5;c.beginPath();c.moveTo(x,bandTop);c.lineTo(x,B);c.stroke();
   if(inspected.elevation!==null){c.beginPath();c.arc(x,py(inspected.elevation),4.5,0,Math.PI*2);c.fillStyle='#c6ef73';c.fill();c.strokeStyle='#173d35';c.stroke();}
  }
  c.fillStyle='#4b6259';c.font='11px system-ui';c.textAlign='center';c.lineWidth=1;
  // Keep edge labels within the actual canvas at narrow widths.
- for(let i=0;i<=4;i++){c.textAlign=i===0?'left':i===4?'right':'center';c.fillText((r.length*i/4000).toFixed(1)+' km',px(i/4),h-6);}
+ const ticks=w<420?2:4;
+ for(let i=0;i<=ticks;i++){c.textAlign=i===0?'left':i===ticks?'right':'center';c.fillText((r.length*i/(ticks*1000)).toFixed(1)+' km',px(i/ticks),h-6);}
 }
 $('download').onclick=()=>{
  const r=result?.routes[selected];if(!r)return;
@@ -435,7 +481,10 @@ new ResizeObserver(()=>{
  else if(viewKind==='region')resetView();
  else draw();
  drawElevation(result?.routes[selected]);
- if(result?.routes.length)document.querySelectorAll('.minimap').forEach((a,i)=>mini(a,result.routes[i]));
+ if(result?.routes.length){
+  const bounds=routeBounds(result.routes,g.x,g.y);
+  document.querySelectorAll('.minimap').forEach((a,i)=>mini(a,result.routes[i],bounds));
+ }
 }).observe(canvas);
 
 // Explicit one-shot, no-key request to the official action bridge.
@@ -459,7 +508,7 @@ $('peerGenerate').onclick=()=>{
    const out=await Promise.race([remoteSolve(payload),new Promise((_,reject)=>remoteTimer=setTimeout(()=>reject(Error('Peer timeout')),22000))]);
    if(id!==reqId)return;
    if(out.regionId!==regionId||out.graphVersion!==getRegion(regionId).graphVersion||out.result.start!==start||!Array.isArray(out.result.routes)||out.result.routes.length>3||out.result.routes.some(r=>!Array.isArray(r.nodes)||r.nodes[0]!==start||r.nodes.at(-1)!==start||r.nodes.length!==r.cumulative?.length||r.nodes.some(n=>!Number.isInteger(n)||n<0||n>=g.x.length)||!Number.isFinite(r.length)||!Array.isArray(r.phases)))throw Error('Peer returned incompatible route geometry.');
-   result=out.result;for(const route of result.routes)route.phases.forEach((p,i)=>p.name=raw.phases[i]?.name||p.name);routeSource='RouteWeave · remote bridge';selected=0;dirty=false;
+   result=out.result;for(const route of result.routes)route.phases.forEach((p,i)=>p.name=raw.phases[i]?.name||p.name);routeSource='RouteWeave · remote bridge';selected=0;showAlternatives=false;dirty=false;
    $('peerStatus').textContent='Received '+result.routes.length+' loops from '+ROUTE_ORIGIN+' (official action bridge).';
    status(result.routes.length?'':'Peer returned no qualifying routes.',!result.routes.length);renderResults();fitRoutes();
   }catch(e){if(id===reqId){$('peerStatus').textContent='Peer unavailable: '+e.message+'. Falling back to local worker.';addTrace({kind:'fallback',channel:'Local worker',origin:location.origin,status:'fallback'});busy=false;launch();}}

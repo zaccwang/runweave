@@ -642,3 +642,70 @@ main{padding-top:14px}
  .controls .planner-summary strong{font-size:21px}
  .route-sidebar .route{grid-template-columns:minmax(0,1fr) 64px}
 }
+
+/* UI V2 Phase 2.3 — focus map, comparable route outlines and chart-linked
+   workout phases. Keep the compact Phase 2.2 workspace and disclosures. */
+#alternativeLegend[hidden]{display:none!important}
+.map-route-layout .map-top{gap:8px 12px}
+.map-top #mapTitle{font-size:22px;line-height:1.25}
+.map-tools #showAlternatives{white-space:nowrap}
+.map-tools #showAlternatives[aria-pressed="true"]{background:#e6f1e6;color:var(--forest);border-color:#6e9b84}
+.map-route-layout .canvas-wrap{background:#f0f3ee}
+.legend .alternative-mark{height:0;width:20px;border-top:2px dashed #6e8c81;background:transparent;border-radius:0}
+.map-route-layout .legend{gap:6px 13px}
+.route-sidebar .route{grid-template-columns:minmax(0,1fr) 74px;gap:4px 8px;padding:9px 10px;border:1px solid #d8e2d8;border-radius:9px;background:#fff}
+.route-sidebar .route.active{padding:9px 10px;border-color:#23745d;background:#f0f7ee;box-shadow:inset 0 0 0 1px #23745d}
+.route-sidebar .route:hover:not(.active){background:#f8faf6;border-color:#8ba697}
+.route-sidebar .route .r-title{font-size:12px;min-height:19px;justify-content:flex-start;flex-wrap:wrap;gap:3px 5px}
+.route-sidebar .route .r-title>span:first-child{color:var(--forest);font-weight:750;white-space:nowrap}
+.route-sidebar .route .r-flags{justify-content:flex-start;flex:0 1 auto;gap:4px}
+.route-sidebar .route .r-title .recommend{background:none;color:#366650;padding:0;font-size:10px;font-weight:650}
+.route-sidebar .route .selection-state{font-size:10px;line-height:1.2;padding:2px 4px;border-radius:4px;background:#205e49;color:#fff}
+.route-sidebar .route .route-distance{gap:3px 6px}
+.route-sidebar .route .route-distance strong{font-size:24px;font-weight:760;letter-spacing:-.7px}
+.route-sidebar .route .route-distance span{font-size:11px;font-weight:600}
+.route-sidebar .route .minimap{height:58px;margin:0;background:#eaf0e8;border:1px solid #dce6da;border-radius:7px}
+.route-sidebar .route.active .minimap{background:#e5f0e4;border-color:#d2e3d3}
+.route-sidebar .route-objectives{padding-top:6px;border-color:#dfe8dc;gap:8px}
+.route-sidebar .quick-metric b{font-size:16px;color:var(--forest);letter-spacing:-.15px;line-height:1.2}
+.route-sidebar .quick-metric span{font-size:11px;line-height:1.25;color:#526a61}
+.route-sidebar .quick-metric+.quick-metric{border-color:#dfe8dc}
+.route-sidebar .route-target{padding-bottom:1px}
+
+/* Phase buttons are now readable controls, not a distorted proportional bar.
+   Exact distance proportions are drawn in the colored band on #elevation. */
+.phasebar>div.phaselegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:6px;overflow:visible;align-items:stretch;padding:2px 1px 4px}
+.phasebar .phase-choice,.phasebar .phase-choice.work-choice{
+ min-width:0;min-height:55px;align-items:flex-start;justify-content:center;gap:4px;
+ border:1px solid #d8e1ec;border-left:3px solid #315b96;background:#f3f6fb;
+ border-radius:7px;color:var(--forest);padding:8px 9px;text-align:left
+}
+.phasebar .phase-choice.work-choice{background:#eef6ef;border-color:#d7e6d9;border-left-color:#00866b}
+.phasebar .phase-choice strong{display:flex;gap:5px;align-items:center;width:100%;font-size:12px;line-height:1.25}
+.phasebar .phase-choice .phase-number{font-size:11px;flex:0 0 19px;color:#fff;background:#315b96}
+.phasebar .phase-choice.work-choice .phase-number{background:#00866b}
+.phasebar .phase-choice span.phase-name:not(.phase-number){font-weight:750;color:var(--forest);font-size:12px;min-width:0;overflow-wrap:anywhere}
+.phasebar .phase-choice span.phase-brief:not(.phase-number){color:#4b665c;font-size:11px;font-weight:650;line-height:1.3;flex-wrap:wrap}
+.phasebar .phase-choice.inspected{background:#e3f0e2;border-color:#23745d;box-shadow:inset 0 0 0 1px #23745d}
+.phasebar .phase-choice:focus-visible{outline-offset:2px}
+.phasebar .phase-choice:hover{filter:none;border-color:#769d88}
+.profile-heading{margin-top:9px}
+.detail #elevation{height:clamp(168px,21vh,220px);cursor:crosshair;touch-action:pan-y}
+.position-inspector{background:#f7f9f5}
+.position-header label{font-size:12px;line-height:1.4}
+@media(max-width:980px){
+ .route-sidebar .route{grid-template-columns:minmax(0,1fr) 66px}
+ .route-sidebar .route .route-distance strong{font-size:22px}
+ .route-sidebar .route .minimap{height:58px}
+}
+@media(max-width:650px){
+ .map-top #mapTitle{font-size:19px}
+ .map-tools #showAlternatives{min-height:34px}
+ .route-sidebar .route{grid-template-columns:minmax(0,1fr) 78px}
+ .route-sidebar .route .route-distance strong{font-size:24px}
+ .phasebar>div.phaselegend{grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr))}
+ .detail #elevation{height:166px}
+}
+@media(max-width:350px){
+ .route-sidebar .route{grid-template-columns:minmax(0,1fr) 64px}
+}

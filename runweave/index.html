@@ -6,7 +6,7 @@
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
   <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#assistant">Agent</a></nav>
-  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.2</span></div>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.3</span></div>
 </header>
 <main id="top">
   <section class="planner-section" id="planner" aria-labelledby="hero-title" tabindex="-1">
@@ -49,9 +49,9 @@
     <section class="right">
       <div class="map-route-layout" id="mapWorkspace">
       <div class="map panel">
-        <div class="map-top"><div><span class="map-region" id="mapRegion">Bellevue, WA</span><h2>Your running loop</h2></div><div class="map-tools"><button id="fit" title="Fit routes to view">Fit routes</button><button id="reset" title="Reset map">Reset view</button><button id="panMap" class="touch-pan" aria-pressed="false" title="Enable touch dragging on the map">Touch pan</button></div></div>
+        <div class="map-top"><div><span class="map-region" id="mapRegion">Bellevue, WA</span><h2 id="mapTitle">Your running loop</h2></div><div class="map-tools"><button type="button" id="showAlternatives" aria-pressed="false" aria-controls="map" disabled>Show alternatives</button><button id="fit" title="Fit visible routes to view">Fit view</button><button id="reset" title="Reset map">Reset view</button><button id="panMap" class="touch-pan" aria-pressed="false" title="Enable touch dragging on the map">Touch pan</button></div></div>
         <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="Interactive regional road network; click a point to set an origin. Use start selector as a keyboard alternative."></canvas><div class="map-over"><span class="north">↑ N</span><span id="mapHint">Tap or click to set start · Ctrl + scroll to zoom</span></div><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><div class="scale" id="scale"></div><div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a></div></div>
-        <div class="legend"><span><i class="warm"></i>Warm-up / easy</span><span><i class="work"></i>Work phase</span><span><i class="signal"></i>Mapped signal (estimate)</span><span><i class="origin"></i>Start / finish · phase 1</span><span><i class="phase-mark">2</i>Phase start</span></div>
+        <div class="legend"><span><i class="warm"></i>Easy phase</span><span><i class="work"></i>Work phase</span><span><i class="signal"></i>Mapped signal (est.)</span><span><i class="origin"></i>Start / finish</span><span><i class="phase-mark">2</i>Phase start</span><span id="alternativeLegend" hidden><i class="alternative-mark"></i>Other loops</span></div>
         <p id="mapInspection" class="map-inspection" hidden></p>
       </div>
       <section class="route-sidebar panel" id="routeSidebar" aria-labelledby="routesHeading">
@@ -65,13 +65,13 @@
       <section class="detail panel" id="route-detail">
         <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Select a route to view its workout.</p></div><div id="selectedBadge" class="version">NO ROUTE</div></div>
         <div id="phaseExplorer" hidden>
-          <div class="phase-explorer-heading"><h3>Phases by distance</h3><button type="button" class="textbutton" id="clearInspection" disabled hidden>Show whole loop</button></div>
+          <div class="phase-explorer-heading"><h3>Workout phases</h3><button type="button" class="textbutton" id="clearInspection" disabled hidden>Show whole loop</button></div>
           <div id="phasebar" class="phasebar"><div id="phaseLegend" class="phaselegend" role="group" aria-label="Inspect a workout phase"></div></div>
           <div id="phaseFocus" class="phase-focus" hidden></div>
           <div class="profile-heading"><h3>Estimated elevation</h3><span id="elevationRange"></span></div>
-          <canvas id="elevation" height="170" role="img" aria-label="Estimated elevation profile"></canvas>
+          <canvas id="elevation" height="170" role="img" aria-label="Distance-aligned workout phases and estimated elevation. Click the plot to inspect; use the distance slider for keyboard access."></canvas>
           <div class="position-inspector">
-            <div class="position-header"><label for="routePosition">Inspect distance from start</label><output id="positionDistance" for="routePosition">—</output></div>
+            <div class="position-header"><label for="routePosition">Inspect distance · drag slider or tap chart</label><output id="positionDistance" for="routePosition">—</output></div>
             <input type="range" id="routePosition" min="0" max="1000" step="1" value="0" aria-label="Distance from route start" disabled>
             <div class="position-ends"><span>Start · 0 km</span><span id="positionEnd">Finish</span></div>
             <p id="inspectionSummary" hidden></p>

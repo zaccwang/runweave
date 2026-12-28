@@ -124,3 +124,28 @@ export function compactWindowLabel(start,end,timezone){
   const first=ad===bd&&sameZone?new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'numeric',minute:'2-digit'}).format(a):time.format(a);
   return ad+' · '+first+' – '+(ad===bd?'':bd+' · ')+time.format(b);
 }
+
+// All candidate outlines share one projected-coordinate extent. Unlike
+// per-card auto-fit, this preserves their relative footprint and start point.
+export function routeBounds(routes,x,y){
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(const route of routes)for(const node of route.nodes){
+    const a=x[node],b=y[node];
+    if(!Number.isFinite(a)||!Number.isFinite(b))continue;
+    minX=Math.min(minX,a);maxX=Math.max(maxX,a);minY=Math.min(minY,b);maxY=Math.max(maxY,b);
+  }
+  return Number.isFinite(minX)?{minX,maxX,minY,maxY}:null;
+}
+
+// Single plot transform for rendering and pointer inspection. The phase band,
+// terrain, distance axis and cursor all share the same horizontal scale.
+export function profilePlot(width,height){
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<90||height<84)return null;
+  return {left:40,right:width-15,bandTop:6,bandBottom:20,top:29,bottom:height-27};
+}
+export function profileDistanceAtPoint(length,width,height,x,y){
+  const p=profilePlot(width,height);
+  if(!p||!Number.isFinite(length)||length<=0||!Number.isFinite(x)||!Number.isFinite(y)||
+     x<p.left||x>p.right||y<p.bandTop||y>p.bottom)return null;
+  return length*(x-p.left)/(p.right-p.left);
+}

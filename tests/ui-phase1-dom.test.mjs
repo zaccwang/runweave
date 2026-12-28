@@ -9,7 +9,7 @@ const html=await readFile(new URL('index.html',site),'utf8');
 
 test('actual app + context modules: sample switches region, computes loops, keeps imported history, no external network',async()=>{
  const nodes=new Map(),workers=[],fetches=[],errors=[];let resizeMap;
- const context=new Proxy({}, {get:(o,p)=>p in o?o[p]:(()=>{}),set:(o,p,v)=>(o[p]=v,true)});
+ const canvasCalls=new Set(['setLineDash','arc','fillRect']);
  let doc;
  class E extends EventTarget{
   constructor(tag='div'){super();this.tag=tag.toLowerCase();this.children=[];this.style={};this.attrs={};this.hidden=false;this.disabled=false;this.value='';this.className='';this.dataset={};this.clientWidth=700;this.clientHeight=380;this._text='';this.files=[];this.open=true;}
@@ -26,7 +26,15 @@ test('actual app + context modules: sample switches region, computes loops, keep
   contains(el){return this===el||this.children.some(x=>x instanceof E&&x.contains(el))}
   querySelectorAll(q){const out=[];for(const e of this.children)if(e instanceof E){const matches=q.startsWith('.')?q.slice(1).split('.').every(c=>e.classList.contains(c)):e.tag===q;if(matches)out.push(e);out.push(...e.querySelectorAll(q));}return out;}
   querySelector(q){return this.querySelectorAll(q)[0]??null}
-  getContext(){return context}
+  getContext(){
+   if(!this.context){
+    this.calls=[];this.context=new Proxy({},{
+     get:(o,p)=>p in o?o[p]:(...args)=>{if(canvasCalls.has(p))this.calls.push([p,...args]);},
+     set:(o,p,v)=>(o[p]=v,true)
+    });
+   }
+   return this.context;
+  }
   getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
   focus(){doc.activeElement=this}
   click(){return this.onclick?.()}
@@ -66,6 +74,20 @@ test('actual app + context modules: sample switches region, computes loops, keep
   const ctx=await import('../runweave/context-ui.mjs');
   await wait(()=>app.getPublicPlan().routes?.length>0);
   assert(el('routes').children.length===3);
+  assert.equal(el('mapTitle').textContent,'Route A');
+  assert.equal(el('showAlternatives').attrs['aria-pressed'],'false');
+  assert(!el('showAlternatives').disabled&&el('alternativeLegend').hidden);
+  const alternativeStrokes=()=>el('map').calls.filter(c=>c[0]==='setLineDash'&&c[1]?.[0]===5);
+  assert.equal(alternativeStrokes().length,0,'Alternatives should not draw by default');
+  const beforeToggle=app.getPublicPlan();
+  el('map').calls.length=0;el('showAlternatives').click();
+  assert.equal(el('showAlternatives').attrs['aria-pressed'],'true');assert(!el('alternativeLegend').hidden);
+  assert.equal(alternativeStrokes().length,2,'Alternative paths should be rendered');
+  el('map').calls.length=0;el('showAlternatives').click();
+  assert.equal(alternativeStrokes().length,0);assert(el('alternativeLegend').hidden);
+  assert.deepEqual(app.getPublicPlan(),beforeToggle,'Map layer changed routing results');
+  const starts=el('routes').querySelectorAll('.minimap').map(c=>c.calls.filter(a=>a[0]==='arc').at(-1).slice(1,3));
+  assert(starts.every(p=>p.every((v,i)=>Math.abs(v-starts[0][i])<1e-8)),'Thumbnails do not share the same origin/extent');
   for(const id of ['phaseEditor','comparisonPanel','historyPanel','assistant','execution-trace','how-it-works'])assert(!el(id).open,id+' initially expanded');
   assert(el('phaseFocus').hidden&&el('inspectionSummary').hidden&&el('fitBudget').hidden);
   win.location={hash:'#assistant'};win.dispatchEvent(new Event('hashchange'));assert(el('assistant').open);el('assistant').open=false;
@@ -95,7 +117,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   el('routes').children[1].click();
   assert.equal(el('routes').children[1].attrs['aria-pressed'],'true');
   assert.equal(doc.activeElement,el('routes').children[1]);
-  assert.equal(el('selectedBadge').textContent,'ROUTE B');
+  assert.equal(el('selectedBadge').textContent,'ROUTE B');assert.equal(el('mapTitle').textContent,'Route B');
   assert(!el('windPick').disabled);
   // Phase 2 runs against the real computed route, not mocked metrics.
   assert(!el('comparisonPanel').hidden);assert(el('comparisonPanel').open);
@@ -106,6 +128,19 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.match(el('routeWeather').textContent,/Illustrative forecast/);
   assert(!el('weatherSelection').hidden);
   const originalPlan=app.getPublicPlan();
+  // Real worker result: phase band precisely follows distance fractions,
+  // regardless of the compact phase buttons' wrapping and readability.
+  const band=el('elevation').calls.filter(c=>c[0]==='fillRect'&&c[2]===6&&c[4]===14).slice(-3);
+  const fractions=originalPlan.phases.map(p=>p.minutes/p.pace),sum=fractions.reduce((a,b)=>a+b,0),plotWidth=el('elevation').clientWidth-55;
+  assert.equal(band.length,3);
+  for(let i=0;i<3;i++)assert(Math.abs(band[i][3]-plotWidth*fractions[i]/sum)<1e-6,'Phase band width differs from distance fraction');
+  // Click midway through actual route on the terrain plot; slider and
+  // highlighted phase follow it. Clicks on axis labels must not change it.
+  const seek=(x,y)=>{const e=new Event('click');Object.assign(e,{clientX:x,clientY:y});el('elevation').dispatchEvent(e);};
+  seek(40+plotWidth/2,48);
+  assert.equal(el('routePosition').value,'500');assert.match(el('mapInspection').textContent,/Phase 2 · Tempo/);
+  seek(10,48);assert.equal(el('routePosition').value,'500');
+  assert.deepEqual(app.getPublicPlan(),originalPlan);
   const phaseButtons=el('phaseLegend').querySelectorAll('button');
   assert.equal(phaseButtons.length,3);phaseButtons[1].click();
   assert.equal(phaseButtons[1].attrs['aria-pressed'],'true');
@@ -142,6 +177,12 @@ test('actual app + context modules: sample switches region, computes loops, keep
   el('plus').click();const manualViewScale=scaleLabel();
   el('map').clientWidth=700;el('map').clientHeight=380;resizeMap();
   assert.equal(scaleLabel(),manualViewScale,'Responsive layout overrode user zoom');
+  el('showAlternatives').click();
+  assert.equal(scaleLabel(),manualViewScale,'Overlay toggle overrode manual zoom');
+  el('routes').children[1].click();
+  assert.equal(scaleLabel(),manualViewScale,'Route selection overrode manual zoom');
+  assert.equal(el('mapTitle').textContent,'Route B');
+  el('routes').children[0].click();el('showAlternatives').click();
   el('fit').click();assert.equal(scaleLabel(),initialViewScale);
   assert.deepEqual(app.getPublicPlan(),originalPlan,'Map layout altered route computation');
   const makeWheel=ctrl=>{const event=new Event('wheel',{cancelable:true});Object.assign(event,{ctrlKey:ctrl,metaKey:false,deltaY:-300,clientX:350,clientY:190});return event;};
@@ -152,6 +193,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   el('phaseLegend').querySelectorAll('button')[0].click();
   presets[2].click();
   assert(el('phaseExplorer').hidden&&el('mapInspection').hidden&&el('comparisonPanel').hidden&&el('comparisonLink').hidden&&!el('comparisonPanel').open,'Stale inspection/comparison after plan edit');
+  assert(el('showAlternatives').disabled&&el('alternativeLegend').hidden&&el('mapTitle').textContent==='Your running loop');
   el('generate').click();await wait(()=>app.getPublicPlan().mode==='hill'&&app.getPublicPlan().routes?.length>0);
   assert.match(el('comparisonTable').textContent,/Work ascent \/ km/);
   el('phaseLegend').querySelectorAll('button')[0].click();
