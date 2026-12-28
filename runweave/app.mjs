@@ -307,7 +307,10 @@ function renderResults({focusSelected=false}={}){
  $('windPick').disabled=!(activeWeather&&result?.routes.length);
  if(!result?.routes.length){
   $('comparisonPanel').open=false;$('rankDetails').open=false;
-  $('download').disabled=true;renderDetail();return
+  $('routeActions').hidden=true;$('download').disabled=true;
+  $('download').setAttribute('aria-label','Export selected route as GPX');$('download').title='Export selected route as GPX';
+  $('inspectWorkout').setAttribute('aria-label','Inspect selected workout');
+  renderDetail();return
  }
  const plan=normalizePlan(request()),count=plan.phases.filter(p=>p.kind==='work').length;
  target.textContent='Target '+(plan.target/1000).toFixed(2)+' km · '+Number(plan.minutes.toFixed(1))+' min moving';
@@ -345,7 +348,10 @@ function renderResults({focusSelected=false}={}){
  });
  renderComparison(plan,headwinds);
  if(restoreFocus)holder.querySelector('.route.active')?.focus({preventScroll:true});
- $('download').disabled=false;renderDetail();
+ const chosen='Route '+String.fromCharCode(65+selected);
+ $('download').setAttribute('aria-label','Export '+chosen+' as GPX');$('download').title='Export '+chosen+' as GPX';
+ $('inspectWorkout').setAttribute('aria-label','Inspect '+chosen+' workout');
+ $('download').disabled=false;$('routeActions').hidden=false;renderDetail();
 }
 function renderComparison(plan,headwinds){
  const routes=result.routes,rows=comparisonRows(routes,mode,plan.target,headwinds);
@@ -491,7 +497,7 @@ $('download').onclick=()=>{
  const r=result?.routes[selected];if(!r)return;
  let points=r.nodes.map(n=>{const {lat,lon}=latLon(g.meta,g.x[n],g.y[n]);return '<trkpt lat="'+lat.toFixed(7)+'" lon="'+lon.toFixed(7)+'"><ele>'+g.z[n].toFixed(1)+'</ele></trkpt>';}).join('');
  const xml='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RunWeave V11" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Contains data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). USGS 3DEP terrain estimate. Research route; verify conditions.</desc></metadata><trk><name>RunWeave '+(r.length/1000).toFixed(2)+' km</name><trkseg>'+points+'</trkseg></trk></gpx>';
- const url=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=url;a.download='runweave-'+regionId+'-route.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const url=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=url;a.download='runweave-'+regionId+'-route-'+String.fromCharCode(97+selected)+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 renderPhases();renderDetail();
 $('phaseEditor').open=false;

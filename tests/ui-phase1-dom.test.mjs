@@ -8,7 +8,7 @@ const site=new URL('../runweave/',import.meta.url);
 const html=await readFile(new URL('index.html',site),'utf8');
 
 test('actual app + context modules: sample switches region, computes loops, keeps imported history, no external network',async()=>{
- const nodes=new Map(),workers=[],fetches=[],errors=[];let resizeMap,failRegionFetch=false,nextWorkerResult=null;
+ const nodes=new Map(),workers=[],fetches=[],errors=[],downloaded=[];let resizeMap,failRegionFetch=false,nextWorkerResult=null;
  const canvasCalls=new Set(['setLineDash','arc','fillRect']);
  let doc;
  class E extends EventTarget{
@@ -37,7 +37,8 @@ test('actual app + context modules: sample switches region, computes loops, keep
   }
   getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
   focus(options){doc.activeElement=this;this.focusOptions=options}
-  click(){return this.onclick?.()}
+  click(){if(this.tag==='a'&&this.download)downloaded.push({name:this.download,href:this.href});return this.onclick?.()}
+  showModal(){this.open=true;}
   scrollIntoView(options){this.scrollOptions=options;this.scrollCalls=(this.scrollCalls??0)+1}
  }
  for(const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
@@ -91,6 +92,49 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.equal(el('routeState').dataset.state,'results');
   assert.equal(el('routes').attrs['aria-busy'],'false');
   assert.equal(el('mapTitle').textContent,'Route A');
+  assert(!el('routeActions').hidden&&!el('download').disabled);
+  assert.equal(el('download').attrs['aria-label'],'Export Route A as GPX');
+  assert.equal(el('inspectWorkout').attrs['aria-label'],'Inspect Route A workout');
+  // Capture actual local GPX blobs from two REAL worker-generated candidates.
+  const beforeExport=app.getPublicPlan(),blobs=[],create=URL.createObjectURL;
+  URL.createObjectURL=blob=>{blobs.push(blob);return create.call(URL,blob);};
+  let first,second;
+  try{
+   el('download').click();
+   el('routes').children[1].click();
+   assert.equal(el('download').attrs['aria-label'],'Export Route B as GPX');
+   assert.equal(el('inspectWorkout').attrs['aria-label'],'Inspect Route B workout');
+   assert.equal(el('selectedBadge').textContent,'ROUTE B');
+   el('download').click();
+   assert.deepEqual(downloaded.map(x=>x.name),['runweave-bellevue-route-a.gpx','runweave-bellevue-route-b.gpx']);
+   assert.equal(blobs.length,2);assert(blobs.every(b=>b.type==='application/gpx+xml'));
+   [first,second]=await Promise.all(blobs.map(b=>b.text()));
+   for(const xml of [first,second]){
+    assert.match(xml,/OpenStreetMap contributors/);
+    const points=[...xml.matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)">/g)];
+    assert(points.length>2);assert.deepEqual(points[0].slice(1),points.at(-1).slice(1));
+   }
+   assert.notEqual(first,second,'Selected GPX geometry did not change');
+   assert.deepEqual(app.getPublicPlan(),beforeExport);
+  }finally{URL.createObjectURL=create;}
+  el('routes').children[0].click();
+  // Grouped tools retain the genuine peer consent / local trace behavior.
+  const trace=await import('../runweave/trace-store.mjs');
+  await import('../runweave/trace-panel.mjs');
+  assert.equal(el('traceCount').textContent,'No events yet');
+  assert(el('traceDownload').disabled);
+  const beforeDecline=fetches.length,planBeforeDecline=app.getPublicPlan();
+  el('peerGenerate').click();
+  assert(el('peerConsent').open);
+  const payload=JSON.parse(el('peerPayload').textContent);
+  assert.equal(payload.regionId,'bellevue');assert(!('history' in payload)&&!('weather' in payload));
+  el('peerConsent').returnValue='decline';el('peerConsent').open=false;await el('peerConsent').onclose();
+  assert.match(el('peerStatus').textContent,/Declined. No peer request was sent/);
+  assert.equal(trace.traceRows().at(-1).status,'declined');
+  assert.equal(el('traceCount').textContent,'1 event · this tab');assert(!el('traceDownload').disabled);
+  assert.match(el('traceEvents').textContent,/Consent decision.*declined/);
+  assert.equal(fetches.length,beforeDecline);assert.deepEqual(app.getPublicPlan(),planBeforeDecline);
+  trace.clearTrace();assert.equal(el('traceCount').textContent,'No events yet');assert(el('traceDownload').disabled);
   assert.equal(el('showAlternatives').attrs['aria-pressed'],'false');
   assert(!el('showAlternatives').disabled&&el('alternativeLegend').hidden);
   const alternativeStrokes=()=>el('map').calls.filter(c=>c[0]==='setLineDash'&&c[1]?.[0]===5);
@@ -115,7 +159,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.match(imported,/Your imported activities/);
   // Real loader failure on a locally intercepted regional metadata fetch.
   failRegionFetch=true;el('regionSelect').value='new-york';const failedLoad=el('regionSelect').onchange();
-  assert.equal(el('routeState').dataset.state,'loading');assert(el('download').disabled&&el('phaseExplorer').hidden);
+  assert.equal(el('routeState').dataset.state,'loading');assert(el('routeActions').hidden&&el('download').disabled&&el('phaseExplorer').hidden);
   await failedLoad;assert.equal(el('routeState').dataset.state,'region-error');
   assert(!el('routeStateAction').hidden&&!el('retryRegion').hidden&&el('generate').disabled);
   assert(el('routes').hidden&&el('detailLimits').hidden);
@@ -262,7 +306,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   nextWorkerResult={type:'result',graphVersion:getRegion('boston').graphVersion,result:{routes:[]}};
   el('generate').click();await wait(()=>el('routeState').dataset.state==='empty');
   assert.match(el('routeStateTitle').textContent,/No qualifying loops/);
-  assert(el('download').disabled&&el('comparisonPanel').hidden&&el('phaseExplorer').hidden);
+  assert(el('routeActions').hidden&&el('download').disabled&&el('comparisonPanel').hidden&&el('phaseExplorer').hidden);
   el('routeStateAction').click();assert.equal(doc.activeElement,el('planner'));
   el('generate').click();await wait(()=>app.getPublicPlan().routes?.length>0);
   assert.equal(el('routeState').dataset.state,'results');

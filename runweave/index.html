@@ -5,8 +5,8 @@
 <a class="skip-link" href="#planner">Skip to planner</a>
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
-  <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#assistant">Agent</a></nav>
-  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.7</span></div>
+  <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#agentTools">Agent</a></nav>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.8</span></div>
 </header>
 <main id="top">
   <section class="product-intro" id="productIntro" aria-labelledby="hero-title">
@@ -125,19 +125,23 @@
         <p id="mapInspection" class="map-inspection" hidden></p>
       </div>
       <section class="route-sidebar panel" id="routeSidebar" aria-labelledby="routesHeading">
-        <div class="results-head" id="compare"><div><h2 id="routesHeading">Choose your loop</h2><p id="resultsInfo" role="status"></p></div><button id="download" disabled class="secondary">Export GPX ↓</button></div>
+        <div class="results-head" id="compare"><div><h2 id="routesHeading">Choose your loop</h2><p id="resultsInfo" role="status"></p></div></div>
         <div id="routeTarget" class="route-target" hidden></div>
         <div id="routeState" class="route-state" data-state="loading">
           <div class="state-copy" role="status" aria-live="polite"><div class="state-heading"><span id="routeStateSpinner" class="state-spinner" aria-hidden="true"></span><strong id="routeStateTitle" tabindex="-1">Loading the road network</strong></div><p id="routeStateBody">Preparing the local map and router.</p><p id="routeStateProgress" hidden></p></div>
           <button type="button" id="routeStateAction" class="secondary" hidden></button>
         </div>
         <div id="routes" class="routes" aria-live="polite" aria-busy="true" hidden></div>
+        <div id="routeActions" class="route-actions" aria-label="Selected route actions" role="group" hidden>
+          <a id="inspectWorkout" class="secondary" href="#route-detail">Inspect workout ↓</a>
+          <button type="button" id="download" disabled class="primary">Export GPX ↓</button>
+        </div>
         <div class="compare-actions"><a href="#comparisonPanel" id="comparisonLink" class="inline-link" hidden>Full comparison ↓</a><a href="#weatherPanel" class="inline-link">Weather</a><a href="#historyPanel" class="inline-link">Activity history</a><button class="textbutton" id="windPick" disabled>Lowest estimated headwind</button></div>
         <div id="routeWeather" class="route-weather" hidden></div>
       </section>
       </div>
-      <section class="detail panel" id="route-detail">
-        <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Generate a loop to explore its phases and elevation.</p></div><div id="selectedBadge" class="version" hidden>NO ROUTE</div></div>
+      <section class="detail panel" id="route-detail" tabindex="-1" aria-labelledby="workoutRouteHeading">
+        <div class="detail-heading"><div><h2 id="workoutRouteHeading">Workout on the route</h2><p id="detailInfo">Generate a loop to explore its phases and elevation.</p></div><div id="selectedBadge" class="version" hidden>NO ROUTE</div></div>
         <div id="phaseExplorer" hidden>
           <div class="phase-explorer-heading"><h3>Workout phases</h3><button type="button" class="textbutton" id="clearInspection" disabled hidden>Show whole loop</button></div>
           <div id="phasebar" class="phasebar"><div id="phaseLegend" class="phaselegend" role="group" aria-label="Inspect a workout phase"></div></div>
@@ -161,7 +165,14 @@
         <div id="comparisonTable"></div>
         <details id="rankDetails" class="rank-details" hidden><summary>How routes are ranked</summary><p id="rankExplanation" class="rank-explanation"></p></details>
       </details>
-<section id="peer-compare" class="peer-box panel"><div class="peer-copy"><h3>Independent route comparison</h3><p><a id="peerLink" target="_blank" rel="noopener">RouteWeave</a> · Review before sharing · No AI key</p></div><button class="secondary" id="peerGenerate">Ask RouteWeave</button><p id="peerStatus" class="context-status" role="status">Local only · No request sent.</p><a class="trace-link" href="#execution-trace">Execution trace</a></section>
+      <section id="agentTools" class="panel agent-tools" aria-labelledby="agentToolsHeading" tabindex="-1">
+        <div class="agent-tools-heading"><h2 id="agentToolsHeading">Optional agent tools</h2><p>Local route planning works without a model key.</p></div>
+        <div class="agent-tool-grid">
+          <section id="peer-compare" class="peer-box agent-tool-card" aria-labelledby="peerHeading"><div class="peer-copy"><h3 id="peerHeading">Independent route comparison</h3><p><a id="peerLink" target="_blank" rel="noopener">RouteWeave</a> · Review before sharing · No AI key</p></div><button type="button" class="secondary" id="peerGenerate" disabled>Ask RouteWeave</button><p id="peerStatus" class="context-status" role="status">Local only · No request sent.</p><a class="trace-link" href="#execution-trace">Execution trace</a></section>
+          <details id="assistant" class="assistant disclosure agent-tool-card"><summary id="assistant-heading"><span>Ask RunWeave</span><span class="disclosure-meta">AI assistant · model key</span></summary><p>Ask about your workout, weather, or a public-start route comparison.</p><p class="assistant-note">Messages and tool results are sent to your chosen model provider. Do not include sensitive locations or personal health information. Imported activity files and summaries are not exposed as AI actions.</p><p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></p><p id="assistant-status" role="status">Connecting assistant… The planner works without a key.</p><div id="contextCard" class="context-authoritative" hidden aria-live="polite"></div><div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></details>
+          <details id="execution-trace" class="trace-panel disclosure agent-tool-card"><summary id="traceHeading"><span>Execution trace</span><span id="traceCount" class="disclosure-meta">No events yet</span></summary><p class="context-note">Actual tool receipts, not model-generated route numbers. This tab only.</p><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></details>
+        </div>
+      </section>
     </section>
   </div>
   </section>
@@ -169,10 +180,8 @@
   <div class="how-grid">
     <article><h3>Define the workout</h3><p>Choose a study area, start, duration and pace for each phase. Your planned distance is calculated from those inputs.</p></article>
     <article><h3>Search and compare</h3><p>The local browser worker finds closed loops and ranks the feasible candidates for Easy, Tempo or Hill. Weather can add estimated headwind context.</p></article>
-    <article><h3>Optional independent agent</h3><p>RouteWeave can compute another result after one explicit approval. Your local history remains private; inspect the actual execution trace below.</p><a class="inline-link" href="#execution-trace">Inspect execution trace ↓</a></article>
+    <article><h3>Optional independent agent</h3><p>RouteWeave can compute another result after one explicit approval. Your local history remains private; inspect the actual execution trace above.</p><a class="inline-link" href="#execution-trace">Inspect execution trace ↑</a></article>
   </div>
 </details>
-<details id="assistant" class="assistant panel disclosure"><summary id="assistant-heading">Ask RunWeave <span class="disclosure-meta">Optional AI assistant</span></summary><p>Ask about your workout, weather, or a public-start route comparison.</p><p class="assistant-note">Messages and tool results are sent to your chosen model provider. Do not include sensitive locations or personal health information. Imported activity files and summaries are not exposed as AI actions.</p><p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></p><p id="assistant-status" role="status">Connecting assistant… The planner works without a key.</p><div id="contextCard" class="context-authoritative" hidden aria-live="polite"></div><div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></details>
-<details id="execution-trace" class="panel trace-panel disclosure"><summary id="traceHeading">Execution trace <span id="traceCount" class="disclosure-meta">No events yet</span></summary><p class="context-note">Actual tool receipts, not model-generated route numbers. This tab only.</p><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></details>
   <footer><p><b>Research preview.</b> Estimated routes, terrain and mapped signals may be incomplete. Check access and conditions before running.</p><details class="context-disclosure"><summary>Data, licenses &amp; limitations</summary><p>Zero mapped signals does not guarantee uninterrupted running or safe access.</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> · <a id="graphDownload" href="./data/graph.bin">Download selected ODbL database</a> · <a id="graphMetaDownload" href="./data/graph.json">Metadata</a> · <a href="./data/">All region downloads &amp; licences</a> · <a href="./data/regions.json">Region catalog</a> · <a href="./NOTICE.txt">Software notices</a> · USGS 3DEP terrain · Acquisition dates in metadata · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Local route calculations need no key. A peer call is optional and needs consent.</p></details></footer>
-<dialog id="peerConsent"><form method="dialog"><h2>Share this workout with RouteWeave?</h2><p>Destination: <strong id="peerDestination"></strong>. The region and graph node identify your chosen start point; graph version protects against mismatched maps. The exact payload is below. No personal history, weather, or model key is sent.</p><pre id="peerPayload"></pre><div class="context-actions"><button class="secondary" value="decline" autofocus>Keep local</button><button class="primary" value="allow">Allow once</button></div></form></dialog></main><script type="module" src="product-demo.mjs"></script><script type="module" src="app.mjs"></script><script type="module" src="context-ui.mjs"></script><script type="module" src="site.js"></script></body></html>
+<dialog id="peerConsent" aria-labelledby="peerConsentHeading" aria-describedby="peerConsentDescription"><form method="dialog"><h2 id="peerConsentHeading">Share this workout with RouteWeave?</h2><p id="peerConsentDescription">Destination: <strong id="peerDestination"></strong>. The region and graph node identify your chosen start point; graph version protects against mismatched maps. No personal history, weather, or model key is sent.</p><p class="payload-label" id="peerPayloadLabel">Exact request payload</p><pre id="peerPayload" tabindex="0" aria-labelledby="peerPayloadLabel"></pre><div class="context-actions"><button class="secondary" value="decline" autofocus>Keep local</button><button class="primary" value="allow">Allow once</button></div></form></dialog></main><script type="module" src="product-demo.mjs"></script><script type="module" src="app.mjs"></script><script type="module" src="context-ui.mjs"></script><script type="module" src="site.js"></script></body></html>

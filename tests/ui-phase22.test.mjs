@@ -40,7 +40,7 @@ test('Phase 2.2/2.4: toolbar below independent intro, fields in one logical grou
  const row=id('mapWorkspace'),map=ancestor(id('map'),n=>hasClass(n,'map')),side=id('routeSidebar');
  assert.equal(map.parent,row);assert.equal(side.parent,row);
  assert.deepEqual(row.children,[map,side]);
- for(const key of ['compare','routes','download','routeTarget','routeWeather','comparisonLink','windPick'])assert(ancestor(id(key),n=>n===side),key+' outside sidebar');
+ for(const key of ['compare','routes','routeActions','inspectWorkout','download','routeTarget','routeWeather','comparisonLink','windPick'])assert(ancestor(id(key),n=>n===side),key+' outside sidebar');
 });
 test('Phase 2.2: full-width workout immediately follows map row; comparison remains accessible after workout',()=>{
  const row=id('mapWorkspace'),workout=id('route-detail'),comparison=id('comparisonPanel');
@@ -52,5 +52,12 @@ test('Phase 2.2: full-width workout immediately follows map row; comparison rema
  assert.equal(id('comparisonLink').attrs.href,'#comparisonPanel');
  assert.equal(comparison.name,'details');assert(!('open' in comparison.attrs));
  for(const key of ['phaseLegend','elevation','routePosition','phaseFocus'])assert(ancestor(id(key),n=>n===workout));
+ const tools=id('agentTools'),glass=id('routeActions');
+ assert.equal(tools.parent,comparison.parent);
+ assert.equal(comparison.parent.children.indexOf(tools),comparison.parent.children.indexOf(comparison)+1);
+ assert.equal(id('peer-compare').parent,id('assistant').parent);
+ assert.equal(id('assistant').parent,id('execution-trace').parent);
+ assert(ancestor(id('assistant'),n=>n===tools));
+ assert.deepEqual(glass.children,[id('inspectWorkout'),id('download')]);
  assert(id('peerConsent')&&id('agent-app')&&id('execution-trace'));
 });

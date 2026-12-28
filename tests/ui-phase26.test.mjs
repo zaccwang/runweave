@@ -12,7 +12,7 @@ test('Phase 2.6: natural hero reading and keyboard order before the actual plann
  assert(positions.every((i,j)=>j===0||i>positions[j-1]),'Hero/CTA/demo/workspace order differs from reading order');
  assert.match(html,/<button[^>]*id="tryExample"[^>]*aria-controls="planner"[^>]*aria-describedby="sampleDescription"/);
  assert.match(html,/<section[^>]*id="planner"[^>]*tabindex="-1"/);
- assert.match(html,/V11\.1 · UI V2\.2\.7/);
+ assert.match(html,/V11\.1 · UI V2\.2\.8/);
  assert.match(html,/id="demoSlot" hidden class="product-demo"/);
 });
 test('Phase 2.6: single-column hero with capped expanded demo, responsive stacking and optional fallback',()=>{
