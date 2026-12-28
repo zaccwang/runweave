@@ -1,6 +1,7 @@
 // Adapted for RunWeave / RouteWeave from the Apache-2.0 agentic-web website template; see NOTICE.
 import {attachExecutionTrace,recordConsent} from './trace-store.mjs';
 import './trace-panel.mjs';
+import {installAssistantLoader, stripIgnoredUrlKey} from './assistant-loader.mjs';
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
@@ -311,5 +312,11 @@ export class AssistantMount {
 
 // Boot only in a browser. Node tests import this file to check the dialog's words.
 if (typeof window !== "undefined") {
-  await AssistantMount.start();
+  stripIgnoredUrlKey(window.location, window.history);
+  installAssistantLoader({
+    details: document.querySelector("#assistant"),
+    mount: document.querySelector("#agent-app"),
+    status: document.querySelector("#assistant-status"),
+    start: () => AssistantMount.start(),
+  });
 }

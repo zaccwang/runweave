@@ -16,9 +16,21 @@ https://open-meteo.com/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.
 Regression transformations are in the tests and weather module. Not a live
 forecast. See DATA-LICENSE.md.
 
-With both local origins serving, `python tests/v11-browser.py` uses the
+With both local origins serving and Playwright installed, V3 adds:
+- `python tests/ui-v3-browser.py`: desktop/mobile cold-load request assertions,
+  real sample workflow, consent and trace before assistant boot, one-time
+  assistant boot, deep link, URL-key hygiene and injected boot failure.
+  Out-of-origin requests are blocked and cause failure. Reported route-ready
+  times are diagnostics for a fresh local instrumented browser, not a
+  public-page performance benchmark.
+- `python tests/ui-phase28-browser.py`: actual six-width geometry, selected
+  GPX export, route inspection, consent, trace, assistant and invalid recovery.
+  Optional `--screenshots <private directory>` for local visual inspection.
+- `python tests/v11-browser.py` uses the
 real Chrome UI and Action Bridge with a scripted provider for one specialist
-test. Use Chrome, Playwright and `--chromium-path` if required.
+test. Use Chrome, Playwright and `--chromium-path` (or CHROMIUM_PATH) if required.
+The V3 workflow installs pinned Playwright, Chromium, and runs these three
+scripts. None requires a real provider key or live forecast.
 `python tests/real-otari.py` is opt-in on deployed URLs, uses your own limited
 key, never writes it to a file, and may incur charges.
 

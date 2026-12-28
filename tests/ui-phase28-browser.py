@@ -14,7 +14,15 @@ if a.screenshots:a.screenshots.mkdir(parents=True,exist_ok=True)
 def need(ok,msg):
     if not ok:raise AssertionError(msg)
 def ready(page):
-    page.wait_for_selector('#routeState[data-state="results"]',timeout=60000)
+    page.wait_for_selector(
+        '#routeState[data-state="results"]',
+        state="attached",
+        timeout=60000
+    )
+    page.locator("#routes .route").first.wait_for(
+        state="visible",
+        timeout=10000
+    )
 def plan(page):
     return page.evaluate("async()=> (await import('./app.mjs')).getPublicPlan()")
 def trace(page):
@@ -107,6 +115,7 @@ with sync_playwright() as pw:
             shot(page,f"phase28-{w}-trace.png","#execution-trace")
             page.locator("#traceHeading").click()
             page.locator("#assistant-heading").click()
+            page.wait_for_selector('#assistant[data-assistant-state="ready"]',timeout=30000)
             need(page.locator("#assistant").evaluate("e=>e.open") and page.locator("#agent-app").is_visible(),"Assistant mount inaccessible")
             need("chosen model provider" in page.locator(".assistant-note").inner_text(),"Provider warning missing")
             geometry(page,w)

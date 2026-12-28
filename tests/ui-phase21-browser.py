@@ -98,6 +98,7 @@ with sync_playwright() as pw:
             check(page.evaluate("location.hash==='#agentTools'"),"Agent navigation did not reach the tools hub")
             check(not page.locator("#assistant").evaluate("el=>el.open"),"Agent hub forced AI assistant open")
             open_summary(page,"assistant")
+            page.wait_for_selector('#assistant[data-assistant-state="ready"]',timeout=30000)
             check(page.locator("#agent-app").is_visible(),"Runtime mount inaccessible")
             check("chosen model provider" in page.locator(".assistant-note").inner_text(),"Model privacy warning missing")
             open_summary(page,"assistant")
