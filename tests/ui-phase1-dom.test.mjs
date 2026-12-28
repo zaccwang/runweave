@@ -8,7 +8,7 @@ const site=new URL('../runweave/',import.meta.url);
 const html=await readFile(new URL('index.html',site),'utf8');
 
 test('actual app + context modules: sample switches region, computes loops, keeps imported history, no external network',async()=>{
- const nodes=new Map(),workers=[],fetches=[],errors=[];
+ const nodes=new Map(),workers=[],fetches=[],errors=[];let resizeMap;
  const context=new Proxy({}, {get:(o,p)=>p in o?o[p]:(()=>{}),set:(o,p,v)=>(o[p]=v,true)});
  let doc;
  class E extends EventTarget{
@@ -43,7 +43,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
  const originals=new Map();
  const set=(k,v)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true})};
  const win=new EventTarget();win.confirm=()=>{throw Error('Unexpected confirmation/network flow in local sample')};
- set('document',doc);set('window',win);set('devicePixelRatio',1);set('matchMedia',()=>({matches:false}));set('ResizeObserver',class{observe(){}});
+ set('document',doc);set('window',win);set('devicePixelRatio',1);set('matchMedia',()=>({matches:false}));set('ResizeObserver',class{constructor(callback){resizeMap=callback}observe(){}});
  set('Option',class extends E{constructor(t,v){super('option');this.textContent=t;this.value=v}});
  set('fetch',async input=>{
   const u=new URL(input);fetches.push(u.href);
@@ -89,8 +89,9 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert(!el('routes').children[0].textContent.includes('headwind estimate'));
   assert(el('routes').children.every(r=>r.querySelectorAll('.quick-metric').length===2));
   assert.equal(el('windows').querySelectorAll('button').filter(x=>!x.hidden).length,1);
-  assert(!el('comparisonPanel').open);
-  el('comparisonPanel').open=true;
+  assert(!el('comparisonPanel').open);assert(!el('comparisonLink').hidden);
+  win.location.hash='#comparisonPanel';win.dispatchEvent(new Event('hashchange'));assert(el('comparisonPanel').open);
+  win.location.hash='';
   el('routes').children[1].click();
   assert.equal(el('routes').children[1].attrs['aria-pressed'],'true');
   assert.equal(doc.activeElement,el('routes').children[1]);
@@ -132,6 +133,17 @@ test('actual app + context modules: sample switches region, computes loops, keep
   el('routes').children[0].click();
   assert(el('mapInspection').hidden,'Phase cursor leaked to a different route');
   assert.match(el('routes').children[0].textContent,/Top match/);
+  // Layout reflow: fit the automatic map when its actual canvas narrows;
+  // an explicit user zoom should retain its scale on the subsequent resize.
+  const scaleLabel=()=>el('scale').style.width+'|'+el('scale').textContent;
+  const initialViewScale=scaleLabel();
+  el('map').clientWidth=285;el('map').clientHeight=300;resizeMap();
+  assert.notEqual(scaleLabel(),initialViewScale,'Automatic fit did not respond to narrower viewport');
+  el('plus').click();const manualViewScale=scaleLabel();
+  el('map').clientWidth=700;el('map').clientHeight=380;resizeMap();
+  assert.equal(scaleLabel(),manualViewScale,'Responsive layout overrode user zoom');
+  el('fit').click();assert.equal(scaleLabel(),initialViewScale);
+  assert.deepEqual(app.getPublicPlan(),originalPlan,'Map layout altered route computation');
   const makeWheel=ctrl=>{const event=new Event('wheel',{cancelable:true});Object.assign(event,{ctrlKey:ctrl,metaKey:false,deltaY:-300,clientX:350,clientY:190});return event;};
   const scale=el('scale').style.width,plain=makeWheel(false);el('map').dispatchEvent(plain);
   assert(!plain.defaultPrevented);assert.equal(el('scale').style.width,scale);
@@ -139,7 +151,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   // Actual scrolling and touch gestures still require the real browser test.
   el('phaseLegend').querySelectorAll('button')[0].click();
   presets[2].click();
-  assert(el('phaseExplorer').hidden&&el('mapInspection').hidden&&el('comparisonPanel').hidden&&!el('comparisonPanel').open,'Stale inspection/comparison after plan edit');
+  assert(el('phaseExplorer').hidden&&el('mapInspection').hidden&&el('comparisonPanel').hidden&&el('comparisonLink').hidden&&!el('comparisonPanel').open,'Stale inspection/comparison after plan edit');
   el('generate').click();await wait(()=>app.getPublicPlan().mode==='hill'&&app.getPublicPlan().routes?.length>0);
   assert.match(el('comparisonTable').textContent,/Work ascent \/ km/);
   el('phaseLegend').querySelectorAll('button')[0].click();

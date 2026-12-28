@@ -18,7 +18,7 @@ let regionId=DEFAULT_REGION,regionEpoch=0,oriDefault=null,workerTimer=null;
 export function getRegionId(){return regionId;}
 let mode='tempo',phases=structuredClone(modePresets.tempo),g,worker,ready=false,busy=false,start=-1,result=null,selected=0,reqId=0,view={x:0,y:0,scale:.1},dirty=true;
 const canvas=$('map'),ctx=canvas.getContext('2d'),profile=$('elevation');
-let inspectionRoute=null,inspectionDistance=null;
+let inspectionRoute=null,inspectionDistance=null,viewKind='region';
 const phaseNames=['Warm-up','Easy run','Tempo','Hill work','Interval','Recovery','Cool-down'];
 const parsePace=value=>{let m=String(value).trim().match(/^(\d{1,2}):(\d{2})$/);return m&&Number(m[2])<60?Number(m[1])+Number(m[2])/60:NaN;};
 export function request(){return {regionId,mode,start,budget:Number($('budget').value),phases:phases.map(p=>({...p,pace:parsePace(p.pace)}))}}
@@ -72,7 +72,7 @@ function setMode(next){
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
 function setStart(n,snap=0,preset=''){
- start=n;$('origin').value=preset;
+ viewKind='manual';start=n;$('origin').value=preset;
  const {lat,lon}=latLon(g.meta,g.x[n],g.y[n]);
  $('originSummary').textContent=preset?'Or pick a start on the map.':'Map start selected'+(snap>0?' · snapped '+Math.round(snap)+' m':'');
  $('originHint').textContent='Start: '+lat.toFixed(5)+', '+lon.toFixed(5)+(snap>0?' · snapped '+Math.round(snap)+' m':'');
@@ -177,17 +177,18 @@ function draw(){
  let metres=[50,100,200,500,1000,2000,5000].reduce((a,b)=>Math.abs(b*view.scale-72)<Math.abs(a*view.scale-72)?b:a);
  $('scale').style.width=Math.round(metres*view.scale)+'px';$('scale').textContent=metres>=1000?metres/1000+' km':metres+' m';
 }
-function resetView(){if(!g){draw();return;}const [a,c,b,d]=g.meta.bounds,w=canvas.clientWidth,h=canvas.clientHeight;view={x:(a+b)/2,y:(c+d)/2,scale:Math.max(.01,Math.min((w-36)/Math.max(1,b-a),(h-36)/Math.max(1,d-c)))};draw();}
+function resetView(){viewKind='region';if(!g){draw();return;}const [a,c,b,d]=g.meta.bounds,w=canvas.clientWidth,h=canvas.clientHeight;view={x:(a+b)/2,y:(c+d)/2,scale:Math.max(.01,Math.min((w-36)/Math.max(1,b-a),(h-36)/Math.max(1,d-c)))};draw();}
 function fitRoutes(){
  if(!result?.routes.length){resetView();return;}
+ viewKind='fit';
  let xs=[],ys=[];for(const r of result.routes)for(const node of r.nodes){xs.push(g.x[node]);ys.push(g.y[node]);}
  let a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
- view={x:(a+b)/2,y:(c+d)/2,scale:Math.min((canvas.clientWidth-115)/Math.max(200,b-a),(canvas.clientHeight-105)/Math.max(200,d-c))};
+ view={x:(a+b)/2,y:(c+d)/2,scale:Math.max(.01,Math.min((canvas.clientWidth-115)/Math.max(200,b-a),(canvas.clientHeight-105)/Math.max(200,d-c)))};
  draw();
 }
 $('fit').onclick=fitRoutes;$('reset').onclick=resetView;
 function changeZoom(f,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
- const before=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.scale=Math.min(1.2,Math.max(.02,view.scale*f));const after=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.x+=before[0]-after[0];view.y+=before[1]-after[1];draw();
+ viewKind='manual';const before=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.scale=Math.min(1.2,Math.max(.02,view.scale*f));const after=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.x+=before[0]-after[0];view.y+=before[1]-after[1];draw();
 }
 $('plus').onclick=()=>changeZoom(1.35);$('minus').onclick=()=>changeZoom(1/1.35);
 canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const rect=canvas.getBoundingClientRect();changeZoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top)},{passive:false});
@@ -203,10 +204,10 @@ canvas.addEventListener('pointerdown',e=>{
  if(pan)canvas.setPointerCapture(e.pointerId);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:view.x,cy:view.y,moved:false,pan};
 });
-canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved&&drag.pan){view.x=drag.cx-dx/view.scale;view.y=drag.cy+dy/view.scale;draw();}});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved&&drag.pan){viewKind='manual';view.x=drag.cx-dx/view.scale;view.y=drag.cy+dy/view.scale;draw();}});
 canvas.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null;});
 canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;let moved=drag.moved;drag=null;if(moved||!g)return;const rect=canvas.getBoundingClientRect(),p=unpoint(e.clientX-rect.left,e.clientY-rect.top,canvas.clientWidth,canvas.clientHeight),n=nearest(g,...p);if(n.distance>350){status('No mapped path within 350 m. Choose a point closer to the network.',true);return;}setStart(n.node,n.distance);});
-canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')changeZoom(1.35);else if(e.key==='-')changeZoom(1/1.35);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();view.x+=e.key==='ArrowLeft'?-60/view.scale:e.key==='ArrowRight'?60/view.scale:0;view.y+=e.key==='ArrowUp'?60/view.scale:e.key==='ArrowDown'?-60/view.scale:0;draw();}});
+canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')changeZoom(1.35);else if(e.key==='-')changeZoom(1/1.35);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();viewKind='manual';view.x+=e.key==='ArrowLeft'?-60/view.scale:e.key==='ArrowRight'?60/view.scale:0;view.y+=e.key==='ArrowUp'?60/view.scale:e.key==='ArrowDown'?-60/view.scale:0;draw();}});
 function mini(el,r){
  const {w,h,c}=resolution(el),xs=r.nodes.map(n=>g.x[n]),ys=r.nodes.map(n=>g.y[n]),a=Math.min(...xs),b=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),s=Math.min((w-18)/Math.max(1,b-a),(h-14)/Math.max(1,hi-lo));
  const project=(x,y)=>[(x-(a+b)/2)*s+w/2,((lo+hi)/2-y)*s+h/2];
@@ -220,7 +221,7 @@ function renderResults({focusSelected=false}={}){
  const holder=$('routes'),target=$('routeTarget'),explain=$('rankExplanation');
  const restoreFocus=focusSelected||holder.contains(document.activeElement);
  holder.replaceChildren();target.hidden=true;explain.textContent='';$('rankDetails').hidden=true;
- $('comparisonPanel').hidden=true;$('comparisonTable').replaceChildren();$('computeInfo').textContent='';$('routeWeather').hidden=true;$('routeWeather').textContent='';
+ $('comparisonPanel').hidden=true;$('comparisonLink').hidden=true;$('comparisonTable').replaceChildren();$('computeInfo').textContent='';$('routeWeather').hidden=true;$('routeWeather').textContent='';
  $('windPick').disabled=!(activeWeather&&result?.routes.length);
  if(!result?.routes.length){
   $('comparisonPanel').open=false;$('rankDetails').open=false;
@@ -294,7 +295,7 @@ function renderComparison(plan,headwinds){
  }
  table.append(body);$('comparisonTable').append(table);
  $('comparisonNote').textContent=routes.length>1?'Highlights show individual metric leaders at displayed precision, not overall rank. Equal rows stay neutral; tied leaders share emphasis.':'One qualifying loop; no relative highlights.';
- $('comparisonPanel').hidden=false;
+ $('comparisonPanel').hidden=false;$('comparisonLink').hidden=false;
 }
 function renderDetail(){
  $('phaseLegend').replaceChildren();
@@ -427,7 +428,15 @@ export async function loadExampleWorkout(){
 }
 
 await selectRegion(DEFAULT_REGION);
-new ResizeObserver(()=>{draw();drawElevation(result?.routes[selected]);if(result?.routes.length)document.querySelectorAll('.minimap').forEach((a,i)=>mini(a,result.routes[i]));}).observe(canvas);
+// Responsive map rail: re-fit an automatic view when its actual canvas size
+// changes, but preserve explicit user zoom/pan/start selection.
+new ResizeObserver(()=>{
+ if(viewKind==='fit'&&result?.routes.length)fitRoutes();
+ else if(viewKind==='region')resetView();
+ else draw();
+ drawElevation(result?.routes[selected]);
+ if(result?.routes.length)document.querySelectorAll('.minimap').forEach((a,i)=>mini(a,result.routes[i]));
+}).observe(canvas);
 
 // Explicit one-shot, no-key request to the official action bridge.
 const dlg=$('peerConsent');

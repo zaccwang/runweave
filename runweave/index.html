@@ -6,53 +6,62 @@
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
   <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#assistant">Agent</a></nav>
-  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.1</span></div>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.2</span></div>
 </header>
 <main id="top">
-  <section class="overview" aria-labelledby="hero-title">
-    <div class="hero-copy"><h1 id="hero-title">Plan the workout. <span>Find the loop.</span></h1><p>Loops shaped around your time, pace and workout. No account or AI key needed.</p></div>
-    <div class="hero-actions"><button type="button" id="tryExample" class="sample-cta" disabled>Try a sample run <span aria-hidden="true">↗</span></button><a class="hero-link" href="#planner">Plan my run ↓</a><p>Bellevue tempo · sample weather · history unchanged.</p></div>
-  </section>
-  <section class="planner-section" id="planner" aria-label="Running route planner" tabindex="-1">
+  <section class="planner-section" id="planner" aria-labelledby="hero-title" tabindex="-1">
   <div class="workspace">
-    <aside class="controls panel">
-      <div class="section-title"><h2>Plan your workout</h2></div>
-      <label class="fieldlabel" for="regionSelect">Running area <span>bounded coverage</span></label>
-      <div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div>
-      <label class="fieldlabel" for="origin">Starting point</label>
-      <select id="origin"><option value="">Choose on map</option></select>
-      <p class="hint" id="originSummary">Or pick a start on the map.</p>
-      <label class="fieldlabel" id="trainingLabel">Training type</label>
-      <div class="presets" role="group" aria-labelledby="trainingLabel"><button data-mode="easy" aria-pressed="false">Easy</button><button class="active" data-mode="tempo" aria-pressed="true">Tempo</button><button data-mode="hill" aria-pressed="false">Hill</button></div>
-      <label class="fieldlabel" for="budget">Available time <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
-      <button class="textbutton" id="fitBudget" hidden>Fit phases to budget</button>
-      <div class="summary"><div><small>Planned distance</small><strong id="plannedKm">—</strong></div><div><small>Moving time</small><strong id="plannedTime">—</strong></div></div>
-      <button class="primary" id="generate" disabled>Loading road network…</button>
+    <section class="controls panel" aria-label="Workout settings">
+      <div class="planner-heading">
+        <div><h1 id="hero-title">Plan your workout</h1><p>Loops shaped around your time, pace and workout. No account or AI key.</p></div>
+        <div class="planner-sample"><button type="button" id="tryExample" class="sample-cta" disabled aria-describedby="sampleDescription">Try a sample run <span aria-hidden="true">↗</span></button><span id="sampleDescription">Bellevue tempo · sample weather · history unchanged</span></div>
+      </div>
+      <div class="planner-fields">
+        <div class="planner-field area-field">
+          <label class="fieldlabel" for="regionSelect">Running area <span>bounded coverage</span></label>
+          <div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div>
+        </div>
+        <div class="planner-field origin-field">
+          <label class="fieldlabel" for="origin">Starting point</label>
+          <select id="origin"><option value="">Choose on map</option></select>
+          <p class="hint" id="originSummary">Or pick a start on the map.</p>
+        </div>
+        <div class="planner-field training-field">
+          <label class="fieldlabel" id="trainingLabel">Training type</label>
+          <div class="presets" role="group" aria-labelledby="trainingLabel"><button data-mode="easy" aria-pressed="false">Easy</button><button class="active" data-mode="tempo" aria-pressed="true">Tempo</button><button data-mode="hill" aria-pressed="false">Hill</button></div>
+        </div>
+        <div class="planner-field budget-field">
+          <label class="fieldlabel" for="budget">Time budget <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
+          <button class="textbutton" id="fitBudget" hidden>Fit phases to budget</button>
+        </div>
+        <div class="summary planner-summary"><div><small>Planned distance</small><strong id="plannedKm">—</strong></div><div><small>Moving time</small><strong id="plannedTime">—</strong></div></div>
+        <div class="planner-action"><button class="primary" id="generate" disabled>Loading road network…</button></div>
+      </div>
       <div class="status" id="status" role="status" aria-live="polite">Preparing the local routing engine.</div>
       <p class="example-notice" id="exampleNotice" role="status" hidden></p>
-      <details id="phaseEditor" class="phase-editor"><summary>Edit workout phases <span id="phaseCount">3 phases</span></summary>
-        <p class="hint">Phase · minutes · pace / km</p><div id="phases"></div><button id="addphase" class="textbutton">+ Add a phase</button>
-      </details>
-      <details class="planner-constraints"><summary>Coverage &amp; constraints</summary><p id="regionCoverage" class="hint">Select a bounded study region.</p><p class="hint" id="originHint">Click the map to move the start.</p><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p><p><strong id="coverageNodes">—</strong> routing graph nodes · <span id="graphSize">—</span>. Bounded study region, not whole-city coverage.</p></details>
-    </aside>
+      <div class="planner-advanced">
+        <details id="phaseEditor" class="phase-editor"><summary>Edit workout phases <span id="phaseCount">3 phases</span></summary>
+          <p class="hint">Phase · minutes · pace / km</p><div id="phases"></div><button id="addphase" class="textbutton">+ Add a phase</button>
+        </details>
+        <details class="planner-constraints"><summary>Coverage &amp; constraints</summary><p id="regionCoverage" class="hint">Select a bounded study region.</p><p class="hint" id="originHint">Click the map to move the start.</p><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p><p><strong id="coverageNodes">—</strong> routing graph nodes · <span id="graphSize">—</span>. Bounded study region, not whole-city coverage.</p></details>
+      </div>
+    </section>
     <section class="right">
+      <div class="map-route-layout" id="mapWorkspace">
       <div class="map panel">
         <div class="map-top"><div><span class="map-region" id="mapRegion">Bellevue, WA</span><h2>Your running loop</h2></div><div class="map-tools"><button id="fit" title="Fit routes to view">Fit routes</button><button id="reset" title="Reset map">Reset view</button><button id="panMap" class="touch-pan" aria-pressed="false" title="Enable touch dragging on the map">Touch pan</button></div></div>
         <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="Interactive regional road network; click a point to set an origin. Use start selector as a keyboard alternative."></canvas><div class="map-over"><span class="north">↑ N</span><span id="mapHint">Tap or click to set start · Ctrl + scroll to zoom</span></div><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><div class="scale" id="scale"></div><div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a></div></div>
         <div class="legend"><span><i class="warm"></i>Warm-up / easy</span><span><i class="work"></i>Work phase</span><span><i class="signal"></i>Mapped signal (estimate)</span><span><i class="origin"></i>Start / finish · phase 1</span><span><i class="phase-mark">2</i>Phase start</span></div>
         <p id="mapInspection" class="map-inspection" hidden></p>
       </div>
-      <div class="results-head" id="compare"><div><h2>Choose your loop</h2><p id="resultsInfo" role="status">Finding your first running loop…</p></div><button id="download" disabled class="secondary">Export GPX ↓</button></div>
-      <div id="routeTarget" class="route-target" hidden></div>
-      <div class="compare-actions"><a href="#weatherPanel" class="inline-link">Weather</a><a href="#historyPanel" class="inline-link">Activity history</a><button class="textbutton" id="windPick" disabled>Lowest estimated headwind</button></div>
-      <div id="routeWeather" class="route-weather" hidden></div>
-      <div id="routes" class="routes" aria-live="polite"><div class="empty panel">Your route options will appear here.</div></div>
-      <details id="comparisonPanel" class="comparison-panel panel disclosure" hidden>
-        <summary id="comparisonHeading">Full comparison</summary>
-        <div class="comparison-head"><p id="comparisonNote"></p><p id="computeInfo"></p></div>
-        <div id="comparisonTable"></div>
-        <details id="rankDetails" class="rank-details" hidden><summary>How routes are ranked</summary><p id="rankExplanation" class="rank-explanation"></p></details>
-      </details>
+      <section class="route-sidebar panel" id="routeSidebar" aria-labelledby="routesHeading">
+        <div class="results-head" id="compare"><div><h2 id="routesHeading">Choose your loop</h2><p id="resultsInfo" role="status">Finding your first running loop…</p></div><button id="download" disabled class="secondary">Export GPX ↓</button></div>
+        <div id="routeTarget" class="route-target" hidden></div>
+        <div id="routes" class="routes" aria-live="polite"><div class="empty panel">Your route options will appear here.</div></div>
+        <div class="compare-actions"><a href="#comparisonPanel" id="comparisonLink" class="inline-link" hidden>Full comparison ↓</a><a href="#weatherPanel" class="inline-link">Weather</a><a href="#historyPanel" class="inline-link">Activity history</a><button class="textbutton" id="windPick" disabled>Lowest estimated headwind</button></div>
+        <div id="routeWeather" class="route-weather" hidden></div>
+      </section>
+      </div>
       <section class="detail panel" id="route-detail">
         <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Select a route to view its workout.</p></div><div id="selectedBadge" class="version">NO ROUTE</div></div>
         <div id="phaseExplorer" hidden>
@@ -71,6 +80,12 @@
         </div>
         <details class="detail-limits"><summary>Route details &amp; estimates</summary><p id="detailMetrics">Generate a route to inspect the workout.</p><p>Phase boundaries follow entered duration and pace. Moving times exclude delays. Terrain estimate · No live traffic.</p></details>
       </section>
+      <details id="comparisonPanel" class="comparison-panel panel disclosure" hidden>
+        <summary id="comparisonHeading">Full comparison</summary>
+        <div class="comparison-head"><p id="comparisonNote"></p><p id="computeInfo"></p></div>
+        <div id="comparisonTable"></div>
+        <details id="rankDetails" class="rank-details" hidden><summary>How routes are ranked</summary><p id="rankExplanation" class="rank-explanation"></p></details>
+      </details>
 <section id="peer-compare" class="peer-box panel"><div class="peer-copy"><h3>Independent route comparison</h3><p><a id="peerLink" target="_blank" rel="noopener">RouteWeave</a> · Review before sharing · No AI key</p></div><button class="secondary" id="peerGenerate">Ask RouteWeave</button><p id="peerStatus" class="context-status" role="status">Local only · No request sent.</p><a class="trace-link" href="#execution-trace">Execution trace</a></section>
     </section>
   </div>

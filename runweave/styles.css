@@ -520,3 +520,125 @@ footer .context-disclosure summary{font-size:12px}
 }
 
 #assistant.disclosure{padding:13px 15px!important}
+
+/* UI V2 Phase 2.2 — horizontal planning toolbar, map + route rail.
+   The workspace is one column; only the map/result row uses columns. */
+main{padding-top:14px}
+.workspace{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-width:0}
+.workspace>.controls,.workspace>.right{width:100%;min-width:0;position:static}
+.controls{padding:15px 17px}
+.planner-heading{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:12px}
+.planner-heading h1{font-size:clamp(23px,2.2vw,32px);line-height:1.16;letter-spacing:-.75px;margin:0;color:var(--forest);font-weight:780}
+.planner-heading p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.planner-sample{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.planner-sample .sample-cta{min-height:40px;padding:8px 13px;font-size:13px}
+.planner-sample>span{color:var(--muted);font-size:11px;line-height:1.35}
+.planner-fields{display:grid;grid-template-columns:minmax(145px,1.1fr) minmax(168px,1.2fr) minmax(204px,1.4fr) minmax(88px,.62fr) minmax(172px,1.05fr) minmax(130px,.85fr);gap:9px 10px;align-items:start}
+.planner-field,.planner-action{min-width:0}
+.controls .planner-field .fieldlabel{font-size:11px;font-weight:700;line-height:1.25;min-height:15px;margin:0 0 6px;gap:4px;white-space:nowrap}
+.controls .planner-field .fieldlabel span{font-size:10px;white-space:normal}
+.controls .planner-field select,.controls .planner-field input#budget{min-height:40px;height:40px;padding:7px 9px;font-size:13px}
+.controls .planner-field .region-choice{display:flex;align-items:center;gap:4px;min-width:0}
+.controls .planner-field .region-choice select{min-width:0;flex:1}
+.controls .origin-field .hint{margin:3px 0 0;font-size:10px;line-height:1.2}
+.controls .planner-field .presets{height:40px;padding:3px;gap:3px}
+.controls .planner-field .presets button{min-width:0;min-height:34px;padding:4px 6px;font-size:12px}
+.controls .planner-summary.summary{align-self:start;margin:0;padding:8px 9px;min-height:61px;gap:7px;border-radius:8px;align-items:center;background:#edf5e9}
+.controls .planner-summary small{font-size:10px;white-space:normal;line-height:1.2}
+.controls .planner-summary strong{font-size:21px;line-height:1.2;white-space:nowrap}
+.planner-summary em{font-size:11px}
+.planner-action{padding-top:21px}
+.controls .planner-action .primary{height:40px;min-height:40px;font-size:13px;padding:8px 9px;line-height:1.25}
+.controls .status:not(:empty){margin:6px 0 0}
+.controls .example-notice{font-size:12px;margin:6px 0 0;padding:6px 9px}
+.planner-advanced{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px 16px;margin-top:8px}
+.planner-advanced>details{margin:0;padding-top:4px;min-width:0}
+.planner-advanced>details summary{padding:5px 0;font-size:12px}
+.planner-advanced #phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:5px}
+.planner-advanced .phase{margin:0}
+.planner-advanced #addphase{margin-top:4px}
+.planner-advanced .planner-constraints p{margin:5px 0}
+.right{gap:14px}
+.map-route-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,330px);gap:14px;align-items:stretch;min-width:0}
+.map-route-layout>.map{display:flex;flex-direction:column;min-width:0}
+.map-route-layout .map-top{flex:0 0 auto;min-height:60px;padding:10px 15px}
+.map-route-layout .map-top h2{font-size:21px}
+.map-route-layout .canvas-wrap{flex:1 1 auto;min-height:370px;height:auto}
+.map-route-layout .canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map-route-layout .legend,.map-route-layout .map-inspection{flex:0 0 auto}
+.route-sidebar{min-width:0;padding:13px;display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.route-sidebar .results-head{margin:0;gap:5px;align-items:flex-start}
+.route-sidebar .results-head h2{font-size:20px;letter-spacing:-.35px}
+.route-sidebar .results-head p{font-size:11px;line-height:1.35;margin:2px 0 0}
+.route-sidebar .results-head #download{font-size:11px;min-height:32px;padding:5px 7px;white-space:nowrap}
+.route-sidebar .route-target{font-size:11px;line-height:1.25}
+.route-sidebar .routes{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+.route-sidebar .routes .empty{padding:18px 10px;font-size:12px;line-height:1.45;box-shadow:none}
+.route-sidebar .route{display:grid;grid-template-columns:minmax(0,1fr) 64px;grid-template-rows:auto auto auto;gap:5px 7px;padding:9px 10px;border-radius:8px;width:100%;overflow:visible}
+.route-sidebar .route.active{padding:8px 9px}
+.route-sidebar .route .r-title{grid-column:1;grid-row:1;font-size:12px;min-height:18px;gap:4px;align-items:center}
+.route-sidebar .route .r-flags{gap:3px;justify-content:flex-end}
+.route-sidebar .route .r-title .recommend,.route-sidebar .route .selection-state{font-size:9px;padding:2px 4px}
+.route-sidebar .route .route-distance{grid-column:1;grid-row:2;gap:4px 6px;align-content:center;align-items:baseline}
+.route-sidebar .route .route-distance strong{font-size:20px;line-height:1.12}
+.route-sidebar .route .route-distance span{font-size:11px}
+.route-sidebar .route .minimap{grid-column:2;grid-row:1/3;height:52px;width:100%;min-height:0;align-self:center}
+.route-sidebar .route-objectives{grid-column:1/-1;grid-row:3;padding-top:6px;gap:8px}
+.route-sidebar .quick-metric{gap:2px}
+.route-sidebar .quick-metric b{font-size:15px}
+.route-sidebar .quick-metric span{font-size:11px}
+.route-sidebar .compare-actions{gap:4px 10px;margin-top:2px}
+.route-sidebar .compare-actions a,.route-sidebar .compare-actions button{font-size:11px;min-height:24px}
+.route-sidebar #routeWeather{font-size:11px;line-height:1.35}
+#comparisonLink[hidden]{display:none!important}
+#comparisonPanel{scroll-margin-top:100px}
+#route-detail{width:100%;scroll-margin-top:100px}
+.detail #elevation{height:clamp(150px,20vh,210px)}
+@media(max-width:1050px){
+ .planner-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr)}
+ .planner-action{padding-top:21px}
+ .controls .planner-summary.summary{min-height:61px}
+}
+@media(max-width:980px){
+ .map-route-layout{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+ .map-route-layout .canvas-wrap{flex:0 0 auto;min-height:0;height:clamp(315px,45vh,440px)}
+ .route-sidebar{align-self:auto}
+ .route-sidebar .routes{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+}
+@media(max-width:650px){
+ main{padding-top:10px}
+ .workspace,.right{gap:12px}
+ .controls{padding:13px}
+ .planner-heading{flex-wrap:wrap;align-items:flex-start;gap:8px;margin-bottom:13px}
+ .planner-heading h1{font-size:25px}
+ .planner-heading p{font-size:12px}
+ .planner-sample{align-items:flex-start;gap:3px;flex-shrink:1;max-width:100%}
+ .planner-sample .sample-cta{min-height:36px}
+ .planner-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+ .training-field,.planner-action{grid-column:1/-1}
+ .planner-action{padding-top:0}
+ .controls .planner-field .fieldlabel{white-space:normal}
+ .controls .planner-field .fieldlabel span{font-size:10px}
+ .controls .planner-summary.summary{padding:7px 6px;gap:5px;margin:0;min-height:61px}
+ .planner-summary small{font-size:10px;white-space:normal}
+ .controls .planner-summary strong{font-size:18px}
+ .planner-summary em{font-size:10px}
+ .planner-advanced{grid-template-columns:minmax(0,1fr);gap:5px}
+ .planner-advanced>details summary{padding:5px 0}
+ .map-route-layout .map-top{padding:10px 12px}
+ .map-route-layout .map-top h2{font-size:19px}
+ .map-route-layout .canvas-wrap{height:clamp(300px,42vh,420px)}
+ .route-sidebar{padding:11px}
+ .route-sidebar .routes{grid-template-columns:minmax(0,1fr)}
+ .route-sidebar .route{grid-template-columns:minmax(0,1fr) 85px}
+ .route-sidebar .route .minimap{height:56px}
+ #comparisonPanel,#route-detail{scroll-margin-top:110px}
+ .detail #elevation{height:150px}
+}
+@media(max-width:350px){
+ .planner-fields{grid-template-columns:minmax(0,1fr)}
+ .training-field,.planner-action{grid-column:auto}
+ .controls .planner-summary.summary{min-height:52px;padding:8px 10px}
+ .controls .planner-summary strong{font-size:21px}
+ .route-sidebar .route{grid-template-columns:minmax(0,1fr) 64px}
+}
