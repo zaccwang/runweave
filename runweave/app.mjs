@@ -4,6 +4,7 @@ import {addTrace} from './trace-store.mjs';
 import {remoteSolve} from './peer.mjs';
 import {ROUTE_ORIGIN} from './peer-config.mjs';
 import {workHeadwind} from './weather.mjs';
+import {describeMode,routePresentation} from './ui-presentation.mjs';
 
 import {decodeGraph,nearest,normalizePlan} from './engine.mjs';
 const $=id=>document.getElementById(id);
@@ -21,7 +22,7 @@ const phaseNames=['Warm-up','Easy run','Tempo','Hill work','Interval','Recovery'
 const parsePace=value=>{let m=String(value).trim().match(/^(\d{1,2}):(\d{2})$/);return m&&Number(m[2])<60?Number(m[1])+Number(m[2])/60:NaN;};
 export function request(){return {regionId,mode,start,budget:Number($('budget').value),phases:phases.map(p=>({...p,pace:parsePace(p.pace)}))}}
 function status(t,error=false){$('status').textContent=t;$('status').classList.toggle('error',error)}
-function invalidate(){window.dispatchEvent(new Event('runweave-context-change'));if(ready)$('generate').textContent='Generate routes';dirty=true;result=null;selected=0;reqId++;busy=false;$('download').disabled=true;renderResults();draw();}
+function invalidate(){$('exampleNotice').hidden=true;window.dispatchEvent(new Event('runweave-context-change'));if(ready)$('generate').textContent='Generate routes';dirty=true;result=null;selected=0;reqId++;busy=false;$('download').disabled=true;renderResults();draw();}
 function updateSummary(){
   let planned=phases.reduce((s,p)=>s+Number(p.minutes),0),km=phases.reduce((s,p)=>s+Number(p.minutes)/parsePace(p.pace),0);
   $('plannedKm').innerHTML=Number.isFinite(km)?km.toFixed(2)+' <em>km</em>':'—';
@@ -60,7 +61,12 @@ function renderPhases(){
 }
 $('addphase').onclick=()=>{phases.push({name:'Easy run',kind:'easy',minutes:5,pace:'6:30'});renderPhases();phaseChanged()};
 $('budget').oninput=phaseChanged;
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;phases=structuredClone(modePresets[mode]);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));renderPhases();phaseChanged()};
+function setMode(next){
+ mode=next;phases=structuredClone(modePresets[mode]);
+ document.querySelectorAll('[data-mode]').forEach(x=>{const active=x.dataset.mode===mode;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active))});
+ renderPhases();phaseChanged();
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
 function setStart(n,snap=0,preset=''){
  start=n;$('origin').value=preset;
  const {lat,lon}=latLon(g.meta,g.x[n],g.y[n]);
@@ -161,12 +167,22 @@ function changeZoom(f,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
  const before=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.scale=Math.min(1.2,Math.max(.02,view.scale*f));const after=unpoint(px,py,canvas.clientWidth,canvas.clientHeight);view.x+=before[0]-after[0];view.y+=before[1]-after[1];draw();
 }
 $('plus').onclick=()=>changeZoom(1.35);$('minus').onclick=()=>changeZoom(1/1.35);
-canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect();changeZoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top)},{passive:false});
-let drag;
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:view.x,cy:view.y,moved:false};});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){view.x=drag.cx-dx/view.scale;view.y=drag.cy+dy/view.scale;draw();}});
-canvas.addEventListener('pointercancel',()=>drag=null);
-canvas.addEventListener('pointerup',e=>{if(!drag)return;let moved=drag.moved;drag=null;if(moved||!g)return;const rect=canvas.getBoundingClientRect(),p=unpoint(e.clientX-rect.left,e.clientY-rect.top,canvas.clientWidth,canvas.clientHeight),n=nearest(g,...p);if(n.distance>350){status('No mapped path within 350 m. Choose a point closer to the network.',true);return;}setStart(n.node,n.distance);});
+canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const rect=canvas.getBoundingClientRect();changeZoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top)},{passive:false});
+let drag,touchPan=false;
+function updateMapHint(){
+ if(!g)return;
+ $('mapHint').textContent=touchPan?'Touch pan on · tap Touch pan again to restore page scrolling':'Tap/click to set start · drag with mouse · Ctrl/⌘ + scroll';
+}
+$('panMap').onclick=()=>{touchPan=!touchPan;canvas.classList.toggle('map-pan-active',touchPan);$('panMap').setAttribute('aria-pressed',String(touchPan));updateMapHint();};
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ const pan=e.pointerType!=='touch'||touchPan;
+ if(pan)canvas.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:view.x,cy:view.y,moved:false,pan};
+});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved&&drag.pan){view.x=drag.cx-dx/view.scale;view.y=drag.cy+dy/view.scale;draw();}});
+canvas.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null;});
+canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;let moved=drag.moved;drag=null;if(moved||!g)return;const rect=canvas.getBoundingClientRect(),p=unpoint(e.clientX-rect.left,e.clientY-rect.top,canvas.clientWidth,canvas.clientHeight),n=nearest(g,...p);if(n.distance>350){status('No mapped path within 350 m. Choose a point closer to the network.',true);return;}setStart(n.node,n.distance);});
 canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')changeZoom(1.35);else if(e.key==='-')changeZoom(1/1.35);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();view.x+=e.key==='ArrowLeft'?-60/view.scale:e.key==='ArrowRight'?60/view.scale:0;view.y+=e.key==='ArrowUp'?60/view.scale:e.key==='ArrowDown'?-60/view.scale:0;draw();}});
 function mini(el,r){
  const {w,h,c}=resolution(el),xs=r.nodes.map(n=>g.x[n]),ys=r.nodes.map(n=>g.y[n]),a=Math.min(...xs),b=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),s=Math.min((w-18)/Math.max(1,b-a),(h-14)/Math.max(1,hi-lo));
@@ -177,16 +193,44 @@ let activeWeather=null,routeSource='Local worker';
 export function setWeatherWindow(w){activeWeather=w;renderResults();draw();}
 export function chooseWindRoute(){if(!activeWeather||!result?.routes.length)return;selected=result.routes.reduce((best,r,i)=>workHeadwind(r,g,activeWeather)<workHeadwind(result.routes[best],g,activeWeather)?i:best,0);renderResults();draw();}
 export function getPublicPlan(){const r=request();let plan;try{plan=normalizePlan(r)}catch(e){return {ok:false,regionId,reason:e.message}};return {ok:true,regionId,mode:r.mode,budget:r.budget,phases:r.phases.map(({kind,minutes,pace})=>({kind,minutes,pace})),targetKm:plan.target/1000,routeSource,routes:result?.routes.map(r=>({km:r.length/1000,minutes:r.estimatedMinutes,ascentM:r.gain,workSignals:r.focusSignals}))??[],peer:ROUTE_ORIGIN,limitations:'No exact origin, history, or raw GPX is included. No live road information.'};}
-function renderResults(){
- const holder=$('routes');holder.replaceChildren();
- if(!result?.routes.length){let el=document.createElement('div');el.className='empty panel';el.textContent=result?'No candidate met all constraints.':'Your route options will appear here.';holder.append(el);$('resultsInfo').textContent=result?'No valid routes · broaden your search or adjust the plan.':'Choose a starting point and generate a loop.';$('download').disabled=true;renderDetail();return}
- $('resultsInfo').textContent=result.routes.length+' matching loops · '+(result.ms/1000).toFixed(2)+' s browser compute · '+result.candidates+' valid candidates · '+routeSource;
+function renderResults({focusSelected=false}={}){
+ const holder=$('routes'),target=$('routeTarget'),explain=$('rankExplanation');
+ const restoreFocus=focusSelected||holder.contains(document.activeElement);
+ holder.replaceChildren();target.hidden=true;explain.textContent='';
+ $('windPick').disabled=!(activeWeather&&result?.routes.length);
+ if(!result?.routes.length){
+  let el=document.createElement('div');el.className='empty panel';el.textContent=result?'No candidate met all constraints. Try adjusting the workout or start.':busy?'Searching the local road network…':'Generate routes to compare your options.';
+  holder.append(el);$('resultsInfo').textContent=result?'No valid routes · broaden your search or adjust the plan.':busy?'Calculating…':'Set your workout and starting point.';
+  $('download').disabled=true;renderDetail();return
+ }
+ const plan=normalizePlan(request()),count=plan.phases.filter(p=>p.kind==='work').length;
+ target.textContent='Workout target '+(plan.target/1000).toFixed(2)+' km · '+Number(plan.minutes.toFixed(1))+' min moving · '+plan.budget+' min available';
+ target.hidden=false;explain.textContent=describeMode(mode,count)+' Top match is the first ranked returned route; selection does not change the engine rank.';
+ $('windPick').textContent=count?'Choose lowest estimated work headwind':'Choose lowest estimated route headwind';
+ $('resultsInfo').textContent=result.routes.length+' matching loop'+(result.routes.length===1?'':'s')+' · '+(result.ms/1000).toFixed(2)+' s compute · '+result.candidates+' valid candidates · '+routeSource;
  result.routes.forEach((r,i)=>{
-  const el=document.createElement('button');el.className='route'+(selected===i?' active':'');el.setAttribute('aria-pressed',selected===i);
-  el.innerHTML='<div class="r-title">ROUTE '+String.fromCharCode(65+i)+(i===0?'<span class="recommend">TOP MATCH</span>':'')+'</div><strong>'+(r.length/1000).toFixed(2)+' <small>km</small></strong><canvas class="minimap" aria-label="Route outline"></canvas><div class="route-stat"><span>Moving time</span><b>'+r.estimatedMinutes.toFixed(1)+' min</b></div><div class="route-stat"><span>Estimated ascent</span><b>'+Math.round(r.gain)+' m</b></div><div class="route-stat"><span>'+(mode==='tempo'||mode==='hill'?'Work-phase signals':'Mapped signals')+'</span><b>'+r.focusSignals+'</b></div><div class="route-stat"><span>'+(r.phases.filter(p=>p.kind==='work').length>1?'Work gaps (sum)':'Longest '+(r.phases.some(p=>p.kind==='work')?'work':'route')+' gap')+'</span><b>'+(r.focusLongest/1000).toFixed(2)+' km</b></div>';
-  if(activeWeather){const item=document.createElement('div');item.className='route-stat';item.textContent='Work headwind estimate · '+workHeadwind(r,g,activeWeather).toFixed(1)+' km/h';el.append(item);}
-  el.onclick=()=>{selected=i;renderResults();draw();};holder.append(el);mini(el.querySelector('canvas'),r);
+  const el=document.createElement('button');el.type='button';el.className='route'+(selected===i?' active':'');el.setAttribute('aria-pressed',String(selected===i));
+  const view=routePresentation(r,mode,activeWeather?workHeadwind(r,g,activeWeather):null);
+  const title=document.createElement('div');title.className='r-title';
+  const routeName=document.createElement('span');routeName.textContent='Route '+String.fromCharCode(65+i);title.append(routeName);
+  const flags=document.createElement('span');flags.className='r-flags';
+  if(i===0){const top=document.createElement('span');top.className='recommend';top.textContent='Top match';flags.append(top)}
+  if(selected===i){const sel=document.createElement('span');sel.className='selection-state';sel.textContent='Selected';flags.append(sel)}
+  title.append(flags);
+  const primary=document.createElement('div');primary.className='route-primary';
+  const value=document.createElement('strong');value.textContent=view.primary.value;
+  const label=document.createElement('span');label.textContent=view.primary.label;
+  primary.append(value,label);
+  const preview=document.createElement('canvas');preview.className='minimap';preview.setAttribute('aria-label','Route outline');
+  el.append(title,primary,preview);
+  for(const [name,number] of view.metrics){
+   const item=document.createElement('div');item.className='route-stat';
+   const key=document.createElement('span'),val=document.createElement('b');key.textContent=name;val.textContent=number;item.append(key,val);el.append(item);
+  }
+  el.onclick=()=>{selected=i;renderResults({focusSelected:true});draw();};
+  holder.append(el);mini(preview,r);
  });
+ if(restoreFocus)holder.querySelector('.route.active')?.focus({preventScroll:true});
  $('download').disabled=false;renderDetail();
 }
 function renderDetail(){
@@ -217,6 +261,7 @@ $('download').onclick=()=>{
  const url=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=url;a.download='runweave-'+regionId+'-route.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 renderPhases();renderDetail();
+if(matchMedia('(max-width:760px)').matches)$('phaseEditor').open=false;
 const regionSelect=$('regionSelect');
 for(const r of REGIONS){const o=document.createElement('option');o.value=r.id;o.textContent=r.name;regionSelect.append(o);}
 async function selectRegion(id){
@@ -224,7 +269,7 @@ async function selectRegion(id){
  clearTimeout(workerTimer);worker?.terminate();worker=null;ready=false;busy=false;start=-1;g=null;oriDefault=null;drag=null;
  $('generate').disabled=true;$('generate').textContent='Loading road network…';$('retryRegion').hidden=true;
  $('origin').replaceChildren(new Option('Choose on map',''));$('origin').disabled=true;$('originHint').textContent='Loading selected region…';
- $('regionCoverage').textContent=r.coverage+' · '+(r.bytes/1e6).toFixed(1)+' MB graph';$('coverageNodes').textContent=r.nodes.toLocaleString('en-US');
+ $('regionCoverage').textContent=r.coverage+' · bounded study area';$('coverageNodes').textContent=r.nodes.toLocaleString('en-US');$('graphSize').textContent=(r.bytes/1e6).toFixed(1)+' MB graph';$('mapRegion').textContent=r.name;
  document.querySelector('.header-place').textContent=r.name;canvas.setAttribute('aria-label','Interactive '+r.name+' walking network; click to choose a start.');
  $('mapHint').textContent='Loading '+r.name+'…';
  $('graphDownload').href='./'+r.binary;$('graphMetaDownload').href='./'+r.meta;
@@ -239,10 +284,20 @@ async function selectRegion(id){
   if(!oriDefault)throw Error('Region has no public start.');
   $('origin').prepend(new Option(r.name+' · demo origin','default'));$('origin').disabled=false;
   $('origin').onchange=()=>{if(!g||!$('origin').value){status('Click the map to choose a start.');return;}const n=$('origin').value==='default'?oriDefault.node:Number($('origin').value);setStart(n,0,$('origin').value);view.x=g.x[n];view.y=g.y[n];draw();};
-  setStart(oriDefault.node,0,'default');resetView();$('mapHint').textContent='Click to choose start · Drag to pan';startWorker(buffer,meta,epoch);
+  setStart(oriDefault.node,0,'default');resetView();updateMapHint();startWorker(buffer,meta,epoch);
  }catch(e){if(epoch!==regionEpoch)return;status('Unable to load '+r.name+': '+e.message,true);$('retryRegion').hidden=false;$('mapHint').textContent='Region unavailable';}
 }
 regionSelect.onchange=()=>selectRegion(regionSelect.value);$('retryRegion').onclick=()=>selectRegion(regionId);
+// Explicit local example. This resets only public workout inputs, not activity history.
+export async function loadExampleWorkout(){
+ $('budget').value='45';setMode('tempo');
+ if(regionId!==DEFAULT_REGION||!g||!oriDefault){await selectRegion(DEFAULT_REGION);}
+ else {setStart(oriDefault.node,0,'default');resetView();if(ready)launch();}
+ const stillExample=regionId===DEFAULT_REGION&&g&&oriDefault&&start===oriDefault.node&&mode==='tempo'&&Number($('budget').value)===45&&JSON.stringify(phases)===JSON.stringify(modePresets.tempo);
+ if(stillExample)$('peerStatus').textContent='Local sample. No peer request is required.';
+ return Boolean(stillExample);
+}
+
 await selectRegion(DEFAULT_REGION);
 new ResizeObserver(()=>{draw();renderDetail();if(result?.routes.length)document.querySelectorAll('.minimap').forEach((a,i)=>mini(a,result.routes[i]));}).observe(canvas);
 

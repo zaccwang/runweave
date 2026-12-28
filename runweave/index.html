@@ -1,52 +1,51 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RunWeave — Plan your run</title><link rel="stylesheet" href="styles.css"><link rel="agent-manifest" href="./agent-manifest.json"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163d35"><title>RunWeave — Plan your run</title><link rel="stylesheet" href="styles.css"><link rel="agent-manifest" href="./agent-manifest.json"></head>
 <body>
-<header>
-  <div class="wordmark"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></div>
-  <span class="header-sep"></span><span class="header-place">Bellevue, WA</span>
-  <div class="header-end"><span class="online"><i></i> Offline route engine</span><span class="version">OPEN AGENTIC V11.1</span></div>
+<a class="skip-link" href="#planner">Skip to planner</a>
+<header class="site-header">
+  <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#how-it-works">How it works</a><a href="#assistant">Agent</a></nav>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2</span></div>
 </header>
-<main>
-  <div class="overview"><div><p class="eyebrow">YOUR NEXT RUN</p><h1>Make every kilometre count.</h1><p>Choose a forecast window, check your own running history, and build a loop around your workout.</p></div><div class="coverage"><strong id="coverageNodes">—</strong><span>routing graph nodes</span></div></div>
-  <section class="region-picker panel" aria-label="Choose running area"><div><label for="regionSelect">Running area</label><p id="regionCoverage" class="context-note">Select a bounded, offline study region.</p></div><div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div></section>
-  <div class="context-grid">
-<section class="panel context-card"><div class="cardtop"><div><h2>When to run</h2><p>City-level weather · ranked start times for your chosen day</p></div><span class="small-tag">Optional</span></div>
-<div class="context-actions"><button class="secondary" id="liveWeather">Get live forecast</button><button class="secondary" id="demoWeather">Try sample</button></div>
-<div class="weather-range"><label for="weatherRange">When do you want to start?</label><select id="weatherRange" aria-label="Forecast start day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="next48">Next 48 hours</option></select></div>
-<p id="weatherStatus" class="context-status" role="status">No forecast loaded. Live request requires consent; no route origin is shared.</p><div id="windows" class="windows"></div>
-<p id="weatherBasis" class="context-note">Start times use the running area’s local time. 15-minute departure choices use hourly forecast estimates. Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); windows and relative penalties are computed by RunWeave. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Free API terms</a>.</p><p id="clothing" class="context-note">Clothing guidance appears after choosing a window. Wind exposure is a start-hour estimate, without building or terrain shelter.</p><button class="textbutton" id="windPick" disabled>Select lowest estimated work headwind among routes</button>
-</section>
-<section class="panel context-card"><div class="cardtop"><div><h2>Your running history</h2><p>GPX / CSV · stays in this tab · not available to agents</p></div><span class="small-tag">Local only</span></div>
-<div class="history-stats"><div><small>Last 7 days</small><strong><span id="km7">0.0</span> km</strong><span><span id="run7">0</span> runs</span></div><div><small>Last 28 days</small><strong><span id="km28">0.0</span> km</strong><span><span id="run28">0</span> runs</span></div></div>
-<div class="context-actions"><label class="secondary file-button">Import activities<input type="file" id="historyFiles" accept=".csv,.gpx" multiple></label><button class="secondary" id="demoHistory">Try sample</button><button class="textbutton" id="clearHistory">Clear</button></div>
-<p class="context-status" id="historyStatus" role="status"></p><p id="timeHistory" class="context-note"></p>
-<label class="cap-label" for="weeklyCap">Your optional 7-day cap (km) <input id="weeklyCap" type="number" min="1" max="250" placeholder="e.g. 30"></label><p id="loadHint" class="context-note"></p><button class="textbutton" id="fitCap" disabled>Fit workout to my remaining cap</button>
-</section></div>
+<main id="top">
+  <section class="overview" aria-labelledby="hero-title">
+    <div class="hero-copy"><h1 id="hero-title">Plan the workout. <span>Find the loop.</span></h1><p>Running loops shaped around your time, pace and workout phases. Compare routes locally, without an account or AI key.</p></div>
+    <div class="hero-actions"><button type="button" id="tryExample" class="sample-cta" disabled>Try a sample run <span aria-hidden="true">↗</span></button><a class="hero-link" href="#planner">Plan my run ↓</a><p>Loads a public Bellevue tempo example and illustrative forecast. Your imported history stays untouched.</p></div>
+  </section>
+  <section class="planner-section" id="planner" aria-label="Running route planner" tabindex="-1">
   <div class="workspace">
     <aside class="controls panel">
-      <div class="section-title"><h2>Workout</h2></div>
-      <label class="fieldlabel">Training type</label>
-      <div class="presets"><button data-mode="easy">Easy</button><button class="active" data-mode="tempo">Tempo</button><button data-mode="hill">Hill</button></div>
-      <div class="rowlabel"><p>Workout phases</p><span>min / min:sec per km</span></div>
-      <div id="phases"></div>
-      <button id="addphase" class="textbutton">+ Add a phase</button>
-      <label class="fieldlabel" for="budget">Available time <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
-      <button class="textbutton" id="fitBudget">Fit phases to time budget</button><div class="summary"><div><small>Planned distance</small><strong id="plannedKm">7.01 <em>km</em></strong></div><div><small>Moving time</small><strong id="plannedTime">40 <em>min</em></strong></div></div>
+      <div class="section-title"><h2>Plan your workout</h2></div>
+      <label class="fieldlabel" for="regionSelect">Running area</label>
+      <div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div>
+      <p id="regionCoverage" class="hint">Select a bounded study region.</p>
       <label class="fieldlabel" for="origin">Starting point</label>
       <select id="origin"><option value="">Choose on map</option></select>
       <p class="hint" id="originHint">Click the map to move the start.</p>
+      <label class="fieldlabel" id="trainingLabel">Training type</label>
+      <div class="presets" role="group" aria-labelledby="trainingLabel"><button data-mode="easy" aria-pressed="false">Easy</button><button class="active" data-mode="tempo" aria-pressed="true">Tempo</button><button data-mode="hill" aria-pressed="false">Hill</button></div>
+      <label class="fieldlabel" for="budget">Available time <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
+      <button class="textbutton" id="fitBudget">Fit phases to time budget</button>
+      <div class="summary"><div><small>Planned distance</small><strong id="plannedKm">—</strong></div><div><small>Moving time</small><strong id="plannedTime">—</strong></div></div>
       <button class="primary" id="generate" disabled>Loading road network…</button>
       <div class="status" id="status" role="status" aria-live="polite">Preparing the local routing engine.</div>
-      <div class="peer-box"><h3>Independent route agent</h3><p>Compare with the separately hosted <a id="peerLink" target="_blank" rel="noopener">RouteWeave</a> using the official action bridge.</p><button class="secondary" id="peerGenerate">Ask RouteWeave</button><p id="peerStatus" class="context-status" role="status">No contact made. Local route generation needs no key.</p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></div><div class="note"><strong>Route constraints</strong><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p></div>
+      <p class="example-notice" id="exampleNotice" role="status" hidden></p>
+      <details id="phaseEditor" class="phase-editor" open><summary>Workout phases <span>minutes · pace / km</span></summary>
+        <div id="phases"></div><button id="addphase" class="textbutton">+ Add a phase</button>
+      </details>
+      <details class="planner-constraints"><summary>Route constraints &amp; coverage</summary><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p><p><strong id="coverageNodes">—</strong> routing graph nodes · <span id="graphSize">—</span>. Bounded study region, not whole-city coverage.</p></details>
     </aside>
     <section class="right">
       <div class="map panel">
-        <div class="map-top"><div><span class="labelcaps">OFFLINE ROAD NETWORK</span><h2>Explore the loop</h2></div><div class="map-tools"><button id="fit" title="Fit routes to view">Fit routes</button><button id="reset" title="Reset map">Reset view</button></div></div>
-        <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="Interactive regional road network; click a point to set an origin. Use start selector as a keyboard alternative."></canvas><div class="map-over"><span class="north">↑ N</span><span id="mapHint">Click to choose start · Drag to pan</span></div><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><div class="scale" id="scale"></div><div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a></div></div>
+        <div class="map-top"><div><span class="map-region" id="mapRegion">Bellevue, WA</span><h2>Your running loop</h2></div><div class="map-tools"><button id="fit" title="Fit routes to view">Fit routes</button><button id="reset" title="Reset map">Reset view</button><button id="panMap" class="touch-pan" aria-pressed="false" title="Enable touch dragging on the map">Touch pan</button></div></div>
+        <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="Interactive regional road network; click a point to set an origin. Use start selector as a keyboard alternative."></canvas><div class="map-over"><span class="north">↑ N</span><span id="mapHint">Tap or click to set start · Ctrl + scroll to zoom</span></div><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><div class="scale" id="scale"></div><div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a></div></div>
         <div class="legend"><span><i class="warm"></i>Warm-up / easy</span><span><i class="work"></i>Work phase</span><span><i class="signal"></i>Mapped signal</span><span><i class="origin"></i>Start / finish</span></div>
       </div>
-      <div class="results-head"><div><h2>Suggested routes</h2><p id="resultsInfo">Select a starting point and generate a loop.</p></div><button id="download" disabled class="secondary">↓ Export GPX</button></div>
+      <div class="results-head" id="compare"><div><h2>Compare routes</h2><p id="resultsInfo" role="status">Finding your first running loop…</p></div><button id="download" disabled class="secondary">Export GPX ↓</button></div>
+      <div id="routeTarget" class="route-target" hidden></div>
+      <p id="rankExplanation" class="rank-explanation"></p>
+      <div class="compare-actions"><a href="#run-context" class="inline-link">Add weather or history context</a><button class="textbutton" id="windPick" disabled>Choose lowest estimated work headwind</button></div>
       <div id="routes" class="routes" aria-live="polite"><div class="empty panel">Your route options will appear here.</div></div>
       <section class="detail panel">
         <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Distance, phase boundaries and terrain elevation.</p></div><div id="selectedBadge" class="version">NO ROUTE</div></div>
@@ -55,8 +54,34 @@
         <canvas id="elevation" height="170" aria-label="Estimated elevation profile"></canvas>
         <div class="detail-bottom"><span id="detailMetrics">Generate a route to inspect the workout.</span><span>Terrain estimate · No live traffic</span></div>
       </section>
+<section id="peer-compare" class="peer-box panel"><div class="peer-copy"><h3>Compare with an independent route agent</h3><p>Compare with the separately hosted <a id="peerLink" target="_blank" rel="noopener">RouteWeave</a> using the official action bridge. No AI key is required; you review and approve the request.</p></div><button class="secondary" id="peerGenerate">Ask RouteWeave</button><p id="peerStatus" class="context-status" role="status">No contact made. Local route generation needs no key.</p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></section>
     </section>
   </div>
+  </section>
+  <section id="run-context" class="context-section" aria-labelledby="context-heading">
+  <div class="section-heading"><div><h2 id="context-heading">Fine-tune your run</h2><p>Optional forecast and activity context. Plan a route without either.</p></div><a class="inline-link" href="#compare">Back to routes ↑</a></div>
+  <div class="context-grid">
+<section class="panel context-card"><div class="cardtop"><div><h2>When to run</h2><p>City-level weather · ranked start times for your chosen day</p></div></div>
+<div class="context-actions"><button class="secondary" id="liveWeather">Get live forecast</button><button class="secondary" id="demoWeather">Try sample</button></div>
+<div class="weather-range"><label for="weatherRange">When do you want to start?</label><select id="weatherRange" aria-label="Forecast start day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="next48">Next 48 hours</option></select></div>
+<p id="weatherStatus" class="context-status" role="status">No forecast loaded. Live request requires consent; no route origin is shared.</p><div id="windows" class="windows"></div>
+<details class="context-disclosure"><summary>Forecast method &amp; data sources</summary><p id="weatherBasis" class="context-note">Start times use the running area’s local time. 15-minute departure choices use hourly forecast estimates. Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); windows and relative penalties are computed by RunWeave. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Free API terms</a>.</p></details><p id="clothing" class="context-note">Clothing guidance appears after choosing a window. Wind exposure is a start-hour estimate, without building or terrain shelter.</p>
+</section>
+<section class="panel context-card"><div class="cardtop"><div><h2>Your running history</h2><p>GPX / CSV · stays in this tab · not available to agents</p></div><span class="small-tag">Local only</span></div>
+<div class="history-stats" id="historyStats" hidden><div><small>Last 7 days</small><strong><span id="km7">0.0</span> km</strong><span><span id="run7">0</span> runs</span></div><div><small>Last 28 days</small><strong><span id="km28">0.0</span> km</strong><span><span id="run28">0</span> runs</span></div></div>
+<div class="context-actions"><label class="secondary file-button">Import activities<input type="file" id="historyFiles" accept=".csv,.gpx" multiple></label><button class="secondary" id="demoHistory">Try sample</button><button class="textbutton" id="clearHistory">Clear</button></div>
+<p class="context-status" id="historyStatus" role="status"></p><p id="timeHistory" class="context-note"></p>
+<label class="cap-label" for="weeklyCap">Your optional 7-day cap (km) <input id="weeklyCap" type="number" min="1" max="250" placeholder="e.g. 30"></label><p id="loadHint" class="context-note"></p><button class="textbutton" id="fitCap" disabled>Fit workout to my remaining cap</button>
+</section></div>
+</section>
+<section id="how-it-works" class="how-section" aria-labelledby="how-heading">
+  <div class="section-heading"><div><h2 id="how-heading">How RunWeave works</h2><p>Deterministic routing, optional Agent assistance.</p></div></div>
+  <div class="how-grid">
+    <article><h3>Define the workout</h3><p>Choose a study area, start, duration and pace for each phase. Your planned distance is calculated from those inputs.</p></article>
+    <article><h3>Search and compare</h3><p>The local browser worker finds closed loops and ranks the feasible candidates for Easy, Tempo or Hill. Weather can add estimated headwind context.</p></article>
+    <article><h3>Optional independent agent</h3><p>RouteWeave can compute another result after one explicit approval. Your local history remains private; inspect the actual execution trace below.</p><a class="inline-link" href="#execution-trace">Inspect execution trace ↓</a></article>
+  </div>
+</section>
 <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading"><h2 id="assistant-heading">Ask RunWeave</h2><p>Ask RunWeave to delegate current workout and selected weather questions to its internal Workout Context Agent, or request a public-start route comparison from RouteWeave.</p><p class="assistant-note">Messages and tool results are sent to your chosen model provider. Do not include sensitive locations or personal health information. Imported activity files and summaries are not exposed as AI actions.</p><p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></p><p id="assistant-status" role="status">Connecting assistant… The planner works without a key.</p><div id="contextCard" class="context-authoritative" hidden aria-live="polite"></div><div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></section>
 <section id="execution-trace" class="panel trace-panel" aria-labelledby="traceHeading"><div class="cardtop"><div><h2 id="traceHeading">Agent execution trace</h2><p>Actual tool receipts, not model-generated route numbers. The record remains in this tab.</p></div><span id="traceCount" class="small-tag">No events yet</span></div><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></section>
   <footer><p><b>Research preview.</b> Recorded path access, signal locations and terrain can be incomplete. A route with zero mapped signals does not guarantee uninterrupted running or safe access. Check current conditions before heading out.</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> · <a id="graphDownload" href="./data/graph.bin">Download selected ODbL database</a> · <a id="graphMetaDownload" href="./data/graph.json">Metadata</a> · <a href="./data/">All region downloads &amp; licences</a> · <a href="./data/regions.json">Region catalog</a> · <a href="./NOTICE.txt">Software notices</a> · USGS 3DEP terrain · Acquisition dates in metadata · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Local route calculations need no key. A peer call is optional and needs consent.</p></footer>

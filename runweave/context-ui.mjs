@@ -1,6 +1,6 @@
 import {fetchForecast,sampleForecast,findWindows,formatTime,clothing,formatRetrieved,forecastDates} from './weather.mjs';
 import {parseCSV,parseGPX,mergeActivities,summarize,demoActivities} from './history.mjs';
-import {request,setWeatherWindow,chooseWindRoute,fitWorkout,getRegionId} from './app.mjs';
+import {request,setWeatherWindow,chooseWindRoute,fitWorkout,getRegionId,loadExampleWorkout} from './app.mjs';
 import {getRegion} from './regions.mjs';
 const $=id=>document.getElementById(id);
 let weatherEpoch=0;
@@ -30,7 +30,7 @@ function weatherRender(){
    b.append(tag,title,metrics,notes);b.onclick=()=>{
     if(w.start*1000<Date.now()){weatherRender();return;}
     holder.querySelectorAll('button').forEach(e=>{e.classList.toggle('chosen',e===b);e.setAttribute('aria-pressed',String(e===b))});
-    active=w;setWeatherWindow(w);$('clothing').textContent=clothing(w);$('windPick').disabled=false;changed();
+    active=w;setWeatherWindow(w);$('clothing').textContent=clothing(w);changed();
    };holder.append(b);
   });
   holder.querySelector('button').click();
@@ -45,17 +45,21 @@ window.addEventListener('runweave-region-change',clearWeather);
 $('liveWeather').onclick=async()=>{
  const r=getRegion(getRegionId());
  if(!window.confirm('Request '+r.name+' city-level forecast from Open-Meteo? Only fixed regional coordinates ('+r.weatherGrid.latitude+', '+r.weatherGrid.longitude+') and forecast options are sent. No route start or activity data.'))return;
- const epoch=++weatherEpoch;forecast=null;active=null;weatherRender();$('liveWeather').disabled=true;$('weatherStatus').textContent='Fetching '+r.name+' forecast…';
+ const epoch=++weatherEpoch;forecast=null;active=null;weatherRender();$('liveWeather').disabled=true;$('exampleNotice').hidden=true;$('weatherStatus').textContent='Fetching '+r.name+' forecast…';
  try{const f=await fetchForecast(r.id);if(epoch!==weatherEpoch||r.id!==getRegionId())return;forecast=f;weatherRender();}
  catch(e){if(epoch!==weatherEpoch)return;forecast=null;weatherRender();$('weatherStatus').textContent='Live forecast unavailable. Choose the explicitly illustrative demo, or continue without weather.';$('clothing').textContent='Weather unknown.';}
  finally{if(epoch===weatherEpoch)$('liveWeather').disabled=false;}
 };
-$('demoWeather').onclick=()=>{weatherEpoch++;$('liveWeather').disabled=false;forecast=sampleForecast(Date.now(),getRegionId());weatherRender();};
+function loadSampleWeather(){
+ weatherEpoch++;$('liveWeather').disabled=false;forecast=sampleForecast(Date.now(),getRegionId());weatherRender();
+}
+$('demoWeather').onclick=()=>{$('exampleNotice').hidden=true;loadSampleWeather();};
 $('windPick').onclick=chooseWindRoute;
 $('budget').addEventListener('input',()=>{if(forecast)weatherRender()});
-$('weatherRange').addEventListener('change',()=>{if(forecast)weatherRender()});
+$('weatherRange').addEventListener('change',()=>{$('exampleNotice').hidden=true;if(forecast)weatherRender()});
 function renderHistory(){
  const s=summarize(records),a=s.seven,b=s.twentyEight;
+ $('historyStats').hidden=!records.length;$('timeHistory').hidden=!records.length;
  for(const [id,val] of [['km7',a.km.toFixed(1)],['km28',b.km.toFixed(1)],['run7',a.runs],['run28',b.runs]])$(id).textContent=val;
  $('historyStatus').textContent=records.length?(demo?'Illustrative activities':'Your imported activities')+' · '+records.length+' runs · '+s.asOf+' (Pacific time). Missing days are not evidence of rest.':'No activity file imported. No training load is inferred.';
  const cap=Number($('weeklyCap').value),r=request();let target=r.phases.reduce((x,p)=>x+p.minutes/p.pace,0);
@@ -81,6 +85,21 @@ $('fitCap').onclick=()=>{const left=Math.max(0,Number($('weeklyCap').value)-summ
 document.querySelector('.controls').addEventListener('input',renderHistory);
 document.querySelector('.controls').addEventListener('click',()=>queueMicrotask(renderHistory));
 renderHistory();
+// One guided example using real local routing and explicitly illustrative weather.
+// It does not import/replace/clear activities, call peers, or connect to an AI provider.
+const exampleButton=$('tryExample');
+exampleButton.disabled=false;
+exampleButton.onclick=async()=>{
+ exampleButton.disabled=true;exampleButton.setAttribute('aria-busy','true');
+ $('planner').focus({preventScroll:true});$('planner').scrollIntoView({block:'start'});
+ try{
+  const loaded=await loadExampleWorkout();
+  if(!loaded)return;
+  $('weatherRange').value='tomorrow';loadSampleWeather();renderHistory();
+  $('exampleNotice').textContent=active?'Bellevue sample · illustrative forecast for tomorrow; local history unchanged.':'Bellevue sample · illustrative forecast has no complete window; local route planning still works.';
+  $('exampleNotice').hidden=false;
+ }finally{exampleButton.disabled=false;exampleButton.removeAttribute('aria-busy');}
+};
 export function getWeatherContext(){
  if(!forecast||!active||forecast.regionId!==getRegionId())return {ok:false,regionId:getRegionId(),reason:'No selected forecast. Use the weather panel first.'};
  return {ok:true,source:forecast.source,illustrative:forecast.demo,fetchedAt:forecast.fetchedAt,window:{...active,scoreMeaning:'Raw relative penalty, lower is better. Not a 0–10 comfort or safety score.',label:formatTime(active.start,forecast.regionId)+' – '+formatTime(active.end,forecast.regionId)},clothing:clothing(active),regionId:forecast.regionId,timezone:forecast.timezone,region:getRegion(forecast.regionId).name+' city grid'};

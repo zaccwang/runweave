@@ -1,0 +1,99 @@
+// Test-only DOM and Canvas shim plus the REAL worker via Node transport.
+// Checks application control wiring, data and privacy; NOT a browser layout test.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {Worker as NodeWorker} from 'node:worker_threads';
+const site=new URL('../runweave/',import.meta.url);
+const html=await readFile(new URL('index.html',site),'utf8');
+
+test('actual app + context modules: sample switches region, computes loops, keeps imported history, no external network',async()=>{
+ const nodes=new Map(),workers=[],fetches=[],errors=[];
+ const context=new Proxy({}, {get:(o,p)=>p in o?o[p]:(()=>{}),set:(o,p,v)=>(o[p]=v,true)});
+ let doc;
+ class E extends EventTarget{
+  constructor(tag='div'){super();this.tag=tag.toLowerCase();this.children=[];this.style={};this.attrs={};this.hidden=false;this.disabled=false;this.value='';this.className='';this.dataset={};this.clientWidth=700;this.clientHeight=380;this._text='';this.files=[];this.open=true;}
+  get classList(){const self=this;return {toggle(c,on){const x=new Set(self.className.split(/\s+/).filter(Boolean));if(on===undefined)on=!x.has(c);on?x.add(c):x.delete(c);self.className=[...x].join(' ');return on;},contains(c){return self.className.split(/\s+/).includes(c)}}}
+  set textContent(t){this._text=String(t);this.children=[]} get textContent(){return this._text+this.children.map(x=>x.textContent??String(x)).join(' ')}
+  set innerHTML(t){this.textContent=t}
+  get innerHTML(){return this.textContent}
+  append(...x){this.children.push(...x)}
+  prepend(...x){this.children.unshift(...x)}
+  replaceChildren(...x){this._text='';this.children=x}
+  setAttribute(k,v){this.attrs[k]=String(v)}
+  removeAttribute(k){delete this.attrs[k]}
+  contains(el){return this===el||this.children.some(x=>x instanceof E&&x.contains(el))}
+  querySelectorAll(q){const out=[];for(const e of this.children)if(e instanceof E){const matches=q.startsWith('.')?q.slice(1).split('.').every(c=>e.classList.contains(c)):e.tag===q;if(matches)out.push(e);out.push(...e.querySelectorAll(q));}return out;}
+  querySelector(q){return this.querySelectorAll(q)[0]??null}
+  getContext(){return context}
+  getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
+  focus(){doc.activeElement=this}
+  click(){return this.onclick?.()}
+  scrollIntoView(){}
+ }
+ for(const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/g))nodes.set(match[2],new E(match[1]));
+ const presets=['easy','tempo','hill'].map(mode=>{const e=new E('button');e.dataset.mode=mode;return e});
+ const controls=new E('aside'),headerPlace=new E('span');
+ doc={getElementById:id=>nodes.get(id),createElement:tag=>new E(tag),createTextNode:t=>{const e=new E('#text');e.textContent=t;return e},querySelector:q=>q==='.header-place'?headerPlace:q==='.controls'?controls:null,querySelectorAll:q=>q==='[data-mode]'?presets:q==='.minimap'?nodes.get('routes').querySelectorAll('.minimap'):[],activeElement:null};
+ const el=id=>nodes.get(id);
+ el('budget').value='45';el('weatherRange').value='today';
+ const originals=new Map();
+ const set=(k,v)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true})};
+ const win=new EventTarget();win.confirm=()=>{throw Error('Unexpected confirmation/network flow in local sample')};
+ set('document',doc);set('window',win);set('devicePixelRatio',1);set('matchMedia',()=>({matches:false}));set('ResizeObserver',class{observe(){}});
+ set('Option',class extends E{constructor(t,v){super('option');this.textContent=t;this.value=v}});
+ set('fetch',async input=>{
+  const u=new URL(input);fetches.push(u.href);
+  assert.equal(u.protocol,'file:','External fetch attempted');
+  return new Response(await readFile(u));
+ });
+ set('Worker',class{
+  constructor(url){
+   this.worker=new NodeWorker(new URL('./node-worker-adapter.mjs',import.meta.url),{workerData:{url:new URL(url,site).href}});
+   workers.push(this.worker);
+   this.worker.on('message',data=>{try{this.onmessage?.({data})}catch(e){errors.push(e)}});
+   this.worker.on('error',e=>{errors.push(e);this.onerror?.(e)});
+  }
+  postMessage(msg,transfer){this.worker.postMessage(msg,transfer)}
+  terminate(){this.worker.terminate()}
+ });
+ const wait=async cond=>{const deadline=Date.now()+15000;while(!cond()){if(errors.length)throw errors[0];if(Date.now()>deadline)throw Error('Worker did not produce UI result');await new Promise(r=>setTimeout(r,25));}};
+ try{
+  const app=await import('../runweave/app.mjs');
+  const ctx=await import('../runweave/context-ui.mjs');
+  await wait(()=>app.getPublicPlan().routes?.length>0);
+  assert(el('routes').children.length===3);
+  el('historyFiles').files=[{name:'example.csv',size:100,text:async()=> 'date,distance_km,duration_min,rpe\n2026-12-26,5.0,32,4\n'}];
+  await el('historyFiles').onchange();
+  const imported=el('historyStatus').textContent;
+  assert.match(imported,/Your imported activities/);
+  el('regionSelect').value='new-york';await el('regionSelect').onchange();
+  await wait(()=>app.getPublicPlan().regionId==='new-york'&&app.getPublicPlan().routes?.length>0);
+  presets[0].click();el('generate').click();await wait(()=>app.getPublicPlan().mode==='easy'&&app.getPublicPlan().routes?.length>0);
+  await el('tryExample').onclick();
+  await wait(()=>app.getPublicPlan().regionId==='bellevue'&&app.getPublicPlan().routes?.length>0);
+  const plan=app.getPublicPlan(),weather=ctx.getWeatherContext();
+  assert.equal(plan.mode,'tempo');assert.equal(plan.budget,45);assert.equal(plan.phases.length,3);assert.equal(plan.routes.length,3);
+  assert.equal(el('weatherRange').value,'tomorrow');assert(weather.ok&&weather.illustrative);
+  assert.equal(el('historyStatus').textContent,imported);
+  assert.match(el('routes').children[0].textContent,/Top match/);
+  assert.match(el('routes').children[0].textContent,/Work headwind estimate/);
+  el('routes').children[1].click();
+  assert.equal(el('routes').children[1].attrs['aria-pressed'],'true');
+  assert.equal(doc.activeElement,el('routes').children[1]);
+  assert.equal(el('selectedBadge').textContent,'ROUTE B');
+  assert(!el('windPick').disabled);
+  const makeWheel=ctrl=>{const event=new Event('wheel',{cancelable:true});Object.assign(event,{ctrlKey:ctrl,metaKey:false,deltaY:-300,clientX:350,clientY:190});return event;};
+  const scale=el('scale').style.width,plain=makeWheel(false);el('map').dispatchEvent(plain);
+  assert(!plain.defaultPrevented);assert.equal(el('scale').style.width,scale);
+  const zoom=makeWheel(true);el('map').dispatchEvent(zoom);assert(zoom.defaultPrevented);
+  // Actual scrolling and touch gestures still require the real browser test.
+
+  assert(fetches.every(x=>x.startsWith(site.href+'data/')));
+  assert.equal(errors.length,0);
+  console.log('UI shim: actual workers generated Bellevue → New York → Bellevue sample; exact sample weather, history retained, no non-file fetches.');
+ }finally{
+  await Promise.allSettled(workers.map(w=>w.terminate()));
+  for(const [key,val] of originals)val?Object.defineProperty(globalThis,key,val):delete globalThis[key];
+ }
+});
