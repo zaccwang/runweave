@@ -18,6 +18,8 @@ jobs:
       - run: python tools/audit_release.py --staged
       - run: python tools/sync_regions.py
       - run: node --test tests/*.test.mjs
+      - run: python -m unittest discover -s tests -p test_check_deployment.py
+      - run: python tools/check_deployment.py preflight --allow-loopback --run-origin http://127.0.0.1:8080 --route-origin http://localhost:8081
       - run: node tools/build_product_demo.mjs --check
       - run: python tools/audit_release.py --public-assets
   browser:

@@ -11,6 +11,7 @@ parser.add_argument("--chromium-path", default=os.getenv("CHROMIUM_PATH"))
 args = parser.parse_args()
 origin = args.origin.rstrip("/")
 own = urlsplit(origin).netloc
+scope = "local" if urlsplit(origin).hostname in ("localhost", "127.0.0.1", "::1") else "public"
 boot_assets = ("/runtime/index.js", "/site-actions.js", "/runweave.network.json", "/agent-manifest.json")
 
 def need(condition, message):
@@ -39,15 +40,8 @@ def state(page, value, timeout=30000):
     page.wait_for_selector(f'#assistant[data-assistant-state="{value}"]', state="attached", timeout=timeout)
 
 def ready(page):
-    page.wait_for_selector(
-        '#routeState[data-state="results"]',
-        state="attached",
-        timeout=60000
-    )
-    page.locator("#routes .route").first.wait_for(
-        state="visible",
-        timeout=10000
-    )
+    page.wait_for_selector('#routeState[data-state="results"]', state="attached", timeout=60000)
+    page.locator("#routes .route").first.wait_for(state="visible", timeout=10000)
 
 def boot_requests(paths):
     return [p for p in paths if p.endswith(boot_assets)]
@@ -110,8 +104,8 @@ with sync_playwright() as pw:
             state(page, "ready")
             need(sum(p.endswith("/runtime/index.js") for p in paths) == 1, "Repeated runtime request")
             verify_no_outbound(external, errors)
-            print(json.dumps({"viewport": f"{width}x{height}", "local_cold_routes_ms": cold_ms,
-                              "local_open_assistant_ms": assistant_ms, "cold_optional_boot_requests": 0,
+            print(json.dumps({"viewport": f"{width}x{height}", f"{scope}_cold_routes_ms": cold_ms,
+                              f"{scope}_open_assistant_ms": assistant_ms, "cold_optional_boot_requests": 0,
                               "assistant_entry_requests": 1, "status": "PASS"}), flush=True)
             page.close()
         # An initial URL fragment still opens the actual assistant without a user toggle.
@@ -140,6 +134,6 @@ with sync_playwright() as pw:
         need(not page.locator("#download").is_disabled(), "Assistant failure broke route planning")
         verify_no_outbound(external, errors)
         page.close()
-        print("UI V3.0 browser acceptance PASS (local, no real provider or forecast calls).", flush=True)
+        print(f"UI V3.0 browser acceptance PASS ({scope}, no real provider or forecast calls).", flush=True)
     finally:
         browser.close()

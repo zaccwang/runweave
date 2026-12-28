@@ -14,15 +14,8 @@ if a.screenshots:a.screenshots.mkdir(parents=True,exist_ok=True)
 def need(ok,msg):
     if not ok:raise AssertionError(msg)
 def ready(page):
-    page.wait_for_selector(
-        '#routeState[data-state="results"]',
-        state="attached",
-        timeout=60000
-    )
-    page.locator("#routes .route").first.wait_for(
-        state="visible",
-        timeout=10000
-    )
+    page.wait_for_selector('#routeState[data-state="results"]', state="attached", timeout=60000)
+    page.locator("#routes .route").first.wait_for(state="visible", timeout=10000)
 def plan(page):
     return page.evaluate("async()=> (await import('./app.mjs')).getPublicPlan()")
 def trace(page):

@@ -36,3 +36,22 @@ source release. Real Otari requires a privately supplied spending-limited
 key, never a file in this repository. Browser checks are not performed by
 the no-key CI. All route metrics are calculated on snapshots, not verified
 in the field. Local latency is not internet cold-load or mobile latency.
+
+
+## V3.0 owner-run browser acceptance / V3.1 release gate
+
+2026-12-28 owner-provided local outputs: both 1440×900 and 390×844
+passed V3 browser acceptance (454.9/399.7 ms route ready, 184.5/90.5 ms
+assistant opening; zero cold optional boot requests, one assistant entry
+request). The Phase 2.8 browser suite passed all six widths (1440 to 320),
+and the V11 test passed three-city GPX, weather date filters, consent,
+actual local two-origin geometry, public route calls and authoritative
+context under scripted incorrect model prose. The exact public timings
+and real model behavior remain unverified for this UI revision.
+
+Before release, direct browser observation found the RunWeave public site
+still showing pre-redesign V11.1. Follow docs/UI-V3.1.md for publication
+and verification, not historical Stage 1 claims. The V3.1 gate passes
+seven offline Python tests in addition to 65 Node checks and the
+169-file deploy directory audit; the new public gate requires the
+owner's production build and publication.

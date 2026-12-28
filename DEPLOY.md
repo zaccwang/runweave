@@ -1,4 +1,9 @@
 # Source-release local acceptance and deployment (PowerShell)
+
+**Current release: follow [V3.1 production release](docs/UI-V3.1.md).**
+It keeps the public build in a separate worktree and adds byte/hash and
+header checks against the actual deployed origins. The instructions below
+are historical source-release context and manual live-weather verification.
 Keep the prior live V11.1 folder intact for rollback. Previous owner-run integrated
 browser, official public Stage 1 and real Otari tests passed; see docs/VALIDATION.md.
 This source-release changes attribution and packaging and needs new regression.

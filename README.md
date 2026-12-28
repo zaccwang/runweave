@@ -72,6 +72,8 @@ proposed V3.0 CI workflow runs these using installed Chromium and both local
 origins, without a real provider key. Actual provider testing is separate and
 may incur charges; see [tests](tests/README.md) and [V3.0](docs/UI-V3.0.md).
 
+For publishing the accepted V3.0 UI, follow the [V3.1 release gate](docs/UI-V3.1.md). Keep source/CI configured for local origins and build the public sites in a separate Git worktree.
+
 ## Tested region packs
 
 | Area | Nodes | Directed edges | Binary size | At least 1 / all 3 loops | Chrome Worker P95 |
