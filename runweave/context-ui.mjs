@@ -8,7 +8,10 @@ let weatherEpoch=0;
 const changed=()=>window.dispatchEvent(new Event('runweave-context-change'));
 let forecast=null,active=null,records=[],demo=false,windowsExpanded=false;
 function updateWindowVisibility(){
- const cards=[...$('windows').querySelectorAll('button')],toggle=$('weatherToggle');
+ const holder=$('windows'),cards=[...holder.querySelectorAll('button')],toggle=$('weatherToggle');
+ // CSS uses the same visibility state as the controls: one horizontal
+ // selected card, or the expanded grid of available windows.
+ holder.dataset.expanded=String(windowsExpanded);
  const chosen=cards.find(card=>card.classList.contains('chosen'))||cards[0];
  cards.forEach(card=>{card.hidden=!windowsExpanded&&card!==chosen;});
  toggle.hidden=cards.length<=1;

@@ -32,6 +32,11 @@ test('Phase 2.2/2.4: toolbar below independent intro, fields in one logical grou
  for(const key of ['origin','trainingLabel','budget','plannedKm','plannedTime','generate'])assert(ancestor(id(key),n=>n===fields),key+' outside toolbar');
  assert(ancestor(id('tryExample'),n=>n===id('productIntro')));
  assert(ancestor(id('phaseEditor'),n=>n===controls));
+ const ctx=id('run-context'),right=ancestor(id('runSurface'),n=>hasClass(n,'right'));
+ assert.deepEqual(controls.parent.children,[controls,ctx,right],'All context must sit directly between workout and map');
+ assert.deepEqual(ctx.children,[id('weatherPanel'),id('historyPanel')]);
+ for(const key of ['liveWeather','demoWeather','weatherRange','windows','weatherToggle','weatherStatus','weatherSourceDetail'])assert(ancestor(id(key),n=>n===id('weatherPanel')));
+ for(const key of ['historyFiles','historyStats','weeklyCap','fitCap'])assert(ancestor(id(key),n=>n===id('historyPanel')));
  const row=id('mapWorkspace'),map=ancestor(id('map'),n=>hasClass(n,'map')),side=id('routeSidebar');
  assert.equal(map.parent,row);assert.equal(side.parent,row);
  assert.deepEqual(row.children,[map,side]);

@@ -920,3 +920,100 @@ main{padding-top:14px}
  .demo-plan-phase,.demo-candidate{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.product-demo *{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+/* UI V2 Phase 2.7 — all optional run context beside the workout inputs.
+   The strip is small before forecast selection; expanded data flows down
+   without overlapping the independent map/route/workout surface. */
+#run-context.setup-context{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,235px);
+ align-items:start;gap:12px;margin:0;padding:10px 14px;min-width:0;width:100%;
+ border-radius:var(--ui-radius);background:var(--white);scroll-margin-top:82px;
+}
+#weatherPanel.planner-weather{
+ min-width:0;padding:0;display:grid;gap:7px;align-content:start;scroll-margin-top:82px;
+}
+.weather-toolbar{
+ display:grid;grid-template-columns:minmax(133px,1fr) auto auto;
+ align-items:center;gap:10px;min-width:0;
+}
+.weather-toolbar .cardtop{min-width:0}
+.weather-toolbar .cardtop h2{font-size:16px;line-height:1.3;margin:0;color:var(--forest);font-weight:750;letter-spacing:-.2px}
+.weather-toolbar .cardtop p{font-size:11px;line-height:1.3;margin:3px 0 0}
+.weather-toolbar .context-actions{gap:6px;min-width:0}
+.weather-toolbar .context-actions button{min-height:38px;font-size:12px;padding:7px 10px;white-space:nowrap}
+.weather-toolbar .weather-range{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0;min-width:0}
+.weather-toolbar .weather-range label{font-size:12px;white-space:nowrap;font-weight:700;color:var(--forest)}
+.weather-toolbar .weather-range select{min-width:112px;width:auto;max-width:100%;min-height:38px;font-size:12px;padding:6px 8px}
+.weather-status-row{display:flex;align-items:baseline;justify-content:space-between;gap:5px 16px;flex-wrap:wrap;min-width:0}
+#weatherPanel #weatherStatus{font-size:12px;line-height:1.4;margin:0;flex:1;min-width:min(180px,100%);overflow-wrap:anywhere}
+.weather-status-row>.context-disclosure{margin:0;min-width:0}
+.weather-status-row>.context-disclosure>summary{font-size:12px;line-height:1.4;padding:3px 0}
+.weather-status-row>.context-disclosure[open]{flex-basis:100%;border-top:1px solid var(--line);padding-top:5px}
+.weather-status-row>.context-disclosure .context-note{margin:6px 0}
+.weather-windows-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0}
+.weather-windows-row:has(#windows:empty){display:none}
+#weatherPanel #windows{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:0;min-width:0}
+#weatherPanel #windows[data-expanded="true"]{grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr));grid-column:1/-1}
+#weatherPanel .window-card{min-width:0;width:100%;text-align:left;padding:9px 10px}
+#weatherPanel .window-heading{margin:0 0 4px}
+#weatherPanel .window-metrics{margin:7px 0 5px}
+#weatherPanel .window-metrics b{font-size:17px;line-height:1.15}
+#weatherPanel .window-metrics small{font-size:11px}
+#weatherPanel #weatherToggle{width:auto;min-height:38px;max-width:100%;margin:0;justify-self:start;font-size:12px;padding:7px 10px}
+#weatherPanel #weatherSelection{font-size:11px;line-height:1.35;margin:0;color:var(--muted)}
+#run-context #historyPanel{
+ padding:7px 10px;margin:0;min-width:0;align-self:start;
+ border:1px solid var(--line);border-radius:9px;box-shadow:none;background:var(--ui-soft);scroll-margin-top:82px;
+}
+#historyPanel>summary{font-size:13px;line-height:1.35;gap:6px;min-height:32px}
+#historyPanel>summary .disclosure-meta{font-size:11px}
+#run-context:has(#historyPanel[open]) #weatherPanel,#run-context #historyPanel[open]{grid-column:1/-1}
+#historyPanel[open]{padding:10px 12px}
+#historyPanel[open] .history-stats{grid-template-columns:repeat(2,minmax(0,180px))}
+#historyPanel .context-actions{gap:7px}
+#historyPanel .context-note{margin:6px 0}
+/* A selected time is a single compact horizontal line of useful data.
+   Expanded alternatives become genuine side-by-side cards at wide widths. */
+@media(min-width:901px){
+ #weatherPanel #windows[data-expanded="false"] .window-card{
+  display:grid;grid-template-columns:minmax(126px,1fr) minmax(205px,1.72fr) minmax(90px,.72fr);
+  grid-template-areas:"heading metrics daylight" "time metrics daylight" "warning warning warning";
+  align-items:center;gap:2px 10px;
+ }
+ #weatherPanel #windows[data-expanded="false"] .window-heading{grid-area:heading;margin:0}
+ #weatherPanel #windows[data-expanded="false"] .window-time{grid-area:time;font-size:14px}
+ #weatherPanel #windows[data-expanded="false"] .window-metrics{grid-area:metrics;margin:0;gap:8px}
+ #weatherPanel #windows[data-expanded="false"] .window-metrics>div{border-top:0;border-left:1px solid var(--line);padding:0 0 0 7px}
+ #weatherPanel #windows[data-expanded="false"] .window-daylight{grid-area:daylight;font-size:11px;line-height:1.35}
+ #weatherPanel #windows[data-expanded="false"] .window-warning{grid-area:warning;margin-top:3px}
+}
+@media(max-width:1100px){
+ #run-context.setup-context{grid-template-columns:minmax(0,1fr);gap:9px}
+ #run-context #historyPanel{width:100%}
+ .weather-toolbar{grid-template-columns:minmax(130px,1fr) auto auto}
+}
+@media(max-width:900px){
+ .weather-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .weather-toolbar .cardtop{grid-column:1/-1}
+ .weather-toolbar .context-actions{justify-self:start}
+ .weather-windows-row{grid-template-columns:minmax(0,1fr)}
+ #weatherPanel #weatherToggle{justify-self:start}
+}
+@media(max-width:760px){
+ #run-context.setup-context{padding:10px 12px;scroll-margin-top:110px}
+ #weatherPanel.planner-weather,#run-context #historyPanel{scroll-margin-top:110px}
+ .weather-toolbar .context-actions button,.weather-toolbar .weather-range select{min-height:40px}
+}
+@media(max-width:560px){
+ .weather-toolbar{grid-template-columns:minmax(0,1fr);gap:8px}
+ .weather-toolbar .cardtop{grid-column:auto}
+ .weather-toolbar .context-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .weather-toolbar .context-actions button{min-width:0;padding:7px 6px;white-space:normal}
+ .weather-toolbar .weather-range select{flex:1;min-width:0}
+ .weather-toolbar .weather-range{width:100%}
+ .weather-status-row{gap:4px}
+ .weather-status-row>.context-disclosure,#weatherPanel #weatherStatus{flex-basis:100%}
+ #weatherPanel #windows[data-expanded="true"]{grid-template-columns:minmax(0,1fr)}
+ #weatherPanel #weatherToggle{width:100%;justify-self:stretch}
+ #historyPanel[open] .history-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

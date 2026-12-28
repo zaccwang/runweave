@@ -140,6 +140,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert(!el('routes').children[0].textContent.includes('headwind estimate'));
   assert(el('routes').children.every(r=>r.querySelectorAll('.quick-metric').length===2));
   assert.equal(el('windows').querySelectorAll('button').filter(x=>!x.hidden).length,1);
+  assert.equal(el('windows').dataset.expanded,'false');
   assert(!el('comparisonPanel').open);assert(!el('comparisonLink').hidden);
   win.location.hash='#comparisonPanel';win.dispatchEvent(new Event('hashchange'));assert(el('comparisonPanel').open);
   win.location.hash='';
@@ -156,6 +157,17 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.equal(el('comparisonTable').querySelector('thead').children[0].children[2].attrs['aria-label'],'Route B (selected)');
   assert.match(el('routeWeather').textContent,/Illustrative forecast/);
   assert(!el('weatherSelection').hidden);
+  // Context reordering must not introduce automatic or consent-free live
+  // requests. Refusal preserves the currently selected illustrative window.
+  const beforeRefusal=ctx.getWeatherContext(),requestsBeforeRefusal=fetches.length,confirm0=win.confirm;
+  let consentText='';
+  win.confirm=message=>{consentText=message;return false;};
+  await el('liveWeather').onclick();
+  win.confirm=confirm0;
+  assert.match(consentText,/Only fixed regional coordinates/);
+  assert.match(consentText,/No route start or activity data/);
+  assert.equal(fetches.length,requestsBeforeRefusal);
+  assert.deepEqual(ctx.getWeatherContext(),beforeRefusal);
   const originalPlan=app.getPublicPlan();
   // Real worker result: phase band precisely follows distance fractions,
   // regardless of the compact phase buttons' wrapping and readability.
@@ -185,10 +197,10 @@ test('actual app + context modules: sample switches region, computes loops, keep
   const windows=el('windows').querySelectorAll('button');
   if(windows.length>1){
    assert(windows[1].hidden);el('weatherToggle').click();
-   assert(windows.every(x=>!x.hidden));assert.equal(el('weatherToggle').attrs['aria-expanded'],'true');
+   assert(windows.every(x=>!x.hidden));assert.equal(el('weatherToggle').attrs['aria-expanded'],'true');assert.equal(el('windows').dataset.expanded,'true');
    windows[1].click();assert.equal(windows[1].attrs['aria-pressed'],'true');
    assert.equal(el('mapInspection').textContent,activeText);assert.match(el('routeWeather').textContent,/Illustrative forecast/);
-   el('weatherToggle').click();assert.equal(windows.filter(x=>!x.hidden).length,1);assert(!windows[1].hidden);
+   el('weatherToggle').click();assert.equal(windows.filter(x=>!x.hidden).length,1);assert(!windows[1].hidden);assert.equal(el('windows').dataset.expanded,'false');
   }
   assert.deepEqual(app.getPublicPlan(),originalPlan,'Weather selection reranked/changed routes');
   el('clearInspection').click();
@@ -230,6 +242,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert(el('mapInspection').hidden&&el('routeWeather').hidden);
   await wait(()=>app.getPublicPlan().regionId==='boston'&&app.getPublicPlan().routes?.length>0);
   assert(!ctx.getWeatherContext().ok&&!el('comparisonTable').textContent.includes('headwind estimate'));
+  assert.equal(el('windows').querySelectorAll('button').length,0);assert.equal(el('windows').dataset.expanded,'false');assert(el('weatherToggle').hidden);
 
   el('budget').value='20';el('budget').oninput();assert(!el('fitBudget').hidden);assert(el('generate').disabled);
   assert.equal(el('routeState').dataset.state,'invalid');assert(el('peerGenerate').disabled&&el('detailLimits').hidden);

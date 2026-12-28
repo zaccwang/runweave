@@ -49,13 +49,14 @@ with sync_playwright() as pw:
             need(not page.locator("#phaseExplorer").is_visible(),"Workout shown before routes")
             routes(page)
             b=page.evaluate("""()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();
-             return {w:document.documentElement.scrollWidth,header:r('.site-header'),intro:r('#productIntro'),toolbar:r('.controls'),
+             return {w:document.documentElement.scrollWidth,header:r('.site-header'),intro:r('#productIntro'),toolbar:r('.controls'),context:r('#run-context'),
               surface:r('#runSurface'),row:r('#mapWorkspace'),map:r('.map.panel'),rail:r('#routeSidebar'),workout:r('#route-detail'),
               cards:[...document.querySelectorAll('.route')].map(e=>e.getBoundingClientRect().toJSON())};
             }""")
             need(b["w"]<=w,"Page horizontal overflow")
             need(b["intro"]["top"]>=b["header"]["bottom"],"Intro overlaps header")
             need(b["toolbar"]["top"]>=b["intro"]["bottom"],"Intro overlaps planner")
+            need(0<=b["context"]["top"]-b["toolbar"]["bottom"]<=24 and 0<=b["surface"]["top"]-b["context"]["bottom"]<=24,"Context not between workout and route workspace")
             need(b["intro"]["height"]<=(740 if w>760 else 700 if w>620 else 850),"Intro creates excessive height")
             need(page.locator("#demoSlot").is_visible(),"Product demo did not load")
             need(abs(b["workout"]["top"]-b["row"]["bottom"])<=2,"Workout not fused to map row")
@@ -63,7 +64,7 @@ with sync_playwright() as pw:
             need(abs(b["surface"]["x"]+1-b["workout"]["x"])<=2,"Workout not full width")
             if w>980:
                 need(b["rail"]["left"]>=b["map"]["right"]-1 and abs(b["rail"]["top"]-b["map"]["top"])<=2,"Map and rail not adjacent")
-                if w>=1280 and h>=800:need(max(c["bottom"] for c in b["cards"])-b["toolbar"]["top"]<=h-b["header"]["height"]-8,"Cards below planner viewport")
+                if w>=1280 and h>=800:need(max(c["bottom"] for c in b["cards"])-b["row"]["top"]<=h-b["header"]["height"]-8,"Cards below map workspace viewport")
             else:
                 need(b["rail"]["top"]>=b["map"]["bottom"]-1,"Rail doesn't stack after map")
             shot(page,f"phase24-initial-{w}.png")

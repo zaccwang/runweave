@@ -6,7 +6,7 @@
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
   <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#assistant">Agent</a></nav>
-  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.6</span></div>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.7</span></div>
 </header>
 <main id="top">
   <section class="product-intro" id="productIntro" aria-labelledby="hero-title">
@@ -92,6 +92,29 @@
         <details class="planner-constraints"><summary>Coverage &amp; constraints</summary><p id="regionCoverage" class="hint">Select a bounded study region.</p><p class="hint" id="originHint">Click the map to move the start.</p><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p><p><strong id="coverageNodes">—</strong> routing graph nodes · <span id="graphSize">—</span>. Bounded study region, not whole-city coverage.</p></details>
       </div>
     </section>
+    <section id="run-context" class="panel setup-context" aria-label="Optional run context">
+      <section class="context-card planner-weather" id="weatherPanel" aria-labelledby="context-heading">
+        <div class="weather-toolbar">
+          <div class="cardtop"><div><h2 id="context-heading">Weather &amp; start time</h2><p>City forecast · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p></div></div>
+          <div class="context-actions"><button class="secondary" id="liveWeather">Live forecast</button><button class="secondary" id="demoWeather">Sample forecast</button></div>
+          <div class="weather-range"><label for="weatherRange">Start day</label><select id="weatherRange" aria-label="Forecast start day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="next48">Next 48 hours</option></select></div>
+        </div>
+        <div class="weather-status-row">
+          <p id="weatherStatus" class="context-status" role="status">No forecast · Live requests need consent.</p>
+          <details class="context-disclosure"><summary>Clothing, method &amp; sources</summary><p id="weatherSourceDetail" class="context-note" hidden></p><p id="clothing" class="context-note">Clothing guidance appears after choosing a window.</p><p id="weatherBasis" class="context-note">Start times use the running area’s local time. 15-minute departure choices use hourly forecast estimates. Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); windows and relative penalties are computed by RunWeave. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Free API terms</a>.</p><p class="context-note">City-level headwind uses start-hour estimates, without building or terrain shelter. Forecast rank is not a safety score.</p></details>
+        </div>
+        <div class="weather-windows-row">
+          <div id="windows" class="windows" role="group" aria-label="Forecast start times" data-expanded="false"></div><button id="weatherToggle" type="button" class="secondary" aria-expanded="false" aria-controls="windows" hidden>Other start times</button>
+        </div>
+        <p id="weatherSelection" class="weather-selection" hidden></p>
+      </section>
+      <details class="panel context-card disclosure" id="historyPanel"><summary><span>Running history</span><span class="disclosure-meta" id="historySummary">Local only</span></summary><p class="context-note">GPX / CSV · stays in this tab · not available to agents</p>
+        <div class="history-stats" id="historyStats" hidden><div><small>Last 7 days</small><strong><span id="km7">0.0</span> km</strong><span><span id="run7">0</span> runs</span></div><div><small>Last 28 days</small><strong><span id="km28">0.0</span> km</strong><span><span id="run28">0</span> runs</span></div></div>
+        <div class="context-actions"><label class="secondary file-button">Import activities<input type="file" id="historyFiles" accept=".csv,.gpx" multiple></label><button class="secondary" id="demoHistory">Try sample</button><button class="textbutton" id="clearHistory">Clear</button></div>
+        <p class="context-status" id="historyStatus" role="status"></p><p id="timeHistory" class="context-note"></p>
+        <details class="context-disclosure"><summary>Optional distance cap</summary><label class="cap-label" for="weeklyCap">7-day cap (km) <input id="weeklyCap" type="number" min="1" max="250" placeholder="e.g. 30"></label><p id="loadHint" class="context-note"></p><button class="textbutton" id="fitCap" disabled>Fit workout to remaining cap</button></details>
+      </details>
+    </section>
     <section class="right">
       <section class="run-surface panel" id="runSurface" aria-label="Route and workout workspace">
       <div class="map-route-layout" id="mapWorkspace">
@@ -142,23 +165,6 @@
     </section>
   </div>
   </section>
-  <section id="run-context" class="context-section" aria-labelledby="context-heading">
-  <div class="section-heading"><div><h2 id="context-heading">Optional context</h2></div><a class="inline-link" href="#compare">Back to routes ↑</a></div>
-  <div class="context-grid">
-<section class="panel context-card" id="weatherPanel"><div class="cardtop"><div><h2>When to run</h2><p>City-level forecast · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p></div></div>
-<div class="context-actions"><button class="secondary" id="liveWeather">Live forecast</button><button class="secondary" id="demoWeather">Sample forecast</button></div>
-<div class="weather-range"><label for="weatherRange">Start day</label><select id="weatherRange" aria-label="Forecast start day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="next48">Next 48 hours</option></select></div>
-<p id="weatherStatus" class="context-status" role="status">No forecast · Live requests need consent.</p><div id="windows" class="windows"></div><button id="weatherToggle" type="button" class="secondary" aria-expanded="false" aria-controls="windows" hidden>Other start times</button>
-<p id="weatherSelection" class="weather-selection" hidden></p>
-<details class="context-disclosure"><summary>Clothing, forecast method &amp; sources</summary><p id="weatherSourceDetail" class="context-note" hidden></p><p id="clothing" class="context-note">Clothing guidance appears after choosing a window.</p><p id="weatherBasis" class="context-note">Start times use the running area’s local time. 15-minute departure choices use hourly forecast estimates. Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); windows and relative penalties are computed by RunWeave. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Free API terms</a>.</p><p class="context-note">City-level headwind uses start-hour estimates, without building or terrain shelter. Forecast rank is not a safety score.</p></details>
-</section>
-<details class="panel context-card disclosure" id="historyPanel"><summary><span>Running history</span><span class="disclosure-meta" id="historySummary">Local only</span></summary><p class="context-note">GPX / CSV · stays in this tab · not available to agents</p>
-<div class="history-stats" id="historyStats" hidden><div><small>Last 7 days</small><strong><span id="km7">0.0</span> km</strong><span><span id="run7">0</span> runs</span></div><div><small>Last 28 days</small><strong><span id="km28">0.0</span> km</strong><span><span id="run28">0</span> runs</span></div></div>
-<div class="context-actions"><label class="secondary file-button">Import activities<input type="file" id="historyFiles" accept=".csv,.gpx" multiple></label><button class="secondary" id="demoHistory">Try sample</button><button class="textbutton" id="clearHistory">Clear</button></div>
-<p class="context-status" id="historyStatus" role="status"></p><p id="timeHistory" class="context-note"></p>
-<details class="context-disclosure"><summary>Optional distance cap</summary><label class="cap-label" for="weeklyCap">7-day cap (km) <input id="weeklyCap" type="number" min="1" max="250" placeholder="e.g. 30"></label><p id="loadHint" class="context-note"></p><button class="textbutton" id="fitCap" disabled>Fit workout to remaining cap</button></details>
-</details></div>
-</section>
 <details id="how-it-works" class="how-section disclosure panel"><summary id="how-heading">How RunWeave works</summary>
   <div class="how-grid">
     <article><h3>Define the workout</h3><p>Choose a study area, start, duration and pace for each phase. Your planned distance is calculated from those inputs.</p></article>

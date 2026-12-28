@@ -28,7 +28,9 @@ def bounds(page):
       width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,
       map:document.querySelector('#map').getBoundingClientRect().toJSON(),
       generate:document.querySelector('#generate').getBoundingClientRect().toJSON(),
-      context:document.querySelector('#run-context').getBoundingClientRect().toJSON()
+      context:document.querySelector('#run-context').getBoundingClientRect().toJSON(),
+      planner:document.querySelector('#planner').getBoundingClientRect().toJSON(),
+      toolbar:document.querySelector('.controls').getBoundingClientRect().toJSON()
     })""")
 
 def assert_sample(page):
@@ -61,8 +63,8 @@ with sync_playwright() as pw:
         desktop.goto(origin);wait_routes(desktop)
         b=bounds(desktop);print("Desktop bounds:",json.dumps(b),flush=True)
         need(b["documentWidth"]<=b["width"],"Desktop horizontal overflow")
-        need(b["map"]["top"]<650 and b["generate"]["bottom"]<=900,"Map or Generate below initial desktop viewport")
-        need(b["context"]["top"]>b["map"]["top"],"Optional context before core map")
+        need(b["map"]["top"]-b["planner"]["top"]<650 and b["generate"]["bottom"]-b["planner"]["top"]<=900,"Map or Generate below desktop planner viewport")
+        need(b["toolbar"]["bottom"]<=b["context"]["top"] and b["context"]["bottom"]<=b["map"]["top"],"Context not directly between the workout and core map")
         shot(desktop,"ui-v2-desktop.png")
         # Explicit public fixture, not any personal activity file.
         desktop.locator("#historyPanel summary").first.click()

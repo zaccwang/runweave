@@ -22,7 +22,7 @@ def bounds(page):
     return page.evaluate("""()=>{
       const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
       return {viewport:{w:innerWidth,h:innerHeight,docW:document.documentElement.scrollWidth},
-        header:rect('.site-header'),intro:rect('#productIntro'),toolbar:rect('.controls'),main:rect('#mapWorkspace'),surface:rect('#runSurface'),
+        header:rect('.site-header'),intro:rect('#productIntro'),toolbar:rect('.controls'),context:rect('#run-context'),main:rect('#mapWorkspace'),surface:rect('#runSurface'),
         map:rect('.map.panel'),canvas:rect('#map'),rail:rect('#routeSidebar'),workout:rect('#route-detail'),comparison:rect('#comparisonPanel'),
         fields:[...document.querySelector('.planner-fields').children].map(e=>e.getBoundingClientRect().toJSON()),
         cards:[...document.querySelectorAll('.route')].map(e=>e.getBoundingClientRect().toJSON())};
@@ -36,7 +36,9 @@ def validate_layout(page,w,h,initial=True):
     check(close(b["toolbar"]["x"],b["main"]["x"]) and close(b["toolbar"]["width"],b["main"]["width"]),"Toolbar not full width")
     check(0<=b["intro"]["top"]-b["header"]["bottom"]<=32,"Intro not beneath header")
     check(0<=b["toolbar"]["top"]-b["intro"]["bottom"]<=24,"Toolbar not directly beneath intro")
-    check(0<=b["main"]["top"]-b["toolbar"]["bottom"]<=24,"Map row not directly beneath toolbar")
+    check(0<=b["context"]["top"]-b["toolbar"]["bottom"]<=24,"Context not directly beneath toolbar")
+    check(0<=b["main"]["top"]-b["context"]["bottom"]<=24,"Map row not directly beneath context")
+    check(close(b["context"]["x"],b["toolbar"]["x"]) and close(b["context"]["width"],b["toolbar"]["width"]),"Context not full width")
     if w>980:
         check(close(b["map"]["top"],b["rail"]["top"]),"Map and route rail not top-aligned")
         check(close(b["map"]["bottom"],b["rail"]["bottom"]),"Map and rail not aligned at bottom")
@@ -45,7 +47,7 @@ def validate_layout(page,w,h,initial=True):
         check(all(c["x"]>=b["rail"]["x"] and c["right"]<=b["rail"]["right"]+1 for c in b["cards"]),"Card extends outside rail")
         check(all(b["cards"][i]["bottom"]<=b["cards"][i+1]["top"]+1 for i in range(len(b["cards"])-1)),"Cards not vertically stacked")
         if w>=1280 and h>=800 and initial:
-            check(max(card["bottom"] for card in b["cards"])-b["toolbar"]["top"]<=h-b["header"]["height"]-8,"Candidate cards below planner viewport")
+            check(max(card["bottom"] for card in b["cards"])-b["main"]["top"]<=h-b["header"]["height"]-8,"Candidate cards below map workspace viewport")
     else:
         check(b["rail"]["top"]>=b["map"]["bottom"] and close(b["rail"]["x"],b["map"]["x"]),"Narrow layout not stacked")
     check(0<=b["workout"]["top"]-max(b["map"]["bottom"],b["rail"]["bottom"])<=3,"Workout detail not fused with map row")

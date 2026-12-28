@@ -38,8 +38,9 @@ test('HTML retains unique app, consent, weather, history and runtime mount IDs a
  }
  for(const id of ['peerConsent','peerPayload','peerDestination','agent-app','contextCard','execution-trace','traceDownload','traceClear','historyFiles','weatherStatus','regionSelect','download','plannedKm','plannedTime'])assert(ids.includes(id),id);
  for(const slot of ['header','chat','agents','settings'])assert(html.includes('data-ns-slot="'+slot+'"'));
- assert(html.indexOf('id="map"')<html.indexOf('id="liveWeather"'));
+ assert(html.indexOf('id="liveWeather"')<html.indexOf('id="map"'));
  assert(html.indexOf('id="generate"')<html.indexOf('id="historyFiles"'));
- assert(html.indexOf('id="routes"')<html.indexOf('id="run-context"'));
+ assert(html.indexOf('id="generate"')<html.indexOf('id="run-context"'));
+ assert(html.indexOf('id="run-context"')<html.indexOf('id="routes"'));
  assert(html.includes('name="viewport"'));
 });
