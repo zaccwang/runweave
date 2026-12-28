@@ -83,15 +83,55 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.equal(doc.activeElement,el('routes').children[1]);
   assert.equal(el('selectedBadge').textContent,'ROUTE B');
   assert(!el('windPick').disabled);
+  // Phase 2 runs against the real computed route, not mocked metrics.
+  assert(!el('comparisonPanel').hidden);
+  assert.match(el('comparisonTable').textContent,/Work-phase signals/);
+  assert.match(el('comparisonTable').textContent,/Longest work gap/);
+  assert.match(el('comparisonTable').textContent,/Work headwind estimate/);
+  assert.equal(el('comparisonTable').querySelector('thead').children[0].children[2].attrs['aria-label'],'Route B (selected)');
+  assert.match(el('routeWeather').textContent,/Illustrative forecast/);
+  assert(!el('weatherSelection').hidden);
+  const originalPlan=app.getPublicPlan();
+  const phaseButtons=el('phaseLegend').querySelectorAll('button');
+  assert.equal(phaseButtons.length,3);phaseButtons[1].click();
+  assert.equal(phaseButtons[1].attrs['aria-pressed'],'true');
+  assert.match(el('inspectionSummary').textContent,/Phase 2 · Tempo/);
+  assert.match(el('mapInspection').textContent,/Phase 2 · Tempo/);
+  assert(!el('mapInspection').hidden);
+  assert.match(el('positionDistance').textContent,/km/);
+  assert.deepEqual(app.getPublicPlan(),originalPlan,'Inspection changed the route plan');
+  el('routePosition').value='1000';el('routePosition').oninput();
+  assert.match(el('inspectionSummary').textContent,/Phase 3 · Cool-down/);
+  assert.equal(phaseButtons[2].attrs['aria-pressed'],'true');
+  const activeText=el('mapInspection').textContent;
+  const windows=el('windows').querySelectorAll('button');
+  if(windows.length>1){windows[1].click();assert.equal(windows[1].attrs['aria-pressed'],'true');assert.equal(el('mapInspection').textContent,activeText);assert.match(el('routeWeather').textContent,/Illustrative forecast/);}
+  assert.deepEqual(app.getPublicPlan(),originalPlan,'Weather selection reranked/changed routes');
+  el('clearInspection').click();
+  assert(el('mapInspection').hidden);assert(el('clearInspection').disabled);
+  el('phaseLegend').querySelectorAll('button')[0].click();
+  el('routes').children[0].click();
+  assert(el('mapInspection').hidden,'Phase cursor leaked to a different route');
+  assert.match(el('routes').children[0].textContent,/Top match/);
   const makeWheel=ctrl=>{const event=new Event('wheel',{cancelable:true});Object.assign(event,{ctrlKey:ctrl,metaKey:false,deltaY:-300,clientX:350,clientY:190});return event;};
   const scale=el('scale').style.width,plain=makeWheel(false);el('map').dispatchEvent(plain);
   assert(!plain.defaultPrevented);assert.equal(el('scale').style.width,scale);
   const zoom=makeWheel(true);el('map').dispatchEvent(zoom);assert(zoom.defaultPrevented);
   // Actual scrolling and touch gestures still require the real browser test.
+  el('phaseLegend').querySelectorAll('button')[0].click();
+  presets[2].click();
+  assert(el('phaseExplorer').hidden&&el('mapInspection').hidden&&el('comparisonPanel').hidden,'Stale inspection/comparison after plan edit');
+  el('generate').click();await wait(()=>app.getPublicPlan().mode==='hill'&&app.getPublicPlan().routes?.length>0);
+  assert.match(el('comparisonTable').textContent,/Work ascent \/ km/);
+  el('phaseLegend').querySelectorAll('button')[0].click();
+  el('regionSelect').value='boston';await el('regionSelect').onchange();
+  assert(el('mapInspection').hidden&&el('routeWeather').hidden);
+  await wait(()=>app.getPublicPlan().regionId==='boston'&&app.getPublicPlan().routes?.length>0);
+  assert(!ctx.getWeatherContext().ok&&!el('comparisonTable').textContent.includes('headwind estimate'));
 
   assert(fetches.every(x=>x.startsWith(site.href+'data/')));
   assert.equal(errors.length,0);
-  console.log('UI shim: actual workers generated Bellevue → New York → Bellevue sample; exact sample weather, history retained, no non-file fetches.');
+  console.log('UI shim: real Bellevue → New York → Bellevue sample → Boston; comparison, phase seek, route/weather selection, invalidation and private history checked; no non-file fetches.');
  }finally{
   await Promise.allSettled(workers.map(w=>w.terminate()));
   for(const [key,val] of originals)val?Object.defineProperty(globalThis,key,val):delete globalThis[key];

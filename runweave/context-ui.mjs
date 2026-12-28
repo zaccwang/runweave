@@ -8,6 +8,7 @@ const changed=()=>window.dispatchEvent(new Event('runweave-context-change'));
 let forecast=null,active=null,records=[],demo=false;
 function weatherRender(){
  const holder=$('windows');holder.replaceChildren();active=null;setWeatherWindow(null);$('windPick').disabled=true;
+ $('weatherSelection').hidden=true;$('weatherSelection').textContent='';
  $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
  const range=$('weatherRange').value,now=Date.now(),regionId=getRegionId(),dates=forecastDates(now,regionId);
  const dayText=range==='today'?'Today ('+dates.today+')':range==='tomorrow'?'Tomorrow ('+dates.tomorrow+')':'Next 48 hours';
@@ -23,14 +24,32 @@ function weatherRender(){
   rows.forEach((w,i)=>{
    const b=document.createElement('button');b.className='window-card';b.setAttribute('aria-pressed','false');
    b.dataset.startEpoch=String(w.start);b.dataset.endEpoch=String(w.end);b.dataset.localDate=w.localDate;
+   const heading=document.createElement('div');heading.className='window-heading';
    const tag=document.createElement('small');tag.className='window-rank';tag.textContent=w.recommendation;
-   const title=document.createElement('strong');title.textContent=formatTime(w.start,regionId)+' – '+formatTime(w.end,regionId);
-   const metrics=document.createElement('span');metrics.textContent=Math.round(w.apparent)+'–'+Math.round(w.warm)+'°C feels like · '+w.rain+'% rain · '+Math.round(w.gust)+' km/h gusts';
-   const notes=document.createElement('small');notes.textContent=w.reasons.join(' · ');
-   b.append(tag,title,metrics,notes);b.onclick=()=>{
+   const selected=document.createElement('small');selected.className='window-selected';selected.textContent='Selected';selected.hidden=true;
+   heading.append(tag,selected);
+   const title=document.createElement('strong');title.className='window-time';title.textContent=formatTime(w.start,regionId)+' – '+formatTime(w.end,regionId);
+   const metrics=document.createElement('div');metrics.className='window-metrics';
+   const low=Math.round(w.apparent),high=Math.round(w.warm);
+   for(const [label,value] of [['Feels like',(low===high?String(low):low+'–'+high)+'°C'],['Max rain probability',w.rain+'%'],['Max gust',Math.round(w.gust)+' km/h']]){
+    const cell=document.createElement('div'),number=document.createElement('b'),key=document.createElement('small');
+    number.textContent=value;key.textContent=label;cell.append(number,key);metrics.append(cell);
+   }
+   const notes=document.createElement('small');notes.className='window-daylight';notes.textContent=w.daylight?'Daylight throughout':'Partly or wholly dark';
+   b.append(heading,title,metrics,notes);
+   if(w.severe){const warning=document.createElement('span');warning.className='window-warning';warning.textContent=w.reasons.at(-1);b.append(warning);}
+   b.onclick=()=>{
     if(w.start*1000<Date.now()){weatherRender();return;}
-    holder.querySelectorAll('button').forEach(e=>{e.classList.toggle('chosen',e===b);e.setAttribute('aria-pressed',String(e===b))});
-    active=w;setWeatherWindow(w);$('clothing').textContent=clothing(w);changed();
+    holder.querySelectorAll('button').forEach(e=>{
+     e.classList.toggle('chosen',e===b);e.setAttribute('aria-pressed',String(e===b));
+     e.querySelector('.window-selected').hidden=e!==b;
+    });
+    active=w;
+    const label=forecast.source+' · '+title.textContent;
+    setWeatherWindow(w,label);
+    $('weatherSelection').textContent='Using this window for estimated route headwind. Relative forecast rank is not a safety score.';
+    $('weatherSelection').hidden=false;
+    $('clothing').textContent=clothing(w);changed();
    };holder.append(b);
   });
   holder.querySelector('button').click();

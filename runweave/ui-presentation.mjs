@@ -29,3 +29,74 @@ export function routePresentation(route, mode, headwind = null) {
   if (Number.isFinite(headwind)) metrics.push([workCount ? 'Work headwind estimate' : 'Route headwind estimate', headwind.toFixed(1) + ' km/h']);
   return {primary, metrics, workCount};
 }
+
+// Rounded display values are also used for comparison emphasis so visually
+// identical values never receive contradictory "best" highlights.
+const rounded = (n, digits=0) => Number.isFinite(n) ? Number(n.toFixed(digits)) : null;
+const fmt = (n, digits, unit='') => n===null ? '—' : n.toFixed(digits)+unit;
+const signed = (n,digits,unit) => n===null?'—':(n>0?'+':'')+n.toFixed(digits)+unit;
+export function comparisonRows(routes, mode, targetMetres, headwinds=[]) {
+  if (!routes.length) return [];
+  const work = routes[0].phases.filter(p=>p.kind==='work').length;
+  const density = r => (r.focusMetres>0 ? r.focusGain/r.focusMetres*1000 : NaN);
+  const totalDensity = r => r.length>0?r.gain/r.length*1000:NaN;
+  const rows=[];
+  const add=(label,values,{digits=0,unit='',prefer=null,showSign=false}={})=>{
+    const ns=values.map(n=>rounded(n,digits));
+    const known=ns.filter(n=>n!==null);
+    const best=prefer&&known.length===routes.length&&new Set(known).size>1
+      ? (prefer==='higher'?Math.max(...known):Math.min(...known)) : null;
+    rows.push({label,preference:prefer,cells:ns.map(n=>({value:n===null?'—':showSign?signed(n,digits,unit):fmt(n,digits,unit),emphasized:best!==null&&n===best}))});
+  };
+  const map=f=>routes.map(f);
+  const focusSignals=work?'Work-phase signals':'Mapped signals';
+  const gap=work>1?'Work gaps (sum)':work?'Longest work gap':'Longest route gap';
+  const focusAscent=work?'Work ascent / km':'Ascent / km';
+  if(mode==='tempo'){
+    add(focusSignals,map(r=>r.focusSignals),{prefer:'lower'});
+    add(gap,map(r=>r.focusLongest/1000),{digits:2,unit:' km',prefer:'higher'});
+  }else if(mode==='hill'){
+    add(focusAscent,map(density),{digits:1,unit:' m/km',prefer:'higher'});
+    add(focusSignals,map(r=>r.focusSignals),{prefer:'lower'});
+  }else{
+    add('Ascent / km',map(totalDensity),{digits:1,unit:' m/km',prefer:'lower'});
+    add('Mapped signals',map(r=>r.signals),{prefer:'lower'});
+  }
+  if(mode!=='tempo')add(gap,map(r=>r.focusLongest/1000),{digits:2,unit:' km'});
+  if(mode!=='easy'&&work)add('All mapped signals',map(r=>r.signals));
+  add('Estimated ascent',map(r=>r.gain),{unit:' m'});
+  if(mode==='hill'&&work)add('Work-phase ascent',map(r=>r.focusGain),{unit:' m'});
+  add('Distance',map(r=>r.length/1000),{digits:2,unit:' km'});
+  add('vs. target',map(r=>targetMetres>0?(r.length-targetMetres)/1000:NaN),{digits:2,unit:' km',showSign:true});
+  add('Moving time',map(r=>r.estimatedMinutes),{digits:1,unit:' min'});
+  add('Repeated edges',map(r=>r.repeat*100),{digits:1,unit:'%'});
+  add('Max shared route',map(r=>r.overlap*100),{digits:1,unit:'%'});
+  if(headwinds.some(Number.isFinite))add(work?'Work headwind estimate':'Route headwind estimate',routes.map((_,i)=>headwinds[i]),{digits:1,unit:' km/h',prefer:'lower'});
+  return rows;
+}
+
+// Display samples are cyclic: the final endpoint of a closed loop has the
+// first sample's elevation. Phase intervals are half-open except the finish.
+export function inspectDistance(route, distance) {
+  if(!route||!Number.isFinite(distance)||!(route.length>0)||!route.phases?.length)return null;
+  const d=Math.max(0,Math.min(route.length,distance));
+  let phaseIndex=route.phases.findIndex(p=>d>=p.from&&d<p.to);
+  if(phaseIndex<0)phaseIndex=route.phases.length-1;
+  const p=route.phases[phaseIndex];
+  if(!(p.to>p.from)||!Number.isFinite(p.estimatedMinutes))return null;
+  const elapsed=route.phases.slice(0,phaseIndex).reduce((sum,x)=>sum+x.estimatedMinutes,0)+p.estimatedMinutes*Math.max(0,Math.min(1,(d-p.from)/(p.to-p.from)));
+  const data=route.elevation;
+  let elevation=null;
+  if(data?.length){
+    const x=d/route.length*data.length,i=Math.floor(x),a=data[i%data.length],b=data[(i+1)%data.length];
+    if(Number.isFinite(a)&&Number.isFinite(b))elevation=a+(x-i)*(b-a);
+  }
+  return {distance:d,phaseIndex,elapsed,elevation};
+}
+export function phasePresentation(p){
+  const seconds=Math.round(p.pace*60);
+  return {range:(p.from/1000).toFixed(2)+'–'+(p.to/1000).toFixed(2)+' km',
+    distance:km(p.to-p.from),minutes:p.estimatedMinutes.toFixed(1)+' min',
+    pace:Number.isFinite(seconds)?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' /km':'—',
+    ascent:metres(p.gain),signals:String(p.signals)};
+}
