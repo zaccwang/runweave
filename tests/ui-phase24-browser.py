@@ -56,14 +56,14 @@ with sync_playwright() as pw:
             need(b["w"]<=w,"Page horizontal overflow")
             need(b["intro"]["top"]>=b["header"]["bottom"],"Intro overlaps header")
             need(b["toolbar"]["top"]>=b["intro"]["bottom"],"Intro overlaps planner")
-            need(b["intro"]["height"]<=(125 if w>650 else 210),"Intro creates excessive height")
-            need(not page.locator("#demoSlot").is_visible(),"Empty demo mount consumes space")
+            need(b["intro"]["height"]<=(320 if w>760 else 540 if w>490 else 610),"Intro creates excessive height")
+            need(page.locator("#demoSlot").is_visible(),"Product demo did not load")
             need(abs(b["workout"]["top"]-b["row"]["bottom"])<=2,"Workout not fused to map row")
             need(abs(b["surface"]["bottom"]-b["workout"]["bottom"])<=2,"Workout outside shared surface")
             need(abs(b["surface"]["x"]+1-b["workout"]["x"])<=2,"Workout not full width")
             if w>980:
                 need(b["rail"]["left"]>=b["map"]["right"]-1 and abs(b["rail"]["top"]-b["map"]["top"])<=2,"Map and rail not adjacent")
-                if w>=1280 and h>=800:need(max(c["bottom"] for c in b["cards"])<=h,"Initial cards below first viewport")
+                if w>=1280 and h>=800:need(max(c["bottom"] for c in b["cards"])-b["toolbar"]["top"]<=h-b["header"]["height"]-8,"Cards below planner viewport")
             else:
                 need(b["rail"]["top"]>=b["map"]["bottom"]-1,"Rail doesn't stack after map")
             shot(page,f"phase24-initial-{w}.png")

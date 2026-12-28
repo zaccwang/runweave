@@ -6,7 +6,7 @@
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
   <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#assistant">Agent</a></nav>
-  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.4</span></div>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.5</span></div>
 </header>
 <main id="top">
   <section class="product-intro" id="productIntro" aria-labelledby="hero-title">
@@ -14,11 +14,46 @@
       <h1 id="hero-title">Your workout. <span>Your loop.</span></h1>
       <p>Plan a run around your time, pace and training goals. No account or AI key.</p>
     </div>
-    <!-- Reserved for a later, independent product demo. Nothing is rendered until it exists. -->
-    <div id="demoSlot" hidden></div>
+    <div id="demoSlot" hidden class="product-demo" role="region" aria-label="Animated Bellevue product example">
+      <div class="demo-head">
+        <span class="demo-example">Bellevue <span aria-hidden="true">·</span> Tempo example</span>
+        <button type="button" id="demoPlay" class="demo-play" aria-label="Pause demo">Pause</button>
+      </div>
+      <div class="demo-steps" role="group" aria-label="Product demo stages">
+        <button type="button" data-demo-stage="0" aria-pressed="true">Plan workout</button>
+        <button type="button" data-demo-stage="1" aria-pressed="false">Compare loops</button>
+        <button type="button" data-demo-stage="2" aria-pressed="false">Inspect phases</button>
+      </div>
+      <div class="demo-body">
+        <div class="demo-map-frame">
+          <canvas id="demoMap" role="img" aria-label="Animated public Bellevue route example; north-up selected road network and actual computed route outlines."></canvas>
+          <span id="demoMapLabel" class="demo-map-label">Public start</span>
+        </div>
+        <div class="demo-explain">
+          <section class="demo-stage-panel" id="demoPlan" aria-label="Example workout">
+            <div class="demo-kpi"><strong id="demoTarget">—</strong><span id="demoBudget"></span></div>
+            <div id="demoPlanPhases" class="demo-plan-phases"></div>
+          </section>
+          <section class="demo-stage-panel" id="demoCompare" aria-label="Example route candidates" hidden>
+            <div class="demo-panel-title">3 candidate loops</div>
+            <div id="demoCandidates" class="demo-candidates"></div>
+            <p class="demo-note">Distance · est. ascent</p>
+          </section>
+          <section class="demo-stage-panel" id="demoInspect" aria-label="Example workout inspection" hidden>
+            <div class="demo-panel-title">Route A <span id="demoInspectDistance"></span></div>
+            <div class="demo-current-phase" id="demoCurrentPhase"></div>
+            <div id="demoPhaseBar" class="demo-phase-bar" aria-label="Phase lengths by distance"></div>
+            <canvas id="demoElevation" role="img" aria-label="Estimated elevation and moving distance cursor for the example route."></canvas>
+            <div class="demo-chart-label">Estimated elevation (m)</div>
+          </section>
+        </div>
+      </div>
+      <div class="demo-footer"><span>Fixed public example · not live</span><span class="demo-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a> · <a href="./data/">Data</a></span></div>
+    </div>
     <div class="intro-actions">
       <button type="button" id="tryExample" class="sample-cta" disabled aria-describedby="sampleDescription">Try a sample run <span aria-hidden="true">↓</span></button>
       <span id="sampleDescription">Bellevue · sample weather · history unchanged</span>
+      <a class="intro-planner-link" href="#planner">Plan my own run ↓</a>
     </div>
   </section>
   <section class="planner-section" id="planner" aria-labelledby="plannerHeading" tabindex="-1">
@@ -134,4 +169,4 @@
 <details id="assistant" class="assistant panel disclosure"><summary id="assistant-heading">Ask RunWeave <span class="disclosure-meta">Optional AI assistant</span></summary><p>Ask about your workout, weather, or a public-start route comparison.</p><p class="assistant-note">Messages and tool results are sent to your chosen model provider. Do not include sensitive locations or personal health information. Imported activity files and summaries are not exposed as AI actions.</p><p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></p><p id="assistant-status" role="status">Connecting assistant… The planner works without a key.</p><div id="contextCard" class="context-authoritative" hidden aria-live="polite"></div><div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></details>
 <details id="execution-trace" class="panel trace-panel disclosure"><summary id="traceHeading">Execution trace <span id="traceCount" class="disclosure-meta">No events yet</span></summary><p class="context-note">Actual tool receipts, not model-generated route numbers. This tab only.</p><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></details>
   <footer><p><b>Research preview.</b> Estimated routes, terrain and mapped signals may be incomplete. Check access and conditions before running.</p><details class="context-disclosure"><summary>Data, licenses &amp; limitations</summary><p>Zero mapped signals does not guarantee uninterrupted running or safe access.</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> · <a id="graphDownload" href="./data/graph.bin">Download selected ODbL database</a> · <a id="graphMetaDownload" href="./data/graph.json">Metadata</a> · <a href="./data/">All region downloads &amp; licences</a> · <a href="./data/regions.json">Region catalog</a> · <a href="./NOTICE.txt">Software notices</a> · USGS 3DEP terrain · Acquisition dates in metadata · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Local route calculations need no key. A peer call is optional and needs consent.</p></details></footer>
-<dialog id="peerConsent"><form method="dialog"><h2>Share this workout with RouteWeave?</h2><p>Destination: <strong id="peerDestination"></strong>. The region and graph node identify your chosen start point; graph version protects against mismatched maps. The exact payload is below. No personal history, weather, or model key is sent.</p><pre id="peerPayload"></pre><div class="context-actions"><button class="secondary" value="decline" autofocus>Keep local</button><button class="primary" value="allow">Allow once</button></div></form></dialog></main><script type="module" src="app.mjs"></script><script type="module" src="context-ui.mjs"></script><script type="module" src="site.js"></script></body></html>
+<dialog id="peerConsent"><form method="dialog"><h2>Share this workout with RouteWeave?</h2><p>Destination: <strong id="peerDestination"></strong>. The region and graph node identify your chosen start point; graph version protects against mismatched maps. The exact payload is below. No personal history, weather, or model key is sent.</p><pre id="peerPayload"></pre><div class="context-actions"><button class="secondary" value="decline" autofocus>Keep local</button><button class="primary" value="allow">Allow once</button></div></form></dialog></main><script type="module" src="product-demo.mjs"></script><script type="module" src="app.mjs"></script><script type="module" src="context-ui.mjs"></script><script type="module" src="site.js"></script></body></html>

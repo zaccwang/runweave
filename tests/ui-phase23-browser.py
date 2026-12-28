@@ -48,7 +48,8 @@ with sync_playwright() as pw:
             need(page.locator(".route .quick-metric").count()==6,"Quick metrics lost")
             cards=page.locator(".route").evaluate_all("es=>es.map(e=>e.getBoundingClientRect().toJSON())")
             if w>=1280 and h>=800:
-                need(max(c["bottom"] for c in cards)<=h,"Three candidate cards do not fit initially")
+                toolbar=page.locator(".controls").bounding_box();header=page.locator(".site-header").bounding_box()
+                need(max(c["bottom"] for c in cards)-toolbar["y"]<=h-header["height"]-8,"Three candidate cards do not fit in planner viewport")
             # Check text actually fits the card and compact phase controls,
             # including the smallest supported viewport.
             need(page.evaluate("""()=> [...document.querySelectorAll('.route,.quick-metric,.phase-choice,.phasebar')].every(e=>e.scrollWidth<=e.clientWidth+1)"""),"Card or phase content clipped")

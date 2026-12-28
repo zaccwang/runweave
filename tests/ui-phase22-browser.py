@@ -45,7 +45,7 @@ def validate_layout(page,w,h,initial=True):
         check(all(c["x"]>=b["rail"]["x"] and c["right"]<=b["rail"]["right"]+1 for c in b["cards"]),"Card extends outside rail")
         check(all(b["cards"][i]["bottom"]<=b["cards"][i+1]["top"]+1 for i in range(len(b["cards"])-1)),"Cards not vertically stacked")
         if w>=1280 and h>=800 and initial:
-            check(max(card["bottom"] for card in b["cards"])<=h,"Initial candidate cards below first viewport")
+            check(max(card["bottom"] for card in b["cards"])-b["toolbar"]["top"]<=h-b["header"]["height"]-8,"Candidate cards below planner viewport")
     else:
         check(b["rail"]["top"]>=b["map"]["bottom"] and close(b["rail"]["x"],b["map"]["x"]),"Narrow layout not stacked")
     check(0<=b["workout"]["top"]-max(b["map"]["bottom"],b["rail"]["bottom"])<=3,"Workout detail not fused with map row")

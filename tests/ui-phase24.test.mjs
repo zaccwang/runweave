@@ -25,11 +25,11 @@ test('Phase 2.4: failures have appropriate recovery, not fake empty routes or pr
  assert.equal(plannerState({ready:true,searchFailure:'worker request failed'}).action,'generate');
  assert.equal(plannerState({ready:true,routeCount:0}).action,'review-workout');
 });
-test('Phase 2.4: independent semantic intro, hidden demo mount and accessible state controls',()=>{
+test('Phase 2.4: independent semantic intro, optional demo mount and accessible state controls',()=>{
  const html=readFileSync(new URL('../runweave/index.html',import.meta.url),'utf8');
  const heading=html.match(/<h1\b[^>]*>/g);assert.equal(heading.length,1);
  assert.match(html,/<section[^>]*id="productIntro"[^>]*aria-labelledby="hero-title"/);
- assert.match(html,/<div id="demoSlot" hidden><\/div>/);
+ assert.match(html,/<div id="demoSlot" hidden class="product-demo"/);
  assert.match(html,/<section[^>]*id="planner"[^>]*aria-labelledby="plannerHeading"/);
  assert.match(html,/<section[^>]*id="runSurface"[^>]*aria-label="Route and workout workspace"/);
  assert.match(html,/<div id="routeState"[^>]*data-state="loading"/);
