@@ -36,9 +36,9 @@ test('actual app + context modules: sample switches region, computes loops, keep
    return this.context;
   }
   getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
-  focus(){doc.activeElement=this}
+  focus(options){doc.activeElement=this;this.focusOptions=options}
   click(){return this.onclick?.()}
-  scrollIntoView(){}
+  scrollIntoView(options){this.scrollOptions=options;this.scrollCalls=(this.scrollCalls??0)+1}
  }
  for(const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
   const e=new E(match[1]);e.open=/\sopen(?:\s|=|>)/.test(match[0]);e.hidden=/\shidden(?:\s|=|>)/.test(match[0]);nodes.set(match[2],e);
@@ -51,7 +51,8 @@ test('actual app + context modules: sample switches region, computes loops, keep
  const originals=new Map();
  const set=(k,v)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true})};
  const win=new EventTarget();win.confirm=()=>{throw Error('Unexpected confirmation/network flow in local sample')};
- set('document',doc);set('window',win);set('devicePixelRatio',1);set('matchMedia',()=>({matches:false}));set('ResizeObserver',class{constructor(callback){resizeMap=callback}observe(){}});
+ let reduceMotion=false;
+ set('document',doc);set('window',win);set('devicePixelRatio',1);set('matchMedia',()=>({matches:reduceMotion}));set('ResizeObserver',class{constructor(callback){resizeMap=callback}observe(){}});
  set('Option',class extends E{constructor(t,v){super('option');this.textContent=t;this.value=v}});
  set('fetch',async input=>{
   const u=new URL(input);fetches.push(u.href);
@@ -122,7 +123,13 @@ test('actual app + context modules: sample switches region, computes loops, keep
   await wait(()=>app.getPublicPlan().regionId==='new-york'&&app.getPublicPlan().routes?.length>0);
   assert.equal(el('routeState').dataset.state,'results');assert(el('retryRegion').hidden);
   presets[0].click();el('generate').click();await wait(()=>app.getPublicPlan().mode==='easy'&&app.getPublicPlan().routes?.length>0);
-  await el('tryExample').onclick();
+  const loadingSample=el('tryExample').onclick();
+  // Handoff happens before the asynchronous route/region load, exactly once.
+  assert.equal(doc.activeElement,el('planner'));
+  assert.deepEqual(el('planner').focusOptions,{preventScroll:true});
+  assert.deepEqual(el('planner').scrollOptions,{block:'start',behavior:'smooth'});
+  assert.equal(el('planner').scrollCalls,1);
+  await loadingSample;
   await wait(()=>app.getPublicPlan().regionId==='bellevue'&&app.getPublicPlan().routes?.length>0);
   const plan=app.getPublicPlan(),weather=ctx.getWeatherContext();
   assert.equal(plan.mode,'tempo');assert.equal(plan.budget,45);assert.equal(plan.phases.length,3);assert.equal(plan.routes.length,3);
@@ -250,6 +257,18 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert(fetches.every(x=>x.startsWith(site.href+'data/')));
   assert.equal(errors.length,0);
   console.log('UI shim: real Bellevue → New York → Bellevue sample → Boston; comparison, phase seek, route/weather selection, invalidation and private history checked; no non-file fetches.');
+  // Reduced-motion handoff uses non-animated scrolling (the stylesheet
+  // also disables smooth scroll for this preference).
+  reduceMotion=true;
+  const previousScrollCalls=el('planner').scrollCalls;
+  await el('tryExample').onclick();
+  assert.equal(el('planner').scrollOptions.behavior,'auto');
+  assert.equal(el('planner').scrollCalls,previousScrollCalls+1);
+  await wait(()=>app.getPublicPlan().routes?.length>0);
+  assert.equal(app.getPublicPlan().regionId,'bellevue');
+  assert.equal(el('historyStatus').textContent,imported);
+  assert(fetches.every(x=>x.startsWith(site.href+'data/')));
+  assert.equal(errors.length,0);
  }finally{
   await Promise.allSettled(workers.map(w=>w.terminate()));
   for(const [key,val] of originals)val?Object.defineProperty(globalThis,key,val):delete globalThis[key];

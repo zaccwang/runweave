@@ -71,13 +71,16 @@ function mapRenderer(canvas){
  return scene=>{
   const s=resizeCanvas(canvas);if(!s)return;
   const {c,w,h,dpr,pw,ph}=s,project=fit(w,h),next=w+'/'+h+'/'+dpr;
+  // Pixel strokes/markers grow mildly with the larger hero without changing
+  // geographic coordinates or the actual route-to-distance relationship.
+  const weight=Math.max(1,Math.min(1.55,h/192));
   if(key!==next){
    key=next;bg.width=pw;bg.height=ph;const b=bg.getContext('2d');
    b.setTransform(dpr,0,0,dpr,0,0);b.fillStyle='#eef3e9';b.fillRect(0,0,w,h);
    for(const [i,roads] of DEMO.roads.entries()){
     b.beginPath();
     for(let j=0;j<roads.length;j+=4){b.moveTo(...project([roads[j],roads[j+1]]));b.lineTo(...project([roads[j+2],roads[j+3]]));}
-    b.strokeStyle=i===0?'#bfcfc0':'#ffffff';b.lineWidth=i===0?1.15:.85;b.stroke();
+    b.strokeStyle=i===0?'#bfcfc0':'#ffffff';b.lineWidth=(i===0?1.15:.85)*weight;b.stroke();
    }
   }
   c.clearRect(0,0,w,h);c.drawImage(bg,0,0,w,h);
@@ -86,26 +89,26 @@ function mapRenderer(canvas){
    // Alternatives first; Route A keeps the strong visual hierarchy.
    for(const i of [2,1,0]){
     const r=DEMO.routes[i],to=r.length*scene.reveal[i];
-    if(i===0)trace(c,r,project,0,to,'#fff',5.1);
-    trace(c,r,project,0,to,['#00866b','#536f96','#a38358'][i],i===0?3.3:2.1,i===0?[]:i===1?[4,3]:[2,3]);
+    if(i===0)trace(c,r,project,0,to,'#fff',5.1*weight);
+    trace(c,r,project,0,to,['#00866b','#536f96','#a38358'][i],(i===0?3.3:2.1)*weight,i===0?[]:i===1?[4*weight,3*weight]:[2*weight,3*weight]);
    }
   }else if(scene.stage===2){
-   trace(c,a,project,0,a.length,'#fff',5.4);
-   for(const p of a.phases)trace(c,a,project,p.from,p.to,colors[p.kind],3.4);
-   for(const p of a.phases.slice(1))pin(c,...project(demoPoint(a,p.from)),colors[p.kind],3.1);
+   trace(c,a,project,0,a.length,'#fff',5.4*weight);
+   for(const p of a.phases)trace(c,a,project,p.from,p.to,colors[p.kind],3.4*weight);
+   for(const p of a.phases.slice(1))pin(c,...project(demoPoint(a,p.from)),colors[p.kind],3.1*weight);
   }
-  pin(c,...project(a.points[0]),'#163d35',4.6);
+  pin(c,...project(a.points[0]),'#163d35',4.6*weight);
   if(scene.stage===2){
    const [x,y]=project(demoPoint(a,a.length*scene.distanceFraction));
-   c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fillStyle='#fff';c.fill();
-   pin(c,x,y,'#c6ef73',4.2);c.beginPath();c.arc(x,y,4.2,0,Math.PI*2);c.strokeStyle='#163d35';c.lineWidth=1.15;c.stroke();
+   c.beginPath();c.arc(x,y,6*weight,0,Math.PI*2);c.fillStyle='#fff';c.fill();
+   pin(c,x,y,'#c6ef73',4.2*weight);c.beginPath();c.arc(x,y,4.2*weight,0,Math.PI*2);c.strokeStyle='#163d35';c.lineWidth=1.15;c.stroke();
   }
  };
 }
 function drawElevation(canvas,route,point){
  const s=resizeCanvas(canvas);if(!s)return;
  const {c,w,h}=s,v=route.elevation,lo=Math.floor(Math.min(...v)/10)*10,hi=Math.max(lo+10,Math.ceil(Math.max(...v)/10)*10);
- const l=20,r=w-4,t=5,b=h-13;if(r<=l||b<=t)return;
+ const font=h>=90?12:9,l=font===12?28:20,r=w-6,t=6,b=h-font-6;if(r<=l||b<=t)return;
  const x=d=>l+(r-l)*d/route.length,y=e=>b-(b-t)*(e-lo)/(hi-lo);
  c.clearRect(0,0,w,h);
  for(const p of route.phases){c.fillStyle=p.kind==='easy'?'#e5edf9':'#e1f1e3';c.fillRect(x(p.from),t,x(p.to)-x(p.from),b-t);}
@@ -118,7 +121,7 @@ function drawElevation(canvas,route,point){
  const px=x(point.distance);
  c.beginPath();c.moveTo(px,t);c.lineTo(px,b);c.lineWidth=1;c.strokeStyle='#235449';c.stroke();
  if(point.elevation!==null)pin(c,px,y(point.elevation),'#163d35',2.8);
- c.font='9px system-ui,sans-serif';c.fillStyle='#526a60';c.textBaseline='top';c.textAlign='left';
+ c.font=font+'px system-ui,sans-serif';c.fillStyle='#526a60';c.textBaseline='top';c.textAlign='left';
  c.fillText(String(hi),1,t);c.textBaseline='bottom';c.fillText(String(lo),1,b);
  c.textBaseline='top';c.fillText('0',l,b+3);c.textAlign='right';c.fillText(km(route.length),r,b+3);
 }
@@ -129,6 +132,11 @@ function mount(slot){
  populate();slot.hidden=false;
  const drawMap=mapRenderer(map),reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  let stage=-1,lastScene=demoScene(0),visibleInViewport=false;
+ // Only the sticky navigation geometry is read. A demo hidden behind it
+ // must pause too (the planner anchor leaves a small header clearance).
+ const header=document.querySelector('.site-header');
+ const viewportTop=()=>Math.max(0,Math.ceil(header?.getBoundingClientRect().bottom??0));
+ const inViewport=()=>{const r=slot.getBoundingClientRect();return r.bottom>viewportTop()&&r.top<window.innerHeight;};
  const visible=()=>visibleInViewport&&!document.hidden;
  function render(scene){
   lastScene=scene;
@@ -148,8 +156,7 @@ function mount(slot){
    drawElevation(elevation,r,point);
   }
  }
- const rect=slot.getBoundingClientRect();
- visibleInViewport=rect.bottom>0&&rect.top<window.innerHeight;
+ visibleInViewport=inViewport();
  const player=createDemoPlayer({
   requestFrame:fn=>requestAnimationFrame(fn),cancelFrame:id=>cancelAnimationFrame(id),
   onFrame:render,reducedMotion:reduced.matches,visible:visible(),
@@ -162,20 +169,36 @@ function mount(slot){
  for(const [i,btn] of buttons.entries())btn.addEventListener('click',()=>player.seekStage(i));
  function visibility(){player.setVisible(visible());}
  document.addEventListener('visibilitychange',visibility);
- let observer=null,resizeObserver=null;
- if('IntersectionObserver' in window){
-  observer=new IntersectionObserver(entries=>{visibleInViewport=entries[0].isIntersecting;visibility();},{threshold:0});
+ let observer=null,resizeObserver=null,marginTop=-1;
+ function observeViewport(){
+  const top=viewportTop();
+  if(observer&&marginTop===top)return;
+  observer?.disconnect();
+  marginTop=top;
+  observer=new IntersectionObserver(entries=>{
+   visibleInViewport=entries[0].isIntersecting;visibility();
+  },{threshold:0,rootMargin:'-'+top+'px 0px 0px 0px'});
   observer.observe(slot);
- }else{
-  window.addEventListener('scroll',()=>{const r=slot.getBoundingClientRect();visibleInViewport=r.bottom>0&&r.top<window.innerHeight;visibility();},{passive:true});
  }
- if('ResizeObserver' in window){resizeObserver=new ResizeObserver(()=>render(lastScene));resizeObserver.observe(map);resizeObserver.observe(slot);}
- else window.addEventListener('resize',()=>render(lastScene),{passive:true});
+ if('IntersectionObserver' in window){
+  observeViewport();
+ }else{
+  window.addEventListener('scroll',()=>{visibleInViewport=inViewport();visibility();},{passive:true});
+ }
+ const onResize=()=>{
+  visibleInViewport=inViewport();visibility();
+  if('IntersectionObserver' in window)observeViewport();
+  render(lastScene);
+ };
+ if('ResizeObserver' in window){
+  resizeObserver=new ResizeObserver(onResize);resizeObserver.observe(map);resizeObserver.observe(slot);
+  if(header)resizeObserver.observe(header);
+ }else window.addEventListener('resize',onResize,{passive:true});
  const motion=e=>player.setReducedMotion(e.matches);
  if(reduced.addEventListener)reduced.addEventListener('change',motion);else reduced.addListener(motion);
  // Browser back/forward cache: pause while leaving; re-check on re-entry.
  window.addEventListener('pagehide',()=>player.setVisible(false));
- window.addEventListener('pageshow',()=>{const r=slot.getBoundingClientRect();visibleInViewport=r.bottom>0&&r.top<window.innerHeight;visibility();});
+ window.addEventListener('pageshow',()=>{visibleInViewport=inViewport();visibility();});
 }
 // Failure remains bounded to the optional showcase. The planner is independent.
 const slot=$('demoSlot');

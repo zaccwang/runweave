@@ -128,7 +128,11 @@ const exampleButton=$('tryExample');
 exampleButton.disabled=false;
 exampleButton.onclick=async()=>{
  exampleButton.disabled=true;exampleButton.setAttribute('aria-busy','true');
- $('planner').focus({preventScroll:true});$('planner').scrollIntoView({block:'start'});
+ // Scroll immediately on the explicit click, not after asynchronous routing.
+ // Honor reduced motion; focus the planner without causing a second jump.
+ const planner=$('planner');
+ planner.focus({preventScroll:true});
+ planner.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  try{
   const loaded=await loadExampleWorkout();
   if(!loaded)return;

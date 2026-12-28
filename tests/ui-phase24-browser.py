@@ -56,7 +56,7 @@ with sync_playwright() as pw:
             need(b["w"]<=w,"Page horizontal overflow")
             need(b["intro"]["top"]>=b["header"]["bottom"],"Intro overlaps header")
             need(b["toolbar"]["top"]>=b["intro"]["bottom"],"Intro overlaps planner")
-            need(b["intro"]["height"]<=(320 if w>760 else 540 if w>490 else 610),"Intro creates excessive height")
+            need(b["intro"]["height"]<=(740 if w>760 else 700 if w>620 else 850),"Intro creates excessive height")
             need(page.locator("#demoSlot").is_visible(),"Product demo did not load")
             need(abs(b["workout"]["top"]-b["row"]["bottom"])<=2,"Workout not fused to map row")
             need(abs(b["surface"]["bottom"]-b["workout"]["bottom"])<=2,"Workout outside shared surface")
