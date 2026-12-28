@@ -1,0 +1,538 @@
+{
+  "version": "V11-experiment",
+  "regionId": "new-york",
+  "regionName": "New York · Central Park and nearby Manhattan",
+  "timezone": "America/New_York",
+  "weatherGrid": {
+    "latitude": 40.78,
+    "longitude": -73.97
+  },
+  "graphVersion": "new-york-847497568643bab1",
+  "graphSHA256": "847497568643bab15b59105136afc04cbe319668875c391edd332d6b8709bc4d",
+  "nodeCount": 59362,
+  "edgeCount": 140484,
+  "signalCount": 6943,
+  "bytes": 2873052,
+  "schema": {
+    "x": {
+      "offset": 0,
+      "length": 59362,
+      "type": "float32"
+    },
+    "y": {
+      "offset": 237448,
+      "length": 59362,
+      "type": "float32"
+    },
+    "z": {
+      "offset": 474896,
+      "length": 59362,
+      "type": "float32"
+    },
+    "signal": {
+      "offset": 712344,
+      "length": 59362,
+      "type": "uint32"
+    },
+    "offset": {
+      "offset": 949792,
+      "length": 59363,
+      "type": "uint32"
+    },
+    "neighbor": {
+      "offset": 1187244,
+      "length": 140484,
+      "type": "uint32"
+    },
+    "length": {
+      "offset": 1749180,
+      "length": 140484,
+      "type": "float32"
+    },
+    "road": {
+      "offset": 2311116,
+      "length": 140484,
+      "type": "uint32"
+    }
+  },
+  "center": [
+    -73.9675,
+    40.784
+  ],
+  "scale": [
+    84288.99880890161,
+    111320.0
+  ],
+  "bbox": [
+    -74.005,
+    40.748,
+    -73.93,
+    40.82
+  ],
+  "bounds": [
+    -3160.0957121447273,
+    -4007.1415119996836,
+    3160.8037397346116,
+    4007.4754720004225
+  ],
+  "source": "OpenStreetMap contributors (ODbL); local GraphML snapshot",
+  "terrain": "USGS 3DEP DEM or explicitly supplied numeric GeoTIFF; ground elevation estimates",
+  "sourceSHA256": "28b1720d3348721e449ea955c3fccf8b482e6a6fa07283c42a4f44c4a52dc6b7",
+  "demSHA256": "cc419786a7bac8ce81e9c298cb6dc86f5c0370afe8266dce358fb8ea810f60d0",
+  "downloadReceiptVerified": true,
+  "sourceReceipts": {
+    "regionId": "new-york",
+    "bbox": [
+      -74.005,
+      40.748,
+      -73.93,
+      40.82
+    ],
+    "graph": {
+      "provider": "OpenStreetMap via OSMnx / Overpass",
+      "retrievedAt": "2026-12-28T02:30:30.058931+00:00",
+      "osmnx": "2.2.0",
+      "nodes": 73318,
+      "edges": 172440,
+      "endpoint": "https://overpass-api.de/api",
+      "networkType": "walk",
+      "simplify": false,
+      "retainAll": true,
+      "bbox": [
+        -74.005,
+        40.748,
+        -73.93,
+        40.82
+      ],
+      "sha256": "28b1720d3348721e449ea955c3fccf8b482e6a6fa07283c42a4f44c4a52dc6b7"
+    },
+    "dem": {
+      "provider": "USGS 3DEP bare-earth DEM dynamic service",
+      "retrievedAt": "2026-12-28T02:30:40.261930+00:00",
+      "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+      "request": {
+        "bbox": "-74.0065000,40.7470000,-73.9285000,40.8210000",
+        "bboxSR": "4326",
+        "imageSR": "4326",
+        "size": "658,824",
+        "format": "tiff",
+        "pixelType": "F32",
+        "interpolation": "RSP_BilinearInterpolation",
+        "adjustAspectRatio": "false",
+        "f": "image"
+      },
+      "sha256": "cc419786a7bac8ce81e9c298cb6dc86f5c0370afe8266dce358fb8ea810f60d0",
+      "rasterWidth": 658,
+      "rasterHeight": 824,
+      "rasterCRS": "EPSG:4326",
+      "pixelType": "float32"
+    }
+  },
+  "testOrigins": [
+    {
+      "id": 0,
+      "node": 44081,
+      "lon": -73.9909455,
+      "lat": 40.7609947,
+      "snapMeters": 46.9
+    },
+    {
+      "id": 1,
+      "node": 58149,
+      "lon": -73.9818627,
+      "lat": 40.7609532,
+      "snapMeters": 3.23
+    },
+    {
+      "id": 2,
+      "node": 50608,
+      "lon": -73.9719323,
+      "lat": 40.7613072,
+      "snapMeters": 49.54
+    },
+    {
+      "id": 3,
+      "node": 56631,
+      "lon": -73.9626363,
+      "lat": 40.7609985,
+      "snapMeters": 6.87
+    },
+    {
+      "id": 4,
+      "node": 31917,
+      "lon": -73.9526039,
+      "lat": 40.7602607,
+      "snapMeters": 88.37
+    },
+    {
+      "id": 5,
+      "node": 26544,
+      "lon": -73.9434121,
+      "lat": 40.7606968,
+      "snapMeters": 30.22
+    },
+    {
+      "id": 6,
+      "node": 57122,
+      "lon": -73.9915146,
+      "lat": 40.7724695,
+      "snapMeters": 1.7
+    },
+    {
+      "id": 7,
+      "node": 38650,
+      "lon": -73.9822328,
+      "lat": 40.7725761,
+      "snapMeters": 30.02
+    },
+    {
+      "id": 8,
+      "node": 13497,
+      "lon": -73.9722418,
+      "lat": 40.7724199,
+      "snapMeters": 8.3
+    },
+    {
+      "id": 9,
+      "node": 42464,
+      "lon": -73.9627363,
+      "lat": 40.7724477,
+      "snapMeters": 4.72
+    },
+    {
+      "id": 10,
+      "node": 22092,
+      "lon": -73.9528255,
+      "lat": 40.7724041,
+      "snapMeters": 24.63
+    },
+    {
+      "id": 11,
+      "node": 20682,
+      "lon": -73.944382,
+      "lat": 40.7732161,
+      "snapMeters": 110.64
+    },
+    {
+      "id": 13,
+      "node": 51194,
+      "lon": -73.9817478,
+      "lat": 40.7837783,
+      "snapMeters": 27.81
+    },
+    {
+      "id": 14,
+      "node": 40008,
+      "lon": -73.973476,
+      "lat": 40.7844876,
+      "snapMeters": 113.01
+    },
+    {
+      "id": 15,
+      "node": 4991,
+      "lon": -73.9635694,
+      "lat": 40.7834834,
+      "snapMeters": 93.15
+    },
+    {
+      "id": 16,
+      "node": 24556,
+      "lon": -73.9524908,
+      "lat": 40.7839324,
+      "snapMeters": 51.9
+    },
+    {
+      "id": 17,
+      "node": 35711,
+      "lon": -73.9432668,
+      "lat": 40.7838537,
+      "snapMeters": 25.53
+    },
+    {
+      "id": 19,
+      "node": 6570,
+      "lon": -73.9791295,
+      "lat": 40.7943536,
+      "snapMeters": 267.19
+    },
+    {
+      "id": 20,
+      "node": 33639,
+      "lon": -73.9726375,
+      "lat": 40.7958279,
+      "snapMeters": 44.54
+    },
+    {
+      "id": 21,
+      "node": 42068,
+      "lon": -73.9620649,
+      "lat": 40.7954845,
+      "snapMeters": 53.68
+    },
+    {
+      "id": 22,
+      "node": 2688,
+      "lon": -73.9530972,
+      "lat": 40.7955325,
+      "snapMeters": 1.41
+    },
+    {
+      "id": 23,
+      "node": 28258,
+      "lon": -73.9438258,
+      "lat": 40.7954611,
+      "snapMeters": 28.23
+    },
+    {
+      "id": 26,
+      "node": 6341,
+      "lon": -73.9702778,
+      "lat": 40.8059183,
+      "snapMeters": 211.29
+    },
+    {
+      "id": 27,
+      "node": 6171,
+      "lon": -73.9625567,
+      "lat": 40.8072438,
+      "snapMeters": 25.7
+    },
+    {
+      "id": 28,
+      "node": 43989,
+      "lon": -73.953347,
+      "lat": 40.8069983,
+      "snapMeters": 21.33
+    },
+    {
+      "id": 29,
+      "node": 45855,
+      "lon": -73.9433385,
+      "lat": 40.8069786,
+      "snapMeters": 15.23
+    }
+  ],
+  "originGrid": {
+    "columns": 6,
+    "rows": 5,
+    "insetFraction": 0.18,
+    "maximumSnapMeters": 350
+  },
+  "rejectedOrigins": [
+    {
+      "id": 12,
+      "snapMeters": 385.53,
+      "reason": "snap_too_far"
+    },
+    {
+      "id": 18,
+      "snapMeters": 1033.81,
+      "reason": "snap_too_far"
+    },
+    {
+      "id": 24,
+      "snapMeters": 1591.54,
+      "reason": "snap_too_far"
+    },
+    {
+      "id": 25,
+      "snapMeters": 912.7,
+      "reason": "snap_too_far"
+    }
+  ],
+  "labels": [
+    {
+      "name": "10th Avenue",
+      "x": -2200.623502577696,
+      "y": -2428.6294779995915
+    },
+    {
+      "name": "11th Avenue",
+      "x": -2664.604939871023,
+      "y": -2703.9767150000307
+    },
+    {
+      "name": "1st Avenue",
+      "x": 2398.131591811736,
+      "y": 781.2159299999184
+    },
+    {
+      "name": "21st Street",
+      "x": 2507.5534628403757,
+      "y": -2795.545763999924
+    },
+    {
+      "name": "27th Avenue",
+      "x": 2882.4688223175253,
+      "y": -1037.1294779998682
+    },
+    {
+      "name": "2nd Avenue",
+      "x": 1762.398676095292,
+      "y": 105.41725699997095
+    },
+    {
+      "name": "34th Avenue",
+      "x": 2725.16869274078,
+      "y": -2295.284815999734
+    },
+    {
+      "name": "35th Avenue",
+      "x": 2711.3663691853344,
+      "y": -2525.2385399996538
+    },
+    {
+      "name": "3rd Avenue",
+      "x": 430.7842151122886,
+      "y": -1858.9382459995727
+    },
+    {
+      "name": "5th Avenue",
+      "x": 2256.6103628113483,
+      "y": 2728.364144000075
+    },
+    {
+      "name": "65th Street Transverse",
+      "x": -358.06388139024364,
+      "y": -1691.4517399999754
+    },
+    {
+      "name": "7th Avenue",
+      "x": -1728.3290627765684,
+      "y": -3273.681862000014
+    },
+    {
+      "name": "97th Street Transverse",
+      "x": 904.9203695376518,
+      "y": 575.9418500000963
+    },
+    {
+      "name": "Adam Clayton Powell Jr. Boulevard",
+      "x": 2132.7097490121523,
+      "y": 3714.6036840000525
+    },
+    {
+      "name": "Broadway",
+      "x": 1838.6696838924804,
+      "y": -1288.3369729999931
+    },
+    {
+      "name": "Crescent Street",
+      "x": 2768.4194852538026,
+      "y": -3010.4518069999876
+    },
+    {
+      "name": "Exterior Street",
+      "x": 3108.182117777754,
+      "y": 3781.0060640000897
+    },
+    {
+      "name": "FDR Drive",
+      "x": 1955.272977620013,
+      "y": -176.1527679998252
+    },
+    {
+      "name": "Lexington Avenue",
+      "x": 1870.5161748675423,
+      "y": 1067.3695560000858
+    },
+    {
+      "name": "Madison Avenue",
+      "x": 1321.1204806308388,
+      "y": 715.0862839999047
+    },
+    {
+      "name": "Madison Avenue Bridge",
+      "x": 2801.33644651397,
+      "y": 3346.7829230002235
+    },
+    {
+      "name": "Main Street",
+      "x": 1679.7448838637229,
+      "y": -2196.4382219998233
+    },
+    {
+      "name": "Malcolm X Boulevard",
+      "x": 2097.6118099082205,
+      "y": 3075.9831079999303
+    },
+    {
+      "name": "Northern Boulevard",
+      "x": 2928.1155296222896,
+      "y": -3575.679106999847
+    },
+    {
+      "name": "Park Avenue",
+      "x": 2193.819273148838,
+      "y": 1983.0183010003184
+    },
+    {
+      "name": "Queens Plaza South",
+      "x": 1858.0329741438986,
+      "y": -3485.3624079999554
+    },
+    {
+      "name": "Queensboro Plaza",
+      "x": 2427.453627272617,
+      "y": -3794.1724369999106
+    },
+    {
+      "name": "Riverside Drive",
+      "x": 425.90388208171646,
+      "y": 3274.1716700000034
+    },
+    {
+      "name": "Vernon Boulevard",
+      "x": 2417.1387610430675,
+      "y": -1921.1939559997966
+    },
+    {
+      "name": "West 125th Street",
+      "x": 762.4677471003216,
+      "y": 3548.8064590000263
+    },
+    {
+      "name": "West 30th Street",
+      "x": -2827.798977690231,
+      "y": -3550.6460219997716
+    },
+    {
+      "name": "West End Avenue",
+      "x": -1782.467886711749,
+      "y": -1103.3036520000069
+    },
+    {
+      "name": "York Avenue",
+      "x": 1876.3911180849022,
+      "y": -610.3898239996563
+    }
+  ],
+  "packStats": {
+    "rawNodes": 73318,
+    "rawEdges": 172440,
+    "insideNodes": 73318,
+    "eligibleDirectedEdges": 160116,
+    "excluded": {
+      "access_filtered": 12312
+    },
+    "reciprocalEdges": 160116,
+    "connectedComponents": 5218,
+    "largestComponentNodes": 59362,
+    "largestComponentFractionOfInsideNodes": 0.8097,
+    "maxReciprocalLengthDifferenceMeters": 0.0,
+    "dem": {
+      "width": 658,
+      "height": 824,
+      "crs": "EPSG:4326",
+      "nodata": "None",
+      "backend": "rasterio",
+      "nearestFallbackCount": 0,
+      "minimumMeters": -10.792762058419179,
+      "maximumMeters": 46.40269526336737,
+      "sampledNodes": 59362
+    }
+  },
+  "createdAt": "2026-12-28T02:31:13.315947+00:00",
+  "status": "experimental_unvalidated",
+  "license": "ODbL 1.0 for OSM-derived graph; see SOURCES.md"
+}

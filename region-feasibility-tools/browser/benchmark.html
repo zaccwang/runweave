@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RunWeave Region Feasibility · local benchmark</title>
+<style>body{font:16px system-ui;max-width:780px;margin:3rem auto;padding:0 1rem;background:#f7f9f7;color:#193b31}pre{white-space:pre-wrap;background:white;padding:1rem;border:1px solid #dce4dd;border-radius:8px;max-height:55vh;overflow:auto}progress{width:100%}button,select{font:inherit;padding:.5rem}button{background:#235449;color:white;border:0;border-radius:5px}h1{font-size:1.7rem}</style>
+<h1>Region feasibility benchmark</h1><p>Local offline graph pack. No LLM or live-data request. Worker compute timings exclude rendering; fetch timings use local HTTP, not public internet.</p>
+<label>Region <select id="region"><option value="bellevue">Bellevue</option><option value="new-york">New York</option><option value="boston">Boston</option></select></label> <button id="go">Run benchmark</button>
+<p id="status">Ready.</p><progress id="progress" value="0" max="1"></progress><pre id="output"></pre>
+<script type="module">
+const $=x=>document.getElementById(x);
+window.runRegion=(region)=>new Promise((resolve,reject)=>{
+  $('go').disabled=true;$('region').value=region;$('status').textContent='Loading graph…';$('output').textContent='';$('progress').value=0;
+  const w=new Worker('./worker.mjs',{type:'module'});
+  const timeout=setTimeout(()=>finish(null,Error('Benchmark timed out (10 minutes)')),600000);
+  function finish(result,error){clearTimeout(timeout);w.terminate();$('go').disabled=false;if(error){$('status').textContent='FAILED: '+error.message;reject(error);}else{$('status').textContent=result.qualification;$('output').textContent=JSON.stringify({...result,rows:undefined},null,2);resolve(result);}}
+  w.onerror=e=>finish(null,Error(e.message));
+  w.onmessage=({data})=>{
+    if(data.type==='error')finish(null,Error(data.message));
+    if(data.type==='loaded')$('status').textContent='Worker loaded '+data.nodes+' nodes';
+    if(data.type==='progress'){$('progress').max=data.n;$('progress').value=data.i;$('status').textContent=data.i+'/'+data.n+' cases';$('output').textContent='Start '+data.row.id+' · '+data.row.km+' km · '+data.row.count+' routes · '+data.row.computeMs+' ms';}
+    if(data.type==='done')finish(data.result,null);
+  };
+  w.postMessage({region});
+});
+$('go').onclick=()=>window.runRegion($('region').value).catch(()=>{});
+</script></html>

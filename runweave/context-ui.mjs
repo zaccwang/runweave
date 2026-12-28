@@ -1,0 +1,87 @@
+import {fetchForecast,sampleForecast,findWindows,formatTime,clothing,formatRetrieved,forecastDates} from './weather.mjs';
+import {parseCSV,parseGPX,mergeActivities,summarize,demoActivities} from './history.mjs';
+import {request,setWeatherWindow,chooseWindRoute,fitWorkout,getRegionId} from './app.mjs';
+import {getRegion} from './regions.mjs';
+const $=id=>document.getElementById(id);
+let weatherEpoch=0;
+const changed=()=>window.dispatchEvent(new Event('runweave-context-change'));
+let forecast=null,active=null,records=[],demo=false;
+function weatherRender(){
+ const holder=$('windows');holder.replaceChildren();active=null;setWeatherWindow(null);$('windPick').disabled=true;
+ $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
+ const range=$('weatherRange').value,now=Date.now(),regionId=getRegionId(),dates=forecastDates(now,regionId);
+ const dayText=range==='today'?'Today ('+dates.today+')':range==='tomorrow'?'Tomorrow ('+dates.tomorrow+')':'Next 48 hours';
+ if(!forecast||forecast.regionId!==regionId)return;
+ try{
+  const source=forecast.source+' · retrieved '+formatRetrieved(forecast.fetchedAt,regionId)+' · '+getRegion(regionId).name+' city grid only';
+  const rows=findWindows(forecast,Number($('budget').value),now,range);
+  if(!rows.length){
+   $('weatherStatus').textContent=source+' · '+dayText+': no complete remaining forecast window for this budget. '+(range==='today'?'Try Tomorrow or adjust your time budget.':'Choose a different date or adjust your time budget.');
+   $('clothing').textContent='No clothing guidance without a complete forecast.';return;
+  }
+  $('weatherStatus').textContent=source+' · '+dayText;
+  rows.forEach((w,i)=>{
+   const b=document.createElement('button');b.className='window-card';b.setAttribute('aria-pressed','false');
+   b.dataset.startEpoch=String(w.start);b.dataset.endEpoch=String(w.end);b.dataset.localDate=w.localDate;
+   const tag=document.createElement('small');tag.className='window-rank';tag.textContent=w.recommendation;
+   const title=document.createElement('strong');title.textContent=formatTime(w.start,regionId)+' – '+formatTime(w.end,regionId);
+   const metrics=document.createElement('span');metrics.textContent=Math.round(w.apparent)+'–'+Math.round(w.warm)+'°C feels like · '+w.rain+'% rain · '+Math.round(w.gust)+' km/h gusts';
+   const notes=document.createElement('small');notes.textContent=w.reasons.join(' · ');
+   b.append(tag,title,metrics,notes);b.onclick=()=>{
+    if(w.start*1000<Date.now()){weatherRender();return;}
+    holder.querySelectorAll('button').forEach(e=>{e.classList.toggle('chosen',e===b);e.setAttribute('aria-pressed',String(e===b))});
+    active=w;setWeatherWindow(w);$('clothing').textContent=clothing(w);$('windPick').disabled=false;changed();
+   };holder.append(b);
+  });
+  holder.querySelector('button').click();
+ }catch(e){$('weatherStatus').textContent=e.message;$('clothing').textContent='No clothing guidance without a complete forecast.';}
+}
+function clearWeather(){
+ weatherEpoch++;forecast=null;active=null;weatherRender();$('liveWeather').disabled=false;
+ $('weatherStatus').textContent='No forecast loaded for '+getRegion(getRegionId()).name+'. Live request requires consent.';
+ $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
+}
+window.addEventListener('runweave-region-change',clearWeather);
+$('liveWeather').onclick=async()=>{
+ const r=getRegion(getRegionId());
+ if(!window.confirm('Request '+r.name+' city-level forecast from Open-Meteo? Only fixed regional coordinates ('+r.weatherGrid.latitude+', '+r.weatherGrid.longitude+') and forecast options are sent. No route start or activity data.'))return;
+ const epoch=++weatherEpoch;forecast=null;active=null;weatherRender();$('liveWeather').disabled=true;$('weatherStatus').textContent='Fetching '+r.name+' forecast…';
+ try{const f=await fetchForecast(r.id);if(epoch!==weatherEpoch||r.id!==getRegionId())return;forecast=f;weatherRender();}
+ catch(e){if(epoch!==weatherEpoch)return;forecast=null;weatherRender();$('weatherStatus').textContent='Live forecast unavailable. Choose the explicitly illustrative demo, or continue without weather.';$('clothing').textContent='Weather unknown.';}
+ finally{if(epoch===weatherEpoch)$('liveWeather').disabled=false;}
+};
+$('demoWeather').onclick=()=>{weatherEpoch++;$('liveWeather').disabled=false;forecast=sampleForecast(Date.now(),getRegionId());weatherRender();};
+$('windPick').onclick=chooseWindRoute;
+$('budget').addEventListener('input',()=>{if(forecast)weatherRender()});
+$('weatherRange').addEventListener('change',()=>{if(forecast)weatherRender()});
+function renderHistory(){
+ const s=summarize(records),a=s.seven,b=s.twentyEight;
+ for(const [id,val] of [['km7',a.km.toFixed(1)],['km28',b.km.toFixed(1)],['run7',a.runs],['run28',b.runs]])$(id).textContent=val;
+ $('historyStatus').textContent=records.length?(demo?'Illustrative activities':'Your imported activities')+' · '+records.length+' runs · '+s.asOf+' (Pacific time). Missing days are not evidence of rest.':'No activity file imported. No training load is inferred.';
+ const cap=Number($('weeklyCap').value),r=request();let target=r.phases.reduce((x,p)=>x+p.minutes/p.pace,0);
+ const line=$('loadHint');$('fitCap').disabled=!(records.length&&$('weeklyCap').value&&cap>0&&cap<=250&&Number.isFinite(target)&&target*1.05>Math.max(0,cap-a.km));
+ if(!records.length||!$('weeklyCap').value||!(cap>0&&cap<=250)||!Number.isFinite(target)){line.textContent='Optional: enter your own 7-day distance cap to compare today’s planned route. No training prescription.';}
+ else {const left=Math.max(0,cap-a.km);line.textContent='Remaining under your stated cap: '+left.toFixed(1)+' km. Planned '+target.toFixed(1)+' km '+(target>left?'exceeds that remaining cap; consider adjusting the workout.':target*1.05>left?'is within the cap, but some routes may exceed it.':'is within that cap.')+' This is arithmetic, not a readiness or injury assessment.';}
+ $('timeHistory').textContent='7 days: '+Math.round(a.minutes)+' known minutes'+(a.unknownDuration?' · '+a.unknownDuration+' missing duration':'')+(a.meanRpe!==null?' · mean reported RPE '+a.meanRpe.toFixed(1):'')+'; 28 days: '+Math.round(b.minutes)+' known minutes'+(b.unknownDuration?' · '+b.unknownDuration+' missing duration':'')+'.';
+}
+$('historyFiles').onchange=async()=>{
+ let items=[];
+ try{
+  for(const file of $('historyFiles').files){if(file.size>20*1024*1024)throw Error('File exceeds 20 MB.');const text=await file.text();items.push(...(/\.gpx$/i.test(file.name)?parseGPX(text):/\.csv$/i.test(file.name)?parseCSV(text):(()=>{throw Error('Choose CSV or GPX');})()));}
+  if(!items.length)throw Error('No activities found.');
+  records=mergeActivities(demo?[]:records,items);demo=false;renderHistory();
+ }catch(e){$('historyStatus').textContent='Import refused: '+e.message+' Existing activities were unchanged.';}
+ finally{$('historyFiles').value='';}
+};
+$('demoHistory').onclick=()=>{if(records.length&&!demo&&!confirm('Replace current in-memory activities with illustrative sample?'))return;records=demoActivities();demo=true;renderHistory();};
+$('clearHistory').onclick=()=>{records=[];demo=false;$('weeklyCap').value='';renderHistory();};
+$('weeklyCap').oninput=renderHistory;
+$('fitCap').onclick=()=>{const left=Math.max(0,Number($('weeklyCap').value)-summarize(records).seven.km),a=fitWorkout(left);renderHistory();if(!a.ok)$('loadHint').textContent=a.reason+' No workout changed.';else if(a.changed)$('loadHint').append(' Workout scaled with 5% route tolerance; generate a new loop.');};
+
+document.querySelector('.controls').addEventListener('input',renderHistory);
+document.querySelector('.controls').addEventListener('click',()=>queueMicrotask(renderHistory));
+renderHistory();
+export function getWeatherContext(){
+ if(!forecast||!active||forecast.regionId!==getRegionId())return {ok:false,regionId:getRegionId(),reason:'No selected forecast. Use the weather panel first.'};
+ return {ok:true,source:forecast.source,illustrative:forecast.demo,fetchedAt:forecast.fetchedAt,window:{...active,scoreMeaning:'Raw relative penalty, lower is better. Not a 0–10 comfort or safety score.',label:formatTime(active.start,forecast.regionId)+' – '+formatTime(active.end,forecast.regionId)},clothing:clothing(active),regionId:forecast.regionId,timezone:forecast.timezone,region:getRegion(forecast.regionId).name+' city grid'};
+}

@@ -1,0 +1,76 @@
+{
+  "brand": "RouteWeave Assistant",
+  "networks": [
+    {
+      "name": "routeweave",
+      "front_man": "routeweave_guide",
+      "hocon": "./routeweave.network.json",
+      "description": "Deterministic closed-loop route summaries for bounded Bellevue, New York and Boston walking graphs.",
+      "tags": [
+        "running",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "What area and public starts do you cover?",
+        "Find an easy 35-minute loop in Bellevue at public start ID 12, pace 6:40/km.",
+        "Can you report live road closures?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No outgoing peers."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "routeweave",
+    "front_man": "routeweave_guide",
+    "available": false,
+    "reason": "Static browser site; no public MCP facade."
+  },
+  "theme": {
+    "primary": "#185c4b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "routeweave",
+        "front_man": "routeweave_guide",
+        "aliases": [
+          "routeweave",
+          "routeweave_guide"
+        ],
+        "url": "routeweave"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_coverage",
+      "generate_loops"
+    ]
+  }
+}

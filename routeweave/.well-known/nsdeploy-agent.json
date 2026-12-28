@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "routeweave",
+  "front_man": "routeweave_guide",
+  "available": false,
+  "reason": "Static browser site; no public MCP facade."
+}

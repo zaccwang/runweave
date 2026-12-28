@@ -1,0 +1,38 @@
+# Evidence and validation scope
+
+## Historical owner-run validation
+- Bellevue V5 actual Chrome/Node 76 scenarios: 72 at least one route, 71 all
+  three routes; browser compute P95 206.95 ms.
+  See evidence/bellevue-baseline.md and companion JSON reports.
+- New York and Boston owner-run region feasibility, 2026-12-27 local time:
+  exact binary hash, source receipt verification, Node/Chrome results and
+  qualification decision in evidence/region-feasibility.json.
+- V11 local owner-run browser regression passed, including three city GPX
+  coordinates, denied consent, actual two-origin geometry, public regional
+  actions and browser context card with intentionally incorrect mock prose.
+- V11.1 owner-reported public tests (2026-12-27 local time):
+  real Otari 5/5 (missing weather, illustrative weather, approved region
+  handoff 5.25 km/3 routes, denied handoff, local explicit route); official
+  Stage 1 checks PASS on both HTTPS sites; partner checker OK. RouteWeave has
+  one specialist agent (official INFO); primary RunWeave has two. The
+  Cloudflare pretty-URL redirect was followed by the official runtime.
+  The owner provided console output (exact deployed commit not shown); it is summarized rather than publishing
+  full raw logs or personal credentials. This evidence predates the
+  open-source attribution/packaging revision. It is not independent field
+  validation or approval by the challenge organizers.
+- V11.1 weather-specific tests: 28 total deterministic tests (includes
+  archived actual forecast and DST checks); live weather across three cities
+  and updated date-filter browser regression still require confirmation.
+
+## Current source release
+Run deterministic tests in a clean checkout after `python tools/sync_regions.py`.
+Source-release local results: 30/30 Node checks passed, including two new
+attribution/API/download checks. Both staged-index and built-assets audits
+passed.
+The release audit checks known graph hashes, file types, staged content and
+built attribution links, not legal ownership or unknown secret formats.
+Re-run browser regression and official conformance after deployment of the
+source release. Real Otari requires a privately supplied spending-limited
+key, never a file in this repository. Browser checks are not performed by
+the no-key CI. All route metrics are calculated on snapshots, not verified
+in the field. Local latency is not internet cold-load or mobile latency.

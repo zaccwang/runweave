@@ -1,0 +1,66 @@
+{
+  "new-york": {
+    "regionId": "new-york",
+    "graphSHA256": "847497568643bab15b59105136afc04cbe319668875c391edd332d6b8709bc4d",
+    "nodes": 59362,
+    "edges": 140484,
+    "graphMB": 2.873,
+    "origins": 26,
+    "sourceReceiptVerifiedOrBaseline": true,
+    "node": {
+      "cases": 104,
+      "atLeastOne": 101,
+      "allThree": 98,
+      "oneRatePercent": 97.12,
+      "threeRatePercent": 94.23,
+      "computeP95Ms": 158.058,
+      "spatialStatus": "PASS"
+    },
+    "browser": {
+      "cases": 104,
+      "atLeastOne": 101,
+      "allThree": 98,
+      "oneRatePercent": 97.12,
+      "threeRatePercent": 94.23,
+      "computeP95Ms": 149.5,
+      "fetchMs": 15.2,
+      "coldWorkerReadyMs": 23.9,
+      "qualification": "PASS_FEASIBILITY"
+    },
+    "nodeBrowserRouteResultsMatch": true,
+    "decision": "PASS_FEASIBILITY",
+    "limitations": "Local static graph; no live traffic, closure data or real-world verification. Local HTTP fetch latency is not public cold-load latency."
+  },
+  "boston": {
+    "regionId": "boston",
+    "graphSHA256": "2557826260e547aa4e2ef9ee26d050f999893dd3289bbdf9aa005379245b1f2f",
+    "nodes": 115547,
+    "edges": 254852,
+    "graphMB": 5.369,
+    "origins": 30,
+    "sourceReceiptVerifiedOrBaseline": true,
+    "node": {
+      "cases": 120,
+      "atLeastOne": 120,
+      "allThree": 120,
+      "oneRatePercent": 100,
+      "threeRatePercent": 100,
+      "computeP95Ms": 214.385,
+      "spatialStatus": "PASS"
+    },
+    "browser": {
+      "cases": 120,
+      "atLeastOne": 120,
+      "allThree": 120,
+      "oneRatePercent": 100,
+      "threeRatePercent": 100,
+      "computeP95Ms": 205.3,
+      "fetchMs": 25.6,
+      "coldWorkerReadyMs": 42.2,
+      "qualification": "PASS_FEASIBILITY"
+    },
+    "nodeBrowserRouteResultsMatch": true,
+    "decision": "PASS_FEASIBILITY",
+    "limitations": "Local static graph; no live traffic, closure data or real-world verification. Local HTTP fetch latency is not public cold-load latency."
+  }
+}

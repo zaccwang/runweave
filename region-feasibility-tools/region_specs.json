@@ -1,0 +1,27 @@
+{
+  "schema": "runweave.region-specs.v1",
+  "regions": {
+    "new-york": {
+      "name": "New York · Central Park and nearby Manhattan",
+      "state": "NY",
+      "timezone": "America/New_York",
+      "bbox": [-74.005, 40.748, -73.930, 40.820],
+      "center": [-73.9675, 40.784],
+      "weatherGrid": {"latitude": 40.78, "longitude": -73.97},
+      "demPixelMeters": 10,
+      "originGrid": {"columns": 6, "rows": 5, "insetFraction": 0.18, "maximumSnapMeters": 350},
+      "status": "experimental"
+    },
+    "boston": {
+      "name": "Boston / Cambridge · Charles River core",
+      "state": "MA",
+      "timezone": "America/New_York",
+      "bbox": [-71.145, 42.331, -71.040, 42.389],
+      "center": [-71.0925, 42.36],
+      "weatherGrid": {"latitude": 42.36, "longitude": -71.09},
+      "demPixelMeters": 10,
+      "originGrid": {"columns": 6, "rows": 5, "insetFraction": 0.18, "maximumSnapMeters": 350},
+      "status": "experimental"
+    }
+  }
+}

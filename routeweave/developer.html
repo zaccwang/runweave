@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RouteWeave — Developer API</title><link rel="stylesheet" href="./styles.css"><link rel="agent-manifest" href="./agent-manifest.json"><style>.api-main{max-width:880px;margin:0 auto;padding:24px}.api-main section{padding:22px;margin:16px 0}.api-main h2{margin:0 0 8px}.api-main pre{overflow:auto;background:#f3f6f5;border:1px solid #dce6e1;border-radius:8px;padding:14px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.api-main p{line-height:1.65}.api-main a{color:#185c4b}.api-main ul{padding-left:22px;line-height:1.7}.api-main code{font-size:.9em}</style></head>
+<body><header><div class="wordmark"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Route<span>Weave</span></div><span class="header-sep"></span><span class="header-place">Developer API</span><div class="header-end"><a class="secondary" href="./">Open route planner</a></div></header>
+<main class="api-main">
+<div class="overview"><div><h1>Public multi-region route summaries for agents.</h1><p>Compute constrained closed running loops in an independent browser origin using the public Bellevue, New York and Boston walking graph. No model or API key is required for the read-only action bridge.</p></div></div>
+<section class="panel"><h2>Discover the network</h2><p>Network name: <code>routeweave</code>. Use the site's current HTTPS origin followed by <code>/routeweave</code> as the partner network URL.</p><ul><li><a href="./agent-manifest.json">Agent manifest</a></li><li><a href="./routeweave.network.json">Network specification</a></li><li><a href="./.well-known/nsdeploy.json">Discovery descriptor</a></li><li><a href="./bridge/action-bridge.html">Action bridge</a> (load through the official runtime)</li></ul></section>
+<section class="panel"><h2>Two public read-only tools</h2><p><b>get_coverage</b> — Optional regionId (bellevue, new-york or boston; defaults to Bellevue). Returns supported regions, graph version, public start IDs, coverage and limits.</p><p><b>generate_loops</b> — Returns up to three validated route summaries: distance, moving time, pace, ascent, mapped signal counts, repeated distance and overlap. It never returns personal activity data or route geometry.</p><p>Example request: 35 minutes at 6:40/km, Bellevue public start 12, target 5.250 km. Choose public start IDs from the selected region.</p><pre>{
+  "regionId": "bellevue",
+  "mode": "easy",
+  "publicStartId": 12,
+  "budget": 35,
+  "phases": [
+    {"kind": "easy", "minutes": 35, "pace": "6:40"}
+  ]
+}</pre><p>Use a public start ID from coverage, not a graph node or exact location. Pace is a literal M:SS string. Request 1–8 phases and a target of 1–14 km. The summary can contain fewer than three routes or none if constraints are infeasible.</p></section>
+<section class="panel"><h2>Call from your own agent site</h2><p>Add this network's URL to your official agent network and peer policy. The partner's agent can then use both of its public actions after the visitor approves contact. Or use the official ActionBridgeClient with the same user consent, in your own site's browser.</p><pre>// After the visitor reviews and approves the destination and request.
+// Import from your site's copy of the official runtime.
+import {ActionBridgeClient} from "./runtime/action-transport.js";
+
+const origin = "https://routeweave-zac.pages.dev";
+const client = new ActionBridgeClient(
+  origin + "/bridge/action-bridge.html", "RouteWeave"
+);
+try {
+  await client.connect();
+  const catalog = await client.request("catalog");
+  // First read public starts for the chosen region.
+  const coverage = await client.request("execute", {name:"get_coverage", args:{regionId:"new-york"}, requestId:crypto.randomUUID(), slyData:{}});
+  const receipt = await client.request("execute", {
+    name: "generate_loops",
+    args: {regionId:"new-york", mode:"easy", publicStartId:13, budget:35,
+           phases:[{kind:"easy", minutes:35, pace:"6:40"}]},
+    requestId: crypto.randomUUID(),
+    slyData: {}
+  });
+  console.log(receipt);
+} finally {
+  client.dispose();
+}</pre><p>Example production origin shown above; substitute this instance's actual HTTPS origin if self-hosted.</p></section>
+<section class="panel"><h2>Resource and privacy limits</h2><ul><li>Public actions are read-only. Any caller origin may request coverage and public-start route summaries; <code>generate_map_loops</code> is restricted to the configured RunWeave origin.</li><li>At most six public compute attempts per minute per bridge frame, one in flight. A new frame resets this guard; this is not a server-wide quota. Handle BUSY, RATE_LIMIT and refused requests without looping.</li><li>The static site does not operate a server-side REST routing API, store health data or receive the visitor's LLM key. For Agent handoffs the caller's model provider handles messages and tool results.</li><li>Moving times exclude delays. OSM signals and USGS terrain are estimates; no live traffic, closures, field safety validation or medical advice.</li></ul></section>
+<section class="panel"><h2>Data and source</h2><p>Road database © OpenStreetMap contributors, ODbL 1.0. <a href="./data/graph.bin">Download the derived database</a> · <a href="./data/graph.json">Bellevue schema and snapshot metadata</a> · <a href="./data/">All complete ODbL region downloads &amp; source notices</a> · <a href="./data/regions.json">Machine-readable catalog</a> · <a href="https://www.openstreetmap.org/copyright">attribution</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL license</a>. Terrain: USGS 3DEP. Research preview.</p></section>
+</main></body></html>

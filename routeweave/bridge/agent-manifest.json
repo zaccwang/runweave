@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "routeweave"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

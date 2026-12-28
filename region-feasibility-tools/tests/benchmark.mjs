@@ -1,0 +1,21 @@
+// Node algorithm/constraint benchmark; NOT a browser timing claim.
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {validateGraph,runCases,summarize} from './benchmark-core.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const region=process.argv[2]||'bellevue';
+if(!['bellevue','new-york','boston'].includes(region))throw Error('Choose bellevue, new-york, or boston');
+const folder=path.join(root,'packs',region);
+const meta=JSON.parse(fs.readFileSync(path.join(folder,'graph.json'),'utf8'));
+const bytes=fs.readFileSync(path.join(folder,'graph.bin'));
+const checksum=createHash('sha256').update(bytes).digest('hex');
+const readStart=performance.now();
+const g=validateGraph(meta,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),checksum,region);
+const validateMs=performance.now()-readStart;
+console.log(region,'nodes',meta.nodeCount,'edges',meta.edgeCount,'bytes',meta.bytes,'origins',meta.testOrigins.length);
+const rows=runCases(g,(row,i,n)=>console.log(`[${i}/${n}] start ${row.id} / ${row.km} km → ${row.count} routes, ${row.computeMs.toFixed(1)} ms`));
+const out=summarize(meta,rows,'node',{graphSHA256:checksum,validateMs:Number(validateMs.toFixed(3)),nodeVersion:process.version});
+fs.mkdirSync(path.join(root,'results'),{recursive:true});const output=path.join(root,'results',region+'-node.json');
+fs.writeFileSync(output,JSON.stringify(out,null,2)+'\n');
+console.log(JSON.stringify({...out,rows:undefined},null,2));console.log('Saved',output);
+if(out.spatialStatus!=='PASS')process.exitCode=2;

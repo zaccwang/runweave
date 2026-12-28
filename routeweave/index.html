@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RouteWeave — Running route engine</title><link rel="stylesheet" href="styles.css"><link rel="agent-manifest" href="./agent-manifest.json"></head>
+<body>
+<header>
+  <div class="wordmark"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Route<span>Weave</span></div>
+  <span class="header-sep"></span><span class="header-place">Bellevue, WA</span>
+  <div class="header-end"><span class="online"><i></i> Offline route engine</span><span class="version">OPEN AGENTIC V11</span></div>
+</header>
+<main>
+  <div class="overview"><div><p class="eyebrow">YOUR NEXT RUN</p><h1>Build a workout-aware running loop.</h1><p>Independent route node · closed loops, work-phase signal counts and estimated ascent. Public route summaries for other agent sites; map-geometry requests restricted to authorized callers.</p></div><div class="coverage"><strong id="coverageNodes">—</strong><span>routing graph nodes</span></div></div>
+  <section class="region-picker panel" aria-label="Choose running area"><div><label for="regionSelect">Running area</label><p id="regionCoverage" class="context-note">Select a bounded, offline study region.</p></div><div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div></section>
+  <div class="workspace">
+    <aside class="controls panel">
+      <div class="section-title"><h2>Workout</h2></div>
+      <label class="fieldlabel">Training type</label>
+      <div class="presets"><button data-mode="easy">Easy</button><button class="active" data-mode="tempo">Tempo</button><button data-mode="hill">Hill</button></div>
+      <div class="rowlabel"><p>Workout phases</p><span>min / min:sec per km</span></div>
+      <div id="phases"></div>
+      <button id="addphase" class="textbutton">+ Add a phase</button>
+      <label class="fieldlabel" for="budget">Available time <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
+      <div class="summary"><div><small>Planned distance</small><strong id="plannedKm">7.01 <em>km</em></strong></div><div><small>Moving time</small><strong id="plannedTime">40 <em>min</em></strong></div></div>
+      <label class="fieldlabel" for="origin">Starting point</label>
+      <select id="origin"><option value="">Choose on map</option></select>
+      <p class="hint" id="originHint">Click the map to move the start.</p>
+      <button class="primary" id="generate" disabled>Loading road network…</button>
+      <div class="status" id="status" role="status" aria-live="polite">Preparing the local routing engine.</div>
+      <div class="note"><strong>Route constraints</strong><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p></div>
+    </aside>
+    <section class="right">
+      <div class="map panel">
+        <div class="map-top"><div><span class="labelcaps">OFFLINE ROAD NETWORK</span><h2>Explore the loop</h2></div><div class="map-tools"><button id="fit" title="Fit routes to view">Fit routes</button><button id="reset" title="Reset map">Reset view</button></div></div>
+        <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="Interactive regional road network; click a point to set an origin. Use start selector as a keyboard alternative."></canvas><div class="map-over"><span class="north">↑ N</span><span id="mapHint">Click to choose start · Drag to pan</span></div><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><div class="scale" id="scale"></div><div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a></div></div>
+        <div class="legend"><span><i class="warm"></i>Warm-up / easy</span><span><i class="work"></i>Work phase</span><span><i class="signal"></i>Mapped signal</span><span><i class="origin"></i>Start / finish</span></div>
+      </div>
+      <div class="results-head"><div><h2>Suggested routes</h2><p id="resultsInfo">Select a starting point and generate a loop.</p></div><button id="download" disabled class="secondary">↓ Export GPX</button></div>
+      <div id="routes" class="routes" aria-live="polite"><div class="empty panel">Your route options will appear here.</div></div>
+      <section class="detail panel">
+        <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Distance, phase boundaries and terrain elevation.</p></div><div id="selectedBadge" class="version">NO ROUTE</div></div>
+        <div id="phasebar" class="phasebar"></div>
+        <div id="phaseLegend" class="phaselegend"></div>
+        <canvas id="elevation" height="170" aria-label="Estimated elevation profile"></canvas>
+        <div class="detail-bottom"><span id="detailMetrics">Generate a route to inspect the workout.</span><span>Terrain estimate · No live traffic</span></div>
+      </section>
+    </section>
+  </div>
+<section id="assistant" class="assistant panel" aria-labelledby="assistant-heading"><h2 id="assistant-heading">Ask RouteWeave</h2><p>Optional browser AI assistant. Read public coverage and compute route summaries.</p><p class="assistant-note">Messages and tool results are sent to your chosen model provider. Do not include sensitive locations or personal health information. Imported activity files and summaries are not exposed as AI actions.</p><p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></p><p id="assistant-status" role="status">Connecting assistant… The planner works without a key.</p><div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></section>
+<section id="execution-trace" class="panel trace-panel" aria-labelledby="traceHeading"><div class="cardtop"><div><h2 id="traceHeading">Agent execution trace</h2><p>Actual tool receipts, not model-generated route numbers. The record remains in this tab.</p></div><span id="traceCount" class="small-tag">No events yet</span></div><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></section>
+  <footer><p><b>Research preview.</b> Recorded path access, signal locations and terrain can be incomplete. A route with zero mapped signals does not guarantee uninterrupted running or safe access. Check current conditions before heading out.</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> · USGS 3DEP terrain · Acquisition dates in metadata. All route calculations happen locally. · <a href="./developer.html">Developer API</a> · <a id="graphDownload" href="./data/graph.bin">Download selected ODbL database</a> · <a id="graphMetaDownload" href="./data/graph.json">Metadata</a> · <a href="./data/">All region downloads &amp; licences</a> · <a href="./data/regions.json">Region catalog</a> · <a href="./NOTICE.txt">Software notices</a></p></footer>
+</main><script type="module" src="app.mjs"></script><script type="module" src="site.js"></script></body></html>

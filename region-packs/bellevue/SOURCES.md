@@ -1,0 +1,9 @@
+# Map and terrain data
+Road graph data © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright
+License: https://opendatacommons.org/licenses/odbl/1-0/
+The derived routing database graph.bin and schema graph.json are distributed under ODbL 1.0, separately from the Apache-2.0 project code. They are downloadable from the site data directory and the open-source release; graph.json defines the binary offsets, field types and coordinate transform. Routes produced from the database retain OSM attribution. The supplied user's GraphML snapshot was retrieved December 27, 2026. Its checksum is recorded in graph.json. The historical transformation code is in tools/pack_graph.py in the source repository; reproducing the exact snapshot requires the owner's original V4 GraphML and terrain.npz files. Those raw inputs are not included or independently re-downloaded in this audit. The distributed graph.bin plus graph.json is the complete derived database, readable without either raw input.
+Elevation: USGS 3DEP 1/3-arc-second, NAD83; retrieved December 27, 2026 for V4.
+https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n48w123/USGS_13_n48w123.tif
+Reproduction: crop longitude -122.29 through -122.115, latitude 47.55 through 47.67 using GDAL AAIGrid, then load using V4's terrain.py. Elevation is sampled in the V5 graph; no third-party tiles or proprietary maps are bundled. Terrain elevation is an estimate and may differ at bridges and tunnels.
+
+Weather: Open-Meteo forecast data (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/), https://open-meteo.com/. The free hosted API has separate non-commercial terms and rate limits: https://open-meteo.com/en/terms. The project is a free personal research/hackathon preview; review permission before commercial/promotional use or monetization. The illustrative weather sample is generated locally and explicitly labeled, not a live forecast.

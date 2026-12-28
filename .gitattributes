@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+# Preserve canonical data and vendored runtime bytes independently of autocrlf.
+region-packs/** -text
+runweave/runtime/** -text
+routeweave/runtime/** -text
+*.bin binary

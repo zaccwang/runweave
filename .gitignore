@@ -1,0 +1,58 @@
+# Credentials and private user data: never commit
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.gpx
+*.fit
+*.tcx
+*.csv
+!runweave/history-template.csv
+private/
+activities/
+*.log
+*.har
+*.jsonl
+real-otari-results*.json
+*.zip
+*.graphml
+*.tif
+*.tiff
+*.npz
+*.sqlite*
+*.db
+*.local
+# Workstations and package caches
+.venv/
+venv/
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+agentic-web/
+# The approved canonical Region Packs are committed, deploy copies regenerated
+/runweave/data/
+/routeweave/data/
+/runweave/regions.mjs
+/routeweave/regions.mjs
+/runweave/LICENSE.txt
+/routeweave/LICENSE.txt
+/runweave/NOTICE.txt
+/routeweave/NOTICE.txt
+/runweave/THIRD_PARTY.md
+/routeweave/THIRD_PARTY.md
+/region-feasibility-tools/raw/
+/region-feasibility-tools/packs/
+/region-feasibility-tools/results/
+/tests/third-origin/runtime/
+/tests/node-benchmark.json
+/tests/phase-check.json
+# Optional upstream bundle deliberately not distributed, see THIRD_PARTY.md
+**/runtime/generated/agent-runner.bundle.js
+# Historical Bellevue packer scratch output
+/data/

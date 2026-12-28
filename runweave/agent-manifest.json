@@ -1,0 +1,81 @@
+{
+  "brand": "RunWeave Assistant",
+  "networks": [
+    {
+      "name": "runweave",
+      "front_man": "runweave_guide",
+      "hocon": "./runweave.network.json",
+      "description": "Workout-aware run planning, forecast interpretation and optional peer route comparison.",
+      "tags": [
+        "running",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "Ask the Workout Context Agent to explain my current workout and selected weather window.",
+        "What does the selected weather window mean?",
+        "Ask RouteWeave for a 35-minute easy loop in Boston at public start ID 12, pace 6:40/km.",
+        "Can you predict my injury risk?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Ask RouteWeave after visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "runweave",
+    "front_man": "runweave_guide",
+    "available": false,
+    "reason": "Static browser site; no public MCP facade."
+  },
+  "theme": {
+    "primary": "#185c4b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "runweave",
+        "front_man": "runweave_guide",
+        "aliases": [
+          "runweave",
+          "runweave_guide"
+        ],
+        "url": "runweave"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_capabilities",
+      "get_workout_context",
+      "get_coverage",
+      "generate_loops"
+    ]
+  }
+}

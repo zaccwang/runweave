@@ -1,0 +1,21 @@
+RunWeave / RouteWeave
+
+Application code: Apache License, Version 2.0, subject to the publishing
+owner's right to make that grant. See LICENSE.
+
+Includes adapted code and the browser runtime from Cognizant AI Labs'
+agentic-web project, Apache-2.0:
+https://github.com/cognizant-ai-labs/agentic-web
+and the upstream nsdeploy browser runtime, Apache-2.0:
+https://github.com/cognizant-ai-lab/nsdeploy
+
+Original license texts and upstream notices are retained in
+LICENSE-agentic-web and each site's runtime/LICENSE.txt and runtime/README.md.
+The public candidate omits the unused optional LangChain runner bundle;
+the native runtime source files are unchanged. See THIRD_PARTY.md.
+
+Road data: © OpenStreetMap contributors (ODbL 1.0)
+https://www.openstreetmap.org/copyright
+Terrain: U.S. Geological Survey (USGS), 3DEP
+Weather data and archived test fixture: Open-Meteo, CC BY 4.0
+See DATA-LICENSE.md. No affiliation or endorsement is implied.

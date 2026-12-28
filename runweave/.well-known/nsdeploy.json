@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "runweave",
+      "front_man": "runweave_guide",
+      "aliases": [
+        "runweave",
+        "runweave_guide"
+      ],
+      "url": "runweave"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

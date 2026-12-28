@@ -1,0 +1,31 @@
+# Tests
+
+```sh
+python tools/sync_regions.py
+node --test tests/*.test.mjs
+```
+
+No external API calls or model keys are necessary. The public history-template.csv
+contains illustrative example entries, not an imported user activity file. The worker transport test
+runs the real route worker via Node worker_threads.
+
+`open-meteo-response.json`: historical city-level Bellevue weather API
+response, forecast reference date 2026-12-27, retained as provided and not a
+personal activity record. © attribution: Open-Meteo,
+https://open-meteo.com/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/.
+Regression transformations are in the tests and weather module. Not a live
+forecast. See DATA-LICENSE.md.
+
+With both local origins serving, `python tests/v11-browser.py` uses the
+real Chrome UI and Action Bridge with a scripted provider for one specialist
+test. Use Chrome, Playwright and `--chromium-path` if required.
+`python tests/real-otari.py` is opt-in on deployed URLs, uses your own limited
+key, never writes it to a file, and may incur charges.
+
+Optional third-origin test: temporarily copy runweave/runtime into
+tests/third-origin/runtime, serve this directory on 127.0.0.1:8082 and run
+tests/public-bridge.py with CHROMIUM_PATH set to your Chrome executable.
+Remove the runtime copy afterwards; it is ignored by Git.
+
+For historical region evidence see docs/VALIDATION.md. Do not commit raw
+browser logs, real-model conversations, authentication data or activity files.

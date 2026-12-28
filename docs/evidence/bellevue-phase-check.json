@@ -1,0 +1,2708 @@
+[
+  {
+    "id": 0,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 137.39145101496234,
+      "workClimb": 73.19697152448605,
+      "km": 7.01049331074953,
+      "mins": 40.005532479820694,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.2212991928277,
+          "estimatedMinutes": 10.001383119955173,
+          "signals": 0,
+          "longest": 1600.2212991928277,
+          "gain": 47.971445430509064
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.2212991928277,
+          "to": 5410.272011556703,
+          "estimatedMinutes": 20.002766239910347,
+          "signals": 1,
+          "longest": 2711.1612531925025,
+          "gain": 73.19697152448605
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.272011556703,
+          "to": 7010.493310749531,
+          "estimatedMinutes": 10.001383119955173,
+          "signals": 0,
+          "longest": 1600.2212991928282,
+          "gain": 16.223034059967354
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 137.39145101496234,
+      "workClimb": 73.19697152448605,
+      "km": 7.01049331074953,
+      "mins": 40.005532479820694,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.2212991928277,
+          "estimatedMinutes": 10.001383119955173,
+          "signals": 0,
+          "longest": 1600.2212991928277,
+          "gain": 47.971445430509064
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.2212991928277,
+          "to": 5410.272011556703,
+          "estimatedMinutes": 20.002766239910347,
+          "signals": 1,
+          "longest": 2711.1612531925025,
+          "gain": 73.19697152448605
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.272011556703,
+          "to": 7010.493310749531,
+          "estimatedMinutes": 10.001383119955173,
+          "signals": 0,
+          "longest": 1600.2212991928282,
+          "gain": 16.223034059967354
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 137.39145101496246,
+      "workClimb": 99.06747889666016,
+      "km": 7.01049331074953,
+      "mins": 40.005532479820694,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.2212991928277,
+          "estimatedMinutes": 10.001383119955173,
+          "signals": 0,
+          "longest": 1600.2212991928277,
+          "gain": 19.158002846192375
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.2212991928277,
+          "to": 5410.272011556703,
+          "estimatedMinutes": 20.002766239910347,
+          "signals": 1,
+          "longest": 2711.161253192502,
+          "gain": 99.06747889666016
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.272011556703,
+          "to": 7010.493310749531,
+          "estimatedMinutes": 10.001383119955173,
+          "signals": 0,
+          "longest": 1600.2212991928282,
+          "gain": 19.165969272109937
+        }
+      ]
+    }
+  },
+  {
+    "id": 1,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 145.72089517920975,
+      "workClimb": 74.42459576350907,
+      "km": 7.007324019432068,
+      "mins": 39.98744685001996,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.4978740007982,
+          "estimatedMinutes": 9.99686171250499,
+          "signals": 1,
+          "longest": 1591.7262153625488,
+          "gain": 49.41883390193546
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.4978740007982,
+          "to": 5407.82614543127,
+          "estimatedMinutes": 19.99372342500998,
+          "signals": 1,
+          "longest": 2604.182716867198,
+          "gain": 74.42459576350907
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.82614543127,
+          "to": 7007.324019432068,
+          "estimatedMinutes": 9.99686171250499,
+          "signals": 0,
+          "longest": 1599.4978740007982,
+          "gain": 21.877465513765316
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 145.72089517920975,
+      "workClimb": 74.42459576350907,
+      "km": 7.007324019432068,
+      "mins": 39.98744685001996,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.4978740007982,
+          "estimatedMinutes": 9.99686171250499,
+          "signals": 1,
+          "longest": 1591.7262153625488,
+          "gain": 49.41883390193546
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.4978740007982,
+          "to": 5407.82614543127,
+          "estimatedMinutes": 19.99372342500998,
+          "signals": 1,
+          "longest": 2604.182716867198,
+          "gain": 74.42459576350907
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.82614543127,
+          "to": 7007.324019432068,
+          "estimatedMinutes": 9.99686171250499,
+          "signals": 0,
+          "longest": 1599.4978740007982,
+          "gain": 21.877465513765316
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 170.01582632676775,
+      "workClimb": 86.35686830156574,
+      "km": 7.01084424495697,
+      "mins": 40.00753509350445,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.301403740178,
+          "estimatedMinutes": 10.001883773376113,
+          "signals": 0,
+          "longest": 1600.301403740178,
+          "gain": 41.87285931215874
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.301403740178,
+          "to": 5410.542841216792,
+          "estimatedMinutes": 20.003767546752226,
+          "signals": 1,
+          "longest": 1915.4732164351835,
+          "gain": 86.35686830156574
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.542841216792,
+          "to": 7010.84424495697,
+          "estimatedMinutes": 10.001883773376113,
+          "signals": 1,
+          "longest": 1176.0038509368896,
+          "gain": 41.78609871304325
+        }
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 127.47525777990838,
+      "workClimb": 82.17549662607547,
+      "km": 7.0065248240828515,
+      "mins": 39.98288622438584,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.3154489754336,
+          "estimatedMinutes": 9.99572155609646,
+          "signals": 0,
+          "longest": 1599.3154489754336,
+          "gain": 9.0556075533372
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.3154489754336,
+          "to": 5407.209375107418,
+          "estimatedMinutes": 19.99144311219292,
+          "signals": 1,
+          "longest": 2238.6527840734825,
+          "gain": 82.17549662607547
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.209375107418,
+          "to": 7006.524824082851,
+          "estimatedMinutes": 9.99572155609646,
+          "signals": 0,
+          "longest": 1599.3154489754334,
+          "gain": 36.244153600495785
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 127.47525777990838,
+      "workClimb": 82.17549662607547,
+      "km": 7.0065248240828515,
+      "mins": 39.98288622438584,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.3154489754336,
+          "estimatedMinutes": 9.99572155609646,
+          "signals": 0,
+          "longest": 1599.3154489754336,
+          "gain": 9.0556075533372
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.3154489754336,
+          "to": 5407.209375107418,
+          "estimatedMinutes": 19.99144311219292,
+          "signals": 1,
+          "longest": 2238.6527840734825,
+          "gain": 82.17549662607547
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.209375107418,
+          "to": 7006.524824082851,
+          "estimatedMinutes": 9.99572155609646,
+          "signals": 0,
+          "longest": 1599.3154489754334,
+          "gain": 36.244153600495785
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 3,
+      "climb": 170.59066022965632,
+      "workClimb": 110.06137883748556,
+      "km": 7.009840847015381,
+      "mins": 40.00180918133778,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.072367253511,
+          "estimatedMinutes": 10.000452295334444,
+          "signals": 0,
+          "longest": 1600.072367253511,
+          "gain": 20.413469515579603
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.072367253511,
+          "to": 5409.7684797618695,
+          "estimatedMinutes": 20.00090459066889,
+          "signals": 3,
+          "longest": 1904.3868850443673,
+          "gain": 110.06137883748556
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.7684797618695,
+          "to": 7009.840847015381,
+          "estimatedMinutes": 10.000452295334444,
+          "signals": 0,
+          "longest": 1600.0723672535114,
+          "gain": 40.1158118765912
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "tempo": null,
+    "easy": null,
+    "hill": null
+  },
+  {
+    "id": 4,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 134.41447345693715,
+      "workClimb": 39.907267049508775,
+      "km": 7.009610322892666,
+      "mins": 40.00049369042011,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.0197476168044,
+          "estimatedMinutes": 10.000123422605027,
+          "signals": 0,
+          "longest": 1600.0197476168044,
+          "gain": 62.89882131182259
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.0197476168044,
+          "to": 5409.590575275862,
+          "estimatedMinutes": 20.000246845210054,
+          "signals": 1,
+          "longest": 2255.559338329279,
+          "gain": 39.907267049508775
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.590575275862,
+          "to": 7009.610322892666,
+          "estimatedMinutes": 10.000123422605027,
+          "signals": 2,
+          "longest": 829.2159798145294,
+          "gain": 31.60838509560578
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 134.41447345693715,
+      "workClimb": 39.907267049508775,
+      "km": 7.009610322892666,
+      "mins": 40.00049369042011,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.0197476168044,
+          "estimatedMinutes": 10.000123422605027,
+          "signals": 0,
+          "longest": 1600.0197476168044,
+          "gain": 62.89882131182259
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.0197476168044,
+          "to": 5409.590575275862,
+          "estimatedMinutes": 20.000246845210054,
+          "signals": 1,
+          "longest": 2255.559338329279,
+          "gain": 39.907267049508775
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.590575275862,
+          "to": 7009.610322892666,
+          "estimatedMinutes": 10.000123422605027,
+          "signals": 2,
+          "longest": 829.2159798145294,
+          "gain": 31.60838509560578
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 134.41447345693726,
+      "workClimb": 119.08603523632671,
+      "km": 7.009610322892666,
+      "mins": 40.00049369042011,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.0197476168044,
+          "estimatedMinutes": 10.000123422605027,
+          "signals": 2,
+          "longest": 827.0766327381134,
+          "gain": 0.8255390319498289
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.0197476168044,
+          "to": 5409.590575275862,
+          "estimatedMinutes": 20.000246845210054,
+          "signals": 1,
+          "longest": 2213.749171970331,
+          "gain": 119.08603523632671
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.590575275862,
+          "to": 7009.610322892666,
+          "estimatedMinutes": 10.000123422605027,
+          "signals": 0,
+          "longest": 1600.0197476168041,
+          "gain": 14.502899188660695
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 76.27842400712777,
+      "workClimb": 19.00439678475739,
+      "km": 7.013737922519446,
+      "mins": 40.02404792742075,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.9619170968301,
+          "estimatedMinutes": 10.006011981855188,
+          "signals": 0,
+          "longest": 1600.9619170968301,
+          "gain": 49.148866732920794
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.9619170968301,
+          "to": 5412.7760054226155,
+          "estimatedMinutes": 20.012023963710377,
+          "signals": 1,
+          "longest": 2760.5051702912087,
+          "gain": 19.00439678475739
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5412.7760054226155,
+          "to": 7013.737922519445,
+          "estimatedMinutes": 10.006011981855188,
+          "signals": 0,
+          "longest": 1600.96191709683,
+          "gain": 8.125160489449765
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 76.27842400712777,
+      "workClimb": 19.00439678475739,
+      "km": 7.013737922519446,
+      "mins": 40.02404792742075,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.9619170968301,
+          "estimatedMinutes": 10.006011981855188,
+          "signals": 0,
+          "longest": 1600.9619170968301,
+          "gain": 49.148866732920794
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.9619170968301,
+          "to": 5412.7760054226155,
+          "estimatedMinutes": 20.012023963710377,
+          "signals": 1,
+          "longest": 2760.5051702912087,
+          "gain": 19.00439678475739
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5412.7760054226155,
+          "to": 7013.737922519445,
+          "estimatedMinutes": 10.006011981855188,
+          "signals": 0,
+          "longest": 1600.96191709683,
+          "gain": 8.125160489449765
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 142.5568946897686,
+      "workClimb": 111.1444260433513,
+      "km": 7.008557530641556,
+      "mins": 39.99448590855236,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.7794363420944,
+          "estimatedMinutes": 9.998621477138089,
+          "signals": 0,
+          "longest": 1599.7794363420944,
+          "gain": 20.992061459354666
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.7794363420944,
+          "to": 5408.778094299461,
+          "estimatedMinutes": 19.997242954276178,
+          "signals": 1,
+          "longest": 2657.135208227064,
+          "gain": 111.1444260433513
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5408.778094299461,
+          "to": 7008.557530641556,
+          "estimatedMinutes": 9.998621477138089,
+          "signals": 0,
+          "longest": 1599.7794363420944,
+          "gain": 10.420407187062567
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 124.42742842982517,
+      "workClimb": 53.6996370622537,
+      "km": 6.995785096168518,
+      "mins": 39.921599733570346,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1596.863989342814,
+          "estimatedMinutes": 9.980399933392587,
+          "signals": 0,
+          "longest": 1596.863989342814,
+          "gain": 51.778668785969955
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1596.863989342814,
+          "to": 5398.921106825705,
+          "estimatedMinutes": 19.960799866785173,
+          "signals": 0,
+          "longest": 3802.0571174828906,
+          "gain": 53.6996370622537
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5398.921106825705,
+          "to": 6995.785096168518,
+          "estimatedMinutes": 9.980399933392587,
+          "signals": 1,
+          "longest": 1080.5780682563782,
+          "gain": 18.94912258160152
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 0,
+      "climb": 124.42742842982517,
+      "workClimb": 53.6996370622537,
+      "km": 6.995785096168518,
+      "mins": 39.921599733570346,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1596.863989342814,
+          "estimatedMinutes": 9.980399933392587,
+          "signals": 0,
+          "longest": 1596.863989342814,
+          "gain": 51.778668785969955
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1596.863989342814,
+          "to": 5398.921106825705,
+          "estimatedMinutes": 19.960799866785173,
+          "signals": 0,
+          "longest": 3802.0571174828906,
+          "gain": 53.6996370622537
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5398.921106825705,
+          "to": 6995.785096168518,
+          "estimatedMinutes": 9.980399933392587,
+          "signals": 1,
+          "longest": 1080.5780682563782,
+          "gain": 18.94912258160152
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 2,
+      "climb": 177.1849309800212,
+      "workClimb": 112.71749496307297,
+      "km": 7.0095491877794265,
+      "mins": 40.000144821567375,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.0057928626952,
+          "estimatedMinutes": 10.000036205391845,
+          "signals": 2,
+          "longest": 926.3761252164841,
+          "gain": 33.65441906632407
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.0057928626952,
+          "to": 5409.543394916731,
+          "estimatedMinutes": 20.00007241078369,
+          "signals": 2,
+          "longest": 3362.962652676779,
+          "gain": 112.71749496307297
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.543394916731,
+          "to": 7009.549187779427,
+          "estimatedMinutes": 10.000036205391845,
+          "signals": 0,
+          "longest": 1600.0057928626957,
+          "gain": 30.81301695062417
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 114.64643089621215,
+      "workClimb": 62.828621983394946,
+      "km": 7.2486865974664685,
+      "mins": 41.36478764858583,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1654.5915059434333,
+          "estimatedMinutes": 10.341196912146458,
+          "signals": 2,
+          "longest": 1053.372246562139,
+          "gain": 41.0702895803805
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1654.5915059434333,
+          "to": 5594.095091523035,
+          "estimatedMinutes": 20.682393824292916,
+          "signals": 1,
+          "longest": 3215.391358853682,
+          "gain": 62.828621983394946
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5594.095091523035,
+          "to": 7248.686597466469,
+          "estimatedMinutes": 10.341196912146458,
+          "signals": 4,
+          "longest": 1070.8656024336815,
+          "gain": 10.747519332436603
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 2,
+      "climb": 143.09532309590327,
+      "workClimb": 49.019835317969005,
+      "km": 7.007027767121792,
+      "mins": 39.985756279771095,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.4302511908438,
+          "estimatedMinutes": 9.996439069942774,
+          "signals": 1,
+          "longest": 1285.2922387816336,
+          "gain": 84.93022319133802
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.4302511908438,
+          "to": 5407.597515930948,
+          "estimatedMinutes": 19.992878139885548,
+          "signals": 2,
+          "longest": 2419.934839954195,
+          "gain": 49.019835317969005
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.597515930948,
+          "to": 7007.027767121792,
+          "estimatedMinutes": 9.996439069942774,
+          "signals": 2,
+          "longest": 977.7540320851231,
+          "gain": 9.145264586596335
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 143.09532309590344,
+      "workClimb": 126.94968955847504,
+      "km": 7.007027767121792,
+      "mins": 39.985756279771095,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.4302511908438,
+          "estimatedMinutes": 9.996439069942774,
+          "signals": 3,
+          "longest": 980.9437682628632,
+          "gain": 4.353066448228357
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.4302511908438,
+          "to": 5407.597515930948,
+          "estimatedMinutes": 19.992878139885548,
+          "signals": 1,
+          "longest": 2419.934839954195,
+          "gain": 126.94968955847504
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.597515930948,
+          "to": 7007.027767121792,
+          "estimatedMinutes": 9.996439069942774,
+          "signals": 1,
+          "longest": 1263.1617041327381,
+          "gain": 11.792567089199938
+        }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 109.75038226653808,
+      "workClimb": 60.998996163088954,
+      "km": 7.0107265186905865,
+      "mins": 40.006863286006066,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.2745314402425,
+          "estimatedMinutes": 10.001715821501517,
+          "signals": 1,
+          "longest": 901.8535902500153,
+          "gain": 30.15128514881364
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.2745314402425,
+          "to": 5410.451987250343,
+          "estimatedMinutes": 20.003431643003033,
+          "signals": 1,
+          "longest": 3520.9659542875443,
+          "gain": 60.998996163088954
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.451987250343,
+          "to": 7010.726518690586,
+          "estimatedMinutes": 10.001715821501517,
+          "signals": 0,
+          "longest": 1600.2745314402428,
+          "gain": 18.600100954635586
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 112.98119924998682,
+      "workClimb": 86.8081512352721,
+      "km": 7.125112268388271,
+      "mins": 40.659608053302634,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1626.3843221321056,
+          "estimatedMinutes": 10.164902013325658,
+          "signals": 0,
+          "longest": 1626.3843221321056,
+          "gain": 7.57238301927711
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1626.3843221321056,
+          "to": 5498.7279462561655,
+          "estimatedMinutes": 20.329804026651317,
+          "signals": 1,
+          "longest": 2072.08665517426,
+          "gain": 86.8081512352721
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5498.7279462561655,
+          "to": 7125.112268388271,
+          "estimatedMinutes": 10.164902013325658,
+          "signals": 0,
+          "longest": 1626.3843221321058,
+          "gain": 18.60066499543756
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 112.98119924998682,
+      "workClimb": 86.8081512352721,
+      "km": 7.125112268388271,
+      "mins": 40.659608053302634,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1626.3843221321056,
+          "estimatedMinutes": 10.164902013325658,
+          "signals": 0,
+          "longest": 1626.3843221321056,
+          "gain": 7.57238301927711
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1626.3843221321056,
+          "to": 5498.7279462561655,
+          "estimatedMinutes": 20.329804026651317,
+          "signals": 1,
+          "longest": 2072.08665517426,
+          "gain": 86.8081512352721
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5498.7279462561655,
+          "to": 7125.112268388271,
+          "estimatedMinutes": 10.164902013325658,
+          "signals": 0,
+          "longest": 1626.3843221321058,
+          "gain": 18.60066499543756
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 102.77527145744622,
+      "workClimb": 56.903534009960545,
+      "km": 7.009458515167236,
+      "mins": 39.99962739633477,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.985095853391,
+          "estimatedMinutes": 9.999906849083693,
+          "signals": 1,
+          "longest": 1574.477235853672,
+          "gain": 27.936212754374317
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.985095853391,
+          "to": 5409.473419313846,
+          "estimatedMinutes": 19.999813698167387,
+          "signals": 1,
+          "longest": 3464.450794523177,
+          "gain": 56.903534009960545
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.473419313846,
+          "to": 7009.458515167236,
+          "estimatedMinutes": 9.999906849083693,
+          "signals": 0,
+          "longest": 1599.9850958533907,
+          "gain": 17.935524693111432
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 71.30591218058566,
+      "workClimb": 48.17988828512573,
+      "km": 7.003699497908354,
+      "mins": 39.96676343915093,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1598.6705375660374,
+          "estimatedMinutes": 9.991690859787733,
+          "signals": 0,
+          "longest": 1598.6705375660374,
+          "gain": 10.620097572115258
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1598.6705375660374,
+          "to": 5405.028960342316,
+          "estimatedMinutes": 19.983381719575465,
+          "signals": 1,
+          "longest": 2950.1844885002656,
+          "gain": 48.17988828512573
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5405.028960342316,
+          "to": 7003.699497908354,
+          "estimatedMinutes": 9.991690859787733,
+          "signals": 0,
+          "longest": 1598.6705375660376,
+          "gain": 12.505926323344672
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 149.03227343121105,
+      "workClimb": 107.87946971248905,
+      "km": 7.007295518040657,
+      "mins": 39.98728420621027,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.491368248411,
+          "estimatedMinutes": 9.996821051552569,
+          "signals": 1,
+          "longest": 1574.477235853672,
+          "gain": 28.640432213896172
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.491368248411,
+          "to": 5407.804149792246,
+          "estimatedMinutes": 19.993642103105138,
+          "signals": 1,
+          "longest": 2834.0221714234867,
+          "gain": 107.87946971248905
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.804149792246,
+          "to": 7007.295518040657,
+          "estimatedMinutes": 9.996821051552569,
+          "signals": 0,
+          "longest": 1599.4913682484112,
+          "gain": 12.512371504825907
+        }
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 137.85355072186158,
+      "workClimb": 74.34257030400589,
+      "km": 7.017207522571087,
+      "mins": 40.04384727554153,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1601.7538910216613,
+          "estimatedMinutes": 10.010961818885383,
+          "signals": 0,
+          "longest": 1601.7538910216613,
+          "gain": 58.676905463225395
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1601.7538910216613,
+          "to": 5415.453631549426,
+          "estimatedMinutes": 20.021923637770765,
+          "signals": 0,
+          "longest": 3813.699740527765,
+          "gain": 74.34257030400589
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5415.453631549426,
+          "to": 7017.207522571087,
+          "estimatedMinutes": 10.010961818885383,
+          "signals": 0,
+          "longest": 1601.7538910216608,
+          "gain": 4.834074954630465
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 101.59755354674141,
+      "workClimb": 56.246557247536266,
+      "km": 7.006035614967346,
+      "mins": 39.98009454193323,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.203781677329,
+          "estimatedMinutes": 9.995023635483307,
+          "signals": 1,
+          "longest": 1241.9344087372656,
+          "gain": 19.599576189531994
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.203781677329,
+          "to": 5406.831833290017,
+          "estimatedMinutes": 19.990047270966613,
+          "signals": 1,
+          "longest": 3356.37487535373,
+          "gain": 56.246557247536266
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5406.831833290017,
+          "to": 7006.035614967346,
+          "estimatedMinutes": 9.995023635483307,
+          "signals": 0,
+          "longest": 1599.203781677329,
+          "gain": 25.75142010967323
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 0,
+      "climb": 149.73583669917375,
+      "workClimb": 120.2984466708637,
+      "km": 6.987100458085537,
+      "mins": 39.87204065755334,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1594.8816263021336,
+          "estimatedMinutes": 9.968010164388334,
+          "signals": 1,
+          "longest": 1237.61225336207,
+          "gain": 24.603291850537854
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1594.8816263021336,
+          "to": 5392.218831783403,
+          "estimatedMinutes": 19.936020328776667,
+          "signals": 0,
+          "longest": 3797.33720548127,
+          "gain": 120.2984466708637
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5392.218831783403,
+          "to": 6987.100458085537,
+          "estimatedMinutes": 9.968010164388334,
+          "signals": 0,
+          "longest": 1594.8816263021336,
+          "gain": 4.834098177772226
+        }
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 139.04705958463038,
+      "workClimb": 116.86369925784501,
+      "km": 7.01033280223608,
+      "mins": 40.00461653449938,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.1846613799748,
+          "estimatedMinutes": 10.001154133624842,
+          "signals": 2,
+          "longest": 824.1726197600365,
+          "gain": 20.926964603015918
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.1846613799748,
+          "to": 5410.148140856105,
+          "estimatedMinutes": 20.002308267249685,
+          "signals": 0,
+          "longest": 3809.96347947613,
+          "gain": 116.86369925784501
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.148140856105,
+          "to": 7010.33280223608,
+          "estimatedMinutes": 10.001154133624842,
+          "signals": 1,
+          "longest": 1334.2256667529764,
+          "gain": 1.2563957237696286
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 0,
+      "climb": 126.3662782538406,
+      "workClimb": 34.77394765088668,
+      "km": 7.0102277561426165,
+      "mins": 40.00401708668341,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.1606834673364,
+          "estimatedMinutes": 10.001004271670853,
+          "signals": 1,
+          "longest": 1344.2940436148126,
+          "gain": 50.937934656454125
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.1606834673364,
+          "to": 5410.06707267528,
+          "estimatedMinutes": 20.002008543341706,
+          "signals": 0,
+          "longest": 3809.906389207943,
+          "gain": 34.77394765088668
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.06707267528,
+          "to": 7010.227756142616,
+          "estimatedMinutes": 10.001004271670853,
+          "signals": 2,
+          "longest": 824.1726197600365,
+          "gain": 40.65439594649995
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 0,
+      "climb": 145.00662206866411,
+      "workClimb": 118.71905069305565,
+      "km": 7.007398354530334,
+      "mins": 39.98787104487419,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.5148417949677,
+          "estimatedMinutes": 9.996967761218547,
+          "signals": 2,
+          "longest": 824.1726197600365,
+          "gain": 20.941398997038824
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.5148417949677,
+          "to": 5407.883512735367,
+          "estimatedMinutes": 19.993935522437095,
+          "signals": 0,
+          "longest": 3808.368670940399,
+          "gain": 118.71905069305565
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.883512735367,
+          "to": 7007.3983545303345,
+          "estimatedMinutes": 9.996967761218547,
+          "signals": 3,
+          "longest": 967.8468551635742,
+          "gain": 5.346172378569669
+        }
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 138.52005757919002,
+      "workClimb": 68.43327560826596,
+      "km": 7.008664015382529,
+      "mins": 39.995093566041604,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.8037426416643,
+          "estimatedMinutes": 9.998773391510401,
+          "signals": 0,
+          "longest": 1599.8037426416643,
+          "gain": 37.476377658816915
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.8037426416643,
+          "to": 5408.860272740864,
+          "estimatedMinutes": 19.997546783020802,
+          "signals": 0,
+          "longest": 3809.0565300992002,
+          "gain": 68.43327560826596
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5408.860272740864,
+          "to": 7008.664015382528,
+          "estimatedMinutes": 9.998773391510401,
+          "signals": 1,
+          "longest": 1041.7569970433478,
+          "gain": 32.61040431210724
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 112.6208790150625,
+      "workClimb": 82.11262331594642,
+      "km": 7.041091053485871,
+      "mins": 40.180139163913935,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1607.2055665565574,
+          "estimatedMinutes": 10.045034790978484,
+          "signals": 1,
+          "longest": 1007.5607933998108,
+          "gain": 16.092793873197113
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1607.2055665565574,
+          "to": 5433.885486929313,
+          "estimatedMinutes": 20.090069581956968,
+          "signals": 1,
+          "longest": 3438.692250816718,
+          "gain": 82.11262331594642
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5433.885486929313,
+          "to": 7041.09105348587,
+          "estimatedMinutes": 10.045034790978484,
+          "signals": 0,
+          "longest": 1607.2055665565576,
+          "gain": 14.415461825918875
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 132.6842577587385,
+      "workClimb": 104.50132054216468,
+      "km": 7.010695133581757,
+      "mins": 40.006684186200246,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.26736744801,
+          "estimatedMinutes": 10.001671046550062,
+          "signals": 1,
+          "longest": 1007.5607933998108,
+          "gain": 16.09366234207542
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.26736744801,
+          "to": 5410.427766133747,
+          "estimatedMinutes": 20.003342093100123,
+          "signals": 1,
+          "longest": 3415.2345300211528,
+          "gain": 104.50132054216468
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.427766133747,
+          "to": 7010.695133581758,
+          "estimatedMinutes": 10.001671046550062,
+          "signals": 1,
+          "longest": 870.8098445192954,
+          "gain": 12.0892748744984
+        }
+      ]
+    }
+  },
+  {
+    "id": 14,
+    "tempo": {
+      "count": 3,
+      "signals": 1,
+      "climb": 117.40009641654605,
+      "workClimb": 87.89160778077854,
+      "km": 7.009149831831455,
+      "mins": 39.99786588816863,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.9146355267453,
+          "estimatedMinutes": 9.999466472042158,
+          "signals": 0,
+          "longest": 1599.9146355267453,
+          "gain": 26.059776965549307
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.9146355267453,
+          "to": 5409.2351963047095,
+          "estimatedMinutes": 19.998932944084316,
+          "signals": 1,
+          "longest": 3755.2601682070804,
+          "gain": 87.89160778077854
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.2351963047095,
+          "to": 7009.149831831455,
+          "estimatedMinutes": 9.999466472042158,
+          "signals": 0,
+          "longest": 1599.9146355267458,
+          "gain": 3.4487116702182767
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 117.40009641654605,
+      "workClimb": 87.89160778077854,
+      "km": 7.009149831831455,
+      "mins": 39.99786588816863,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.9146355267453,
+          "estimatedMinutes": 9.999466472042158,
+          "signals": 0,
+          "longest": 1599.9146355267453,
+          "gain": 26.059776965549307
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.9146355267453,
+          "to": 5409.2351963047095,
+          "estimatedMinutes": 19.998932944084316,
+          "signals": 1,
+          "longest": 3755.2601682070804,
+          "gain": 87.89160778077854
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.2351963047095,
+          "to": 7009.149831831455,
+          "estimatedMinutes": 9.999466472042158,
+          "signals": 0,
+          "longest": 1599.9146355267458,
+          "gain": 3.4487116702182767
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 116.90171813746812,
+      "workClimb": 93.27309476396094,
+      "km": 7.009141399145126,
+      "mins": 39.99781776686078,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.912710674431,
+          "estimatedMinutes": 9.999454441715194,
+          "signals": 0,
+          "longest": 1599.912710674431,
+          "gain": 18.447192396541464
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.912710674431,
+          "to": 5409.2286884706955,
+          "estimatedMinutes": 19.99890888343039,
+          "signals": 1,
+          "longest": 2702.379758588646,
+          "gain": 93.27309476396094
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.2286884706955,
+          "to": 7009.141399145126,
+          "estimatedMinutes": 9.999454441715194,
+          "signals": 0,
+          "longest": 1599.9127106744309,
+          "gain": 5.181430976965714
+        }
+      ]
+    }
+  },
+  {
+    "id": 15,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 137.5926431108532,
+      "workClimb": 93.8837574022536,
+      "km": 7.008162603527308,
+      "mins": 39.99223224838953,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.6892899355812,
+          "estimatedMinutes": 9.998058062097382,
+          "signals": 0,
+          "longest": 1599.6892899355812,
+          "gain": 12.605031742995516
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.6892899355812,
+          "to": 5408.473313591727,
+          "estimatedMinutes": 19.996116124194764,
+          "signals": 0,
+          "longest": 3808.7840236561456,
+          "gain": 93.8837574022536
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5408.473313591727,
+          "to": 7008.1626035273075,
+          "estimatedMinutes": 9.998058062097382,
+          "signals": 1,
+          "longest": 1145.7165909707546,
+          "gain": 31.103853965604145
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 1,
+      "climb": 130.7262454832599,
+      "workClimb": 84.54509799968193,
+      "km": 7.012336842775345,
+      "mins": 40.01605263540278,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.6421054161115,
+          "estimatedMinutes": 10.004013158850697,
+          "signals": 0,
+          "longest": 1600.6421054161115,
+          "gain": 8.26902413392762
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.6421054161115,
+          "to": 5411.694737359234,
+          "estimatedMinutes": 20.008026317701393,
+          "signals": 1,
+          "longest": 3346.3625005924187,
+          "gain": 84.54509799968193
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5411.694737359234,
+          "to": 7012.336842775345,
+          "estimatedMinutes": 10.004013158850697,
+          "signals": 0,
+          "longest": 1600.642105416111,
+          "gain": 37.912123349650415
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 0,
+      "climb": 160.49385185083545,
+      "workClimb": 118.46927068554746,
+      "km": 7.012485501557588,
+      "mins": 40.016900959975374,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.676038399015,
+          "estimatedMinutes": 10.004225239993843,
+          "signals": 0,
+          "longest": 1600.676038399015,
+          "gain": 12.632241995999285
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.676038399015,
+          "to": 5411.809463158574,
+          "estimatedMinutes": 20.008450479987687,
+          "signals": 0,
+          "longest": 3811.1334247595587,
+          "gain": 118.46927068554746
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5411.809463158574,
+          "to": 7012.485501557589,
+          "estimatedMinutes": 10.004225239993843,
+          "signals": 1,
+          "longest": 1145.7165909707546,
+          "gain": 29.392339169288814
+        }
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 135.14425106739378,
+      "workClimb": 37.14973816684917,
+      "km": 7.000607972830534,
+      "mins": 39.949121584087294,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1597.9648633634915,
+          "estimatedMinutes": 9.987280396021822,
+          "signals": 0,
+          "longest": 1597.9648633634915,
+          "gain": 39.2139674464175
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1597.9648633634915,
+          "to": 5402.643109467042,
+          "estimatedMinutes": 19.974560792043643,
+          "signals": 0,
+          "longest": 3804.678246103551,
+          "gain": 37.14973816684917
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5402.643109467042,
+          "to": 7000.607972830534,
+          "estimatedMinutes": 9.987280396021822,
+          "signals": 0,
+          "longest": 1597.9648633634915,
+          "gain": 58.78054545412721
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 0,
+      "climb": 135.14425106739378,
+      "workClimb": 37.14973816684917,
+      "km": 7.000607972830534,
+      "mins": 39.949121584087294,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1597.9648633634915,
+          "estimatedMinutes": 9.987280396021822,
+          "signals": 0,
+          "longest": 1597.9648633634915,
+          "gain": 39.2139674464175
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1597.9648633634915,
+          "to": 5402.643109467042,
+          "estimatedMinutes": 19.974560792043643,
+          "signals": 0,
+          "longest": 3804.678246103551,
+          "gain": 37.14973816684917
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5402.643109467042,
+          "to": 7000.607972830534,
+          "estimatedMinutes": 9.987280396021822,
+          "signals": 0,
+          "longest": 1597.9648633634915,
+          "gain": 58.78054545412721
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 1,
+      "climb": 167.51832670338592,
+      "workClimb": 129.24697953311684,
+      "km": 6.751509016305208,
+      "mins": 38.527632973480806,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1541.1053189392323,
+          "estimatedMinutes": 9.631908243370203,
+          "signals": 0,
+          "longest": 1541.1053189392323,
+          "gain": 16.132641382938548
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1541.1053189392323,
+          "to": 5210.403697365976,
+          "estimatedMinutes": 19.263816486740406,
+          "signals": 1,
+          "longest": 2458.939922804094,
+          "gain": 129.24697953311684
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5210.403697365976,
+          "to": 6751.509016305208,
+          "estimatedMinutes": 9.631908243370203,
+          "signals": 0,
+          "longest": 1541.1053189392323,
+          "gain": 22.138705787330583
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 161.28816984879546,
+      "workClimb": 85.15050088614599,
+      "km": 7.0321416450738905,
+      "mins": 40.12906917025862,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1605.1627668103447,
+          "estimatedMinutes": 10.032267292564654,
+          "signals": 0,
+          "longest": 1605.1627668103447,
+          "gain": 55.83614317180631
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1605.1627668103447,
+          "to": 5426.978878263546,
+          "estimatedMinutes": 20.06453458512931,
+          "signals": 0,
+          "longest": 3821.8161114532013,
+          "gain": 85.15050088614599
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5426.978878263546,
+          "to": 7032.141645073891,
+          "estimatedMinutes": 10.032267292564654,
+          "signals": 0,
+          "longest": 1605.1627668103447,
+          "gain": 20.301525790843076
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 0,
+      "climb": 140.7657901314768,
+      "workClimb": 110.19860071420145,
+      "km": 7.012148975014687,
+      "mins": 40.01498056394251,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.5992225577004,
+          "estimatedMinutes": 10.003745140985627,
+          "signals": 0,
+          "longest": 1600.5992225577004,
+          "gain": 10.38332448732336
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.5992225577004,
+          "to": 5411.549752456986,
+          "estimatedMinutes": 20.007490281971254,
+          "signals": 0,
+          "longest": 3810.9505298992863,
+          "gain": 110.19860071420145
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5411.549752456986,
+          "to": 7012.148975014687,
+          "estimatedMinutes": 10.003745140985627,
+          "signals": 0,
+          "longest": 1600.5992225577002,
+          "gain": 20.183864929952033
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 0,
+      "climb": 179.70595798014315,
+      "workClimb": 148.05221035867376,
+      "km": 6.965599198639393,
+      "mins": 39.74934325310523,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1589.9737301242094,
+          "estimatedMinutes": 9.937335813276308,
+          "signals": 1,
+          "longest": 1080.720150805686,
+          "gain": 12.359565312848908
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1589.9737301242094,
+          "to": 5375.6254685151835,
+          "estimatedMinutes": 19.874671626552615,
+          "signals": 0,
+          "longest": 3785.651738390974,
+          "gain": 148.05221035867376
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5375.6254685151835,
+          "to": 6965.599198639393,
+          "estimatedMinutes": 9.937335813276308,
+          "signals": 0,
+          "longest": 1589.9737301242094,
+          "gain": 19.294182308620453
+        }
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "tempo": {
+      "count": 3,
+      "signals": 3,
+      "climb": 113.18018407836689,
+      "workClimb": 66.26988845943062,
+      "km": 7.0070803381800655,
+      "mins": 39.98605627765799,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1599.4422511063194,
+          "estimatedMinutes": 9.996514069414495,
+          "signals": 3,
+          "longest": 1288.2077335119247,
+          "gain": 31.965281175652336
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1599.4422511063194,
+          "to": 5407.638087073746,
+          "estimatedMinutes": 19.99302813882899,
+          "signals": 3,
+          "longest": 2535.4906044602394,
+          "gain": 66.26988845943062
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5407.638087073746,
+          "to": 7007.080338180065,
+          "estimatedMinutes": 9.996514069414495,
+          "signals": 2,
+          "longest": 1012.8718556165695,
+          "gain": 14.945014443283911
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 3,
+      "climb": 126.7058655542755,
+      "workClimb": 51.78800653203802,
+      "km": 7.009857125222683,
+      "mins": 40.00190207328161,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.0760829312646,
+          "estimatedMinutes": 10.000475518320405,
+          "signals": 2,
+          "longest": 890.8842358453119,
+          "gain": 46.41939361931819
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.0760829312646,
+          "to": 5409.781042291418,
+          "estimatedMinutes": 20.00095103664081,
+          "signals": 3,
+          "longest": 2008.3908946054137,
+          "gain": 51.78800653203802
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5409.781042291418,
+          "to": 7009.857125222683,
+          "estimatedMinutes": 10.000475518320405,
+          "signals": 0,
+          "longest": 1600.0760829312649,
+          "gain": 28.498465402919216
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 5,
+      "climb": 155.7190436486879,
+      "workClimb": 113.38711599931537,
+      "km": 7.237529978811741,
+      "mins": 41.301122161697435,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1652.0448864678974,
+          "estimatedMinutes": 10.325280540424359,
+          "signals": 0,
+          "longest": 1652.0448864678974,
+          "gain": 26.577683232643842
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1652.0448864678974,
+          "to": 5585.4850923438435,
+          "estimatedMinutes": 20.650561080848718,
+          "signals": 5,
+          "longest": 1524.035241605795,
+          "gain": 113.38711599931537
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5585.4850923438435,
+          "to": 7237.529978811741,
+          "estimatedMinutes": 10.325280540424359,
+          "signals": 2,
+          "longest": 930.4179197530384,
+          "gain": 15.754244416728618
+        }
+      ]
+    }
+  },
+  {
+    "id": 19,
+    "tempo": {
+      "count": 3,
+      "signals": 0,
+      "climb": 131.1163282012899,
+      "workClimb": 55.07168128439714,
+      "km": 7.003168194353581,
+      "mins": 39.96373154386554,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1598.5492617546217,
+          "estimatedMinutes": 9.990932885966386,
+          "signals": 0,
+          "longest": 1598.5492617546217,
+          "gain": 59.385121881564196
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1598.5492617546217,
+          "to": 5404.618932598959,
+          "estimatedMinutes": 19.98186577193277,
+          "signals": 0,
+          "longest": 3806.0696708443375,
+          "gain": 55.07168128439714
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5404.618932598959,
+          "to": 7003.1681943535805,
+          "estimatedMinutes": 9.990932885966386,
+          "signals": 1,
+          "longest": 1428.7655789852142,
+          "gain": 16.65952503532867
+        }
+      ]
+    },
+    "easy": {
+      "count": 3,
+      "signals": 0,
+      "climb": 131.1163282012899,
+      "workClimb": 55.07168128439714,
+      "km": 7.003168194353581,
+      "mins": 39.96373154386554,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1598.5492617546217,
+          "estimatedMinutes": 9.990932885966386,
+          "signals": 0,
+          "longest": 1598.5492617546217,
+          "gain": 59.385121881564196
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1598.5492617546217,
+          "to": 5404.618932598959,
+          "estimatedMinutes": 19.98186577193277,
+          "signals": 0,
+          "longest": 3806.0696708443375,
+          "gain": 55.07168128439714
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5404.618932598959,
+          "to": 7003.1681943535805,
+          "estimatedMinutes": 9.990932885966386,
+          "signals": 1,
+          "longest": 1428.7655789852142,
+          "gain": 16.65952503532867
+        }
+      ]
+    },
+    "hill": {
+      "count": 3,
+      "signals": 2,
+      "climb": 140.17196506561214,
+      "workClimb": 132.35949508153502,
+      "km": 7.010337467968464,
+      "mins": 40.00464315960265,
+      "phases": [
+        {
+          "name": "Warm-up",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 0,
+          "to": 1600.185726384106,
+          "estimatedMinutes": 10.001160789900663,
+          "signals": 0,
+          "longest": 1600.185726384106,
+          "gain": 6.177738430611313
+        },
+        {
+          "name": "Tempo",
+          "kind": "work",
+          "minutes": 20,
+          "pace": 5.25,
+          "metres": 3809.523809523809,
+          "from": 1600.185726384106,
+          "to": 5410.151741584358,
+          "estimatedMinutes": 20.002321579801325,
+          "signals": 2,
+          "longest": 3038.493405958233,
+          "gain": 132.35949508153502
+        },
+        {
+          "name": "Cool-down",
+          "kind": "easy",
+          "minutes": 10,
+          "pace": 6.25,
+          "metres": 1600,
+          "from": 5410.151741584358,
+          "to": 7010.337467968464,
+          "estimatedMinutes": 10.001160789900663,
+          "signals": 0,
+          "longest": 1600.1857263841057,
+          "gain": 1.634731553465798
+        }
+      ]
+    }
+  }
+]
