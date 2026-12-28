@@ -2,19 +2,32 @@ import {fetchForecast,sampleForecast,findWindows,formatTime,clothing,formatRetri
 import {parseCSV,parseGPX,mergeActivities,summarize,demoActivities} from './history.mjs';
 import {request,setWeatherWindow,chooseWindRoute,fitWorkout,getRegionId,loadExampleWorkout} from './app.mjs';
 import {getRegion} from './regions.mjs';
+import {compactWindowLabel} from './ui-presentation.mjs';
 const $=id=>document.getElementById(id);
 let weatherEpoch=0;
 const changed=()=>window.dispatchEvent(new Event('runweave-context-change'));
-let forecast=null,active=null,records=[],demo=false;
+let forecast=null,active=null,records=[],demo=false,windowsExpanded=false;
+function updateWindowVisibility(){
+ const cards=[...$('windows').querySelectorAll('button')],toggle=$('weatherToggle');
+ const chosen=cards.find(card=>card.classList.contains('chosen'))||cards[0];
+ cards.forEach(card=>{card.hidden=!windowsExpanded&&card!==chosen;});
+ toggle.hidden=cards.length<=1;
+ toggle.setAttribute('aria-expanded',String(windowsExpanded));
+ toggle.textContent=windowsExpanded?'Hide other start times':'Other start times ('+Math.max(0,cards.length-1)+')';
+}
+$('weatherToggle').onclick=()=>{windowsExpanded=!windowsExpanded;updateWindowVisibility();};
+
 function weatherRender(){
- const holder=$('windows');holder.replaceChildren();active=null;setWeatherWindow(null);$('windPick').disabled=true;
+ const holder=$('windows');holder.replaceChildren();active=null;windowsExpanded=false;updateWindowVisibility();setWeatherWindow(null);$('windPick').disabled=true;
+ $('weatherSourceDetail').hidden=true;$('weatherSourceDetail').textContent='';
  $('weatherSelection').hidden=true;$('weatherSelection').textContent='';
  $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
  const range=$('weatherRange').value,now=Date.now(),regionId=getRegionId(),dates=forecastDates(now,regionId);
  const dayText=range==='today'?'Today ('+dates.today+')':range==='tomorrow'?'Tomorrow ('+dates.tomorrow+')':'Next 48 hours';
  if(!forecast||forecast.regionId!==regionId)return;
  try{
-  const source=forecast.source+' · retrieved '+formatRetrieved(forecast.fetchedAt,regionId)+' · '+getRegion(regionId).name+' city grid only';
+  const source=forecast.source;
+  $('weatherSourceDetail').textContent=source+' · retrieved '+formatRetrieved(forecast.fetchedAt,regionId)+' · '+getRegion(regionId).name+' city grid only';$('weatherSourceDetail').hidden=false;
   const rows=findWindows(forecast,Number($('budget').value),now,range);
   if(!rows.length){
    $('weatherStatus').textContent=source+' · '+dayText+': no complete remaining forecast window for this budget. '+(range==='today'?'Try Tomorrow or adjust your time budget.':'Choose a different date or adjust your time budget.');
@@ -28,14 +41,18 @@ function weatherRender(){
    const tag=document.createElement('small');tag.className='window-rank';tag.textContent=w.recommendation;
    const selected=document.createElement('small');selected.className='window-selected';selected.textContent='Selected';selected.hidden=true;
    heading.append(tag,selected);
-   const title=document.createElement('strong');title.className='window-time';title.textContent=formatTime(w.start,regionId)+' – '+formatTime(w.end,regionId);
+   const title=document.createElement('strong');title.className='window-time';title.textContent=compactWindowLabel(w.start,w.end,getRegion(regionId).timezone);
    const metrics=document.createElement('div');metrics.className='window-metrics';
    const low=Math.round(w.apparent),high=Math.round(w.warm);
-   for(const [label,value] of [['Feels like',(low===high?String(low):low+'–'+high)+'°C'],['Max rain probability',w.rain+'%'],['Max gust',Math.round(w.gust)+' km/h']]){
+   for(const [label,value,glyph] of [['Feels like',(low===high?String(low):low+'–'+high)+'°C',''],['Max rain chance',w.rain+'%','☂'],['Max gust',Math.round(w.gust)+' km/h','≋']]){
     const cell=document.createElement('div'),number=document.createElement('b'),key=document.createElement('small');
-    number.textContent=value;key.textContent=label;cell.append(number,key);metrics.append(cell);
+    number.textContent=value;
+    if(glyph){const icon=document.createElement('span');icon.className='weather-glyph';icon.textContent=glyph;icon.setAttribute('aria-hidden','true');key.append(icon);}
+    key.append(document.createTextNode(label));cell.append(number,key);metrics.append(cell);
    }
-   const notes=document.createElement('small');notes.className='window-daylight';notes.textContent=w.daylight?'Daylight throughout':'Partly or wholly dark';
+   const notes=document.createElement('small');notes.className='window-daylight';
+   const dayIcon=document.createElement('span');dayIcon.className='weather-glyph';dayIcon.textContent=w.daylight?'☼':'☾';dayIcon.setAttribute('aria-hidden','true');
+   notes.append(dayIcon,document.createTextNode(w.daylight?'Daylight throughout':'Partly or wholly dark'));
    b.append(heading,title,metrics,notes);
    if(w.severe){const warning=document.createElement('span');warning.className='window-warning';warning.textContent=w.reasons.at(-1);b.append(warning);}
    b.onclick=()=>{
@@ -44,10 +61,10 @@ function weatherRender(){
      e.classList.toggle('chosen',e===b);e.setAttribute('aria-pressed',String(e===b));
      e.querySelector('.window-selected').hidden=e!==b;
     });
-    active=w;
+    active=w;updateWindowVisibility();
     const label=forecast.source+' · '+title.textContent;
     setWeatherWindow(w,label);
-    $('weatherSelection').textContent='Using this window for estimated route headwind. Relative forecast rank is not a safety score.';
+    $('weatherSelection').textContent='Headwind uses start-hour city wind · not a safety score.';
     $('weatherSelection').hidden=false;
     $('clothing').textContent=clothing(w);changed();
    };holder.append(b);
@@ -57,7 +74,7 @@ function weatherRender(){
 }
 function clearWeather(){
  weatherEpoch++;forecast=null;active=null;weatherRender();$('liveWeather').disabled=false;
- $('weatherStatus').textContent='No forecast loaded for '+getRegion(getRegionId()).name+'. Live request requires consent.';
+ $('weatherStatus').textContent='No forecast · '+getRegion(getRegionId()).name+' · consent for live.';
  $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
 }
 window.addEventListener('runweave-region-change',clearWeather);
@@ -80,6 +97,7 @@ function renderHistory(){
  const s=summarize(records),a=s.seven,b=s.twentyEight;
  $('historyStats').hidden=!records.length;$('timeHistory').hidden=!records.length;
  for(const [id,val] of [['km7',a.km.toFixed(1)],['km28',b.km.toFixed(1)],['run7',a.runs],['run28',b.runs]])$(id).textContent=val;
+ $('historySummary').textContent=records.length?(demo?'Sample · ':'Local · ')+records.length+' runs':'Local only';
  $('historyStatus').textContent=records.length?(demo?'Illustrative activities':'Your imported activities')+' · '+records.length+' runs · '+s.asOf+' (Pacific time). Missing days are not evidence of rest.':'No activity file imported. No training load is inferred.';
  const cap=Number($('weeklyCap').value),r=request();let target=r.phases.reduce((x,p)=>x+p.minutes/p.pace,0);
  const line=$('loadHint');$('fitCap').disabled=!(records.length&&$('weeklyCap').value&&cap>0&&cap<=250&&Number.isFinite(target)&&target*1.05>Math.max(0,cap-a.km));

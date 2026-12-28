@@ -4,7 +4,7 @@ import {addTrace} from './trace-store.mjs';
 import {remoteSolve} from './peer.mjs';
 import {ROUTE_ORIGIN} from './peer-config.mjs';
 import {workHeadwind} from './weather.mjs';
-import {describeMode,routePresentation,comparisonRows,inspectDistance,phasePresentation} from './ui-presentation.mjs';
+import {describeMode,quickRoutePresentation,comparisonRows,inspectDistance,phasePresentation} from './ui-presentation.mjs';
 
 import {decodeGraph,nearest,normalizePlan} from './engine.mjs';
 const $=id=>document.getElementById(id);
@@ -28,6 +28,9 @@ function updateSummary(){
   let planned=phases.reduce((s,p)=>s+Number(p.minutes),0),km=phases.reduce((s,p)=>s+Number(p.minutes)/parsePace(p.pace),0);
   $('plannedKm').innerHTML=Number.isFinite(km)?km.toFixed(2)+' <em>km</em>':'—';
   $('plannedTime').innerHTML=Number.isFinite(planned)?planned.toFixed(planned%1?1:0)+' <em>min</em>':'—';
+  $('phaseCount').textContent=phases.length+' phase'+(phases.length===1?'':'s');
+  const budget=Number($('budget').value);
+  $('fitBudget').hidden=!(Number.isFinite(planned)&&Number.isFinite(budget)&&budget>0&&planned>budget);
   try{normalizePlan(request());$('generate').disabled=!ready||busy; if(dirty&&ready)status('Ready to calculate.'); $('peerGenerate').disabled=!ready||busy;}
   catch(e){$('generate').disabled=true;status(e.message,true);}
 }
@@ -71,6 +74,7 @@ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.
 function setStart(n,snap=0,preset=''){
  start=n;$('origin').value=preset;
  const {lat,lon}=latLon(g.meta,g.x[n],g.y[n]);
+ $('originSummary').textContent=preset?'Or pick a start on the map.':'Map start selected'+(snap>0?' · snapped '+Math.round(snap)+' m':'');
  $('originHint').textContent='Start: '+lat.toFixed(5)+', '+lon.toFixed(5)+(snap>0?' · snapped '+Math.round(snap)+' m':'');
  invalidate();updateSummary();
 }
@@ -95,7 +99,7 @@ function startWorker(buffer,meta,epoch){
   if(m.type==='error'){status(m.message,true);return;}
   if(m.graphVersion!==r.graphVersion){status('Region result version mismatch.',true);return;}
   result=m.result;selected=0;
-  status(result.routes.length?result.routes.length+' route'+(result.routes.length===1?'':'s')+' · '+Math.round(result.ms)+' ms · '+result.stage+' search pass'+(result.stage>1?'es':''):'No route met all constraints. Try another origin or a longer duration.',!result.routes.length);
+  status(result.routes.length?'':'No route met all constraints. Try another origin or a longer duration.',!result.routes.length);
   renderResults();if(result.routes.length)fitRoutes();else draw();
  };
  w.onerror=()=>{if(epoch!==regionEpoch||w!==worker)return;clearTimeout(workerTimer);ready=false;busy=false;status('Routing worker failed. Retry the region.',true);$('retryRegion').hidden=false;};
@@ -216,42 +220,44 @@ function renderResults({focusSelected=false}={}){
  const holder=$('routes'),target=$('routeTarget'),explain=$('rankExplanation');
  const restoreFocus=focusSelected||holder.contains(document.activeElement);
  holder.replaceChildren();target.hidden=true;explain.textContent='';$('rankDetails').hidden=true;
- $('comparisonPanel').hidden=true;$('comparisonTable').replaceChildren();$('routeWeather').hidden=true;$('routeWeather').textContent='';
+ $('comparisonPanel').hidden=true;$('comparisonTable').replaceChildren();$('computeInfo').textContent='';$('routeWeather').hidden=true;$('routeWeather').textContent='';
  $('windPick').disabled=!(activeWeather&&result?.routes.length);
  if(!result?.routes.length){
+  $('comparisonPanel').open=false;$('rankDetails').open=false;
   let el=document.createElement('div');el.className='empty panel';el.textContent=result?'No candidate met all constraints. Try adjusting the workout or start.':busy?'Searching the local road network…':'Generate routes to compare your options.';
   holder.append(el);$('resultsInfo').textContent=result?'No valid routes · broaden your search or adjust the plan.':busy?'Calculating…':'Set your workout and starting point.';
   $('download').disabled=true;renderDetail();return
  }
  const plan=normalizePlan(request()),count=plan.phases.filter(p=>p.kind==='work').length;
- target.textContent='Workout target '+(plan.target/1000).toFixed(2)+' km · '+Number(plan.minutes.toFixed(1))+' min moving · '+plan.budget+' min available';
+ target.textContent='Target '+(plan.target/1000).toFixed(2)+' km · '+Number(plan.minutes.toFixed(1))+' min moving';
  target.hidden=false;$('rankDetails').hidden=false;explain.textContent=describeMode(mode,count)+' Top match is the first ranked returned route; selection does not change the engine rank.';
- $('windPick').textContent=count?'Choose lowest estimated work headwind':'Choose lowest estimated route headwind';
- $('resultsInfo').textContent=result.routes.length+' matching loop'+(result.routes.length===1?'':'s')+' · '+(result.ms/1000).toFixed(2)+' s compute · '+result.candidates+' valid candidates · '+routeSource;
+ $('windPick').textContent=count?'Lowest work headwind (est.)':'Lowest route headwind (est.)';
+ $('resultsInfo').textContent=result.routes.length+' loop'+(result.routes.length===1?'':'s')+' · '+routeSource;
+ $('computeInfo').textContent=(result.ms/1000).toFixed(2)+' s compute · '+result.candidates+' valid candidates · '+result.stage+' search pass'+(result.stage===1?'':'es');
  const headwinds=result.routes.map(r=>activeWeather?workHeadwind(r,g,activeWeather):null);
  if(activeWeather&&weatherLabel){
-  $('routeWeather').textContent='Headwind context · '+weatherLabel+' · city-level wind at start hour; no shelter model.';
+  $('routeWeather').textContent='Headwind estimate · '+weatherLabel;
   $('routeWeather').hidden=false;
  }
  result.routes.forEach((r,i)=>{
   const el=document.createElement('button');el.type='button';el.className='route'+(selected===i?' active':'');el.setAttribute('aria-pressed',String(selected===i));
-  const view=routePresentation(r,mode,headwinds[i]);
+  const view=quickRoutePresentation(r,mode);
   const title=document.createElement('div');title.className='r-title';
   const routeName=document.createElement('span');routeName.textContent='Route '+String.fromCharCode(65+i);title.append(routeName);
   const flags=document.createElement('span');flags.className='r-flags';
   if(i===0){const top=document.createElement('span');top.className='recommend';top.textContent='Top match';flags.append(top)}
   if(selected===i){const sel=document.createElement('span');sel.className='selection-state';sel.textContent='Selected';flags.append(sel)}
   title.append(flags);
-  const primary=document.createElement('div');primary.className='route-primary';
-  const value=document.createElement('strong');value.textContent=view.primary.value;
-  const label=document.createElement('span');label.textContent=view.primary.label;
-  primary.append(value,label);
+  const distance=document.createElement('div');distance.className='route-distance';
+  const value=document.createElement('strong');value.textContent=view.distance;
+  const moving=document.createElement('span');moving.textContent=view.movingTime;distance.append(value,moving);
   const preview=document.createElement('canvas');preview.className='minimap';preview.setAttribute('aria-label','Route outline');
-  el.append(title,primary,preview);
-  for(const [name,number] of view.metrics.filter(([name])=>name==='Distance'||name==='Moving time'||name.endsWith('headwind estimate'))){
-   const item=document.createElement('div');item.className='route-stat';
-   const key=document.createElement('span'),val=document.createElement('b');key.textContent=name;val.textContent=number;item.append(key,val);el.append(item);
+  const objectives=document.createElement('div');objectives.className='route-objectives';
+  for(const metric of view.objectives){
+   const item=document.createElement('div');item.className='quick-metric';
+   const number=document.createElement('b'),label=document.createElement('span');number.textContent=metric.value;label.textContent=metric.label;item.append(number,label);objectives.append(item);
   }
+  el.append(title,distance,preview,objectives);
   el.onclick=()=>{selected=i;renderResults({focusSelected:true});draw();};
   holder.append(el);mini(preview,r);
  });
@@ -287,29 +293,26 @@ function renderComparison(plan,headwinds){
   body.append(tr);
  }
  table.append(body);$('comparisonTable').append(table);
- $('comparisonNote').textContent=routes.length>1?'Highlighted values lead their individual metrics, based on displayed precision. Identical rows stay neutral; tied leaders share emphasis. Top match follows the existing engine rank.':'One qualifying loop; no relative highlights.';
+ $('comparisonNote').textContent=routes.length>1?'Highlights show individual metric leaders at displayed precision, not overall rank. Equal rows stay neutral; tied leaders share emphasis.':'One qualifying loop; no relative highlights.';
  $('comparisonPanel').hidden=false;
 }
 function renderDetail(){
- $('phasebar').replaceChildren();$('phaseLegend').replaceChildren();
+ $('phaseLegend').replaceChildren();
  const r=result?.routes[selected];
  if(inspectionRoute!==r){inspectionRoute=r??null;inspectionDistance=null;}
  $('selectedBadge').textContent=r?'ROUTE '+String.fromCharCode(65+selected):'NO ROUTE';
  $('detailMetrics').textContent=r?'Repeated '+(100*r.repeat).toFixed(1)+'% · max shared '+(100*r.overlap).toFixed(1)+'% · '+r.signals+' mapped signals':'Generate a route to inspect the workout.';
- $('detailInfo').textContent=r?(r.length/1000).toFixed(2)+' km · '+r.estimatedMinutes.toFixed(1)+' min est. moving · +'+Math.round(r.gain)+' m estimated ascent':'Distance, phase boundaries and terrain elevation.';
+ $('detailInfo').textContent=r?(r.length/1000).toFixed(2)+' km · '+r.estimatedMinutes.toFixed(1)+' min est. moving · +'+Math.round(r.gain)+' m ascent (est.)':'Select a route to view its workout.';
  $('phaseExplorer').hidden=!r;
  $('routePosition').disabled=!r;
  if(r)for(const [i,p] of r.phases.entries()){
-  const data=phasePresentation(p),b=document.createElement('div');
-  b.style.background=colors[p.kind];b.style.flexGrow=p.to-p.from;b.title=(i+1)+'. '+p.name+' · '+data.range;
-  $('phasebar').append(b);
+  const data=phasePresentation(p);
   const el=document.createElement('button');el.type='button';el.className='phase-choice '+(p.kind==='work'?'work-choice':'easy-choice');
-  const name=document.createElement('strong'),number=document.createElement('span');number.className='phase-number';number.textContent=String(i+1);
-  name.append(number,document.createTextNode(p.name));
-  const range=document.createElement('span');range.className='phase-range';range.textContent=data.range;
-  const duration=document.createElement('span');duration.textContent=data.minutes+' · '+data.pace;
-  const metrics=document.createElement('small');metrics.textContent='+'+data.ascent+' · '+data.signals+' mapped signals';
-  el.append(name,range,duration,metrics);
+  el.style.flexGrow=p.to-p.from;
+  const title=document.createElement('strong');title.textContent=(i+1)+'. '+p.name;
+  const time=document.createElement('span');time.textContent=data.minutes;
+  el.append(title,time);
+  el.setAttribute('aria-label',p.name+', '+data.range+', '+data.minutes+', '+data.pace+', estimated ascent '+data.ascent+', '+data.signals+' mapped signals');
   el.setAttribute('aria-pressed','false');el.onclick=()=>{inspectionDistance=(p.from+p.to)/2;updateInspector();draw();};
   $('phaseLegend').append(el);
  }
@@ -321,21 +324,26 @@ function renderDetail(){
 function updateInspector(){
  const r=result?.routes[selected],point=currentInspection(r),slider=$('routePosition');
  slider.value=point?String(Math.round(point.distance/r.length*1000)):'0';
- $('clearInspection').disabled=!point;
+ $('clearInspection').disabled=!point;$('clearInspection').hidden=!point;
  $('positionDistance').textContent=point?(point.distance/1000).toFixed(2)+' km':'—';
  $('phaseLegend').querySelectorAll('button').forEach((b,i)=>{
   const active=point?.phaseIndex===i;b.classList.toggle('inspected',active);b.setAttribute('aria-pressed',String(active));
  });
- $('mapInspection').hidden=!point;$('inspectionMapLink').hidden=!point;
+ $('mapInspection').hidden=!point;$('inspectionMapLink').hidden=!point;$('inspectionSummary').hidden=!point;$('phaseFocus').hidden=!point;
  if(point){
   const p=r.phases[point.phaseIndex],distance=(point.distance/1000).toFixed(2)+' km';
   const estimate=point.elevation===null?'elevation unavailable':Math.round(point.elevation)+' m elevation (estimate)';
   const label='Phase '+(point.phaseIndex+1)+' · '+p.name+' · '+distance;
-  $('inspectionSummary').textContent=label+' · '+point.elapsed.toFixed(1)+' min elapsed moving time · '+estimate;
+  const data=phasePresentation(p);
+  $('phaseFocus').replaceChildren();
+  const name=document.createElement('strong');name.textContent='Phase '+(point.phaseIndex+1)+' · '+p.name;
+  const detail=document.createElement('span');detail.textContent=data.range+' · '+data.pace+' · '+data.signals+' mapped signals · +'+data.ascent+' ascent (est.)';
+  $('phaseFocus').append(name,detail);
+  $('inspectionSummary').textContent=label+' · '+point.elapsed.toFixed(1)+' min elapsed moving · '+estimate;
   $('mapInspection').textContent=label+' from start · highlighted segment';
   slider.setAttribute('aria-valuetext',distance+', phase '+(point.phaseIndex+1)+' '+p.name+', '+point.elapsed.toFixed(1)+' minutes moving');
  }else{
-  $('inspectionSummary').textContent='Select a phase or move the slider to see the matching map position and elevation estimate.';
+  $('inspectionSummary').textContent='';$('phaseFocus').replaceChildren();
   $('mapInspection').textContent='';slider.setAttribute('aria-valuetext','0 km, whole loop shown');
  }
  drawElevation(r);
@@ -381,19 +389,19 @@ $('download').onclick=()=>{
  const url=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=url;a.download='runweave-'+regionId+'-route.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 renderPhases();renderDetail();
-if(matchMedia('(max-width:760px)').matches)$('phaseEditor').open=false;
+$('phaseEditor').open=false;
 const regionSelect=$('regionSelect');
 for(const r of REGIONS){const o=document.createElement('option');o.value=r.id;o.textContent=r.name;regionSelect.append(o);}
 async function selectRegion(id){
  const r=getRegion(id),epoch=++regionEpoch;regionId=r.id;regionSelect.value=r.id;
  clearTimeout(workerTimer);worker?.terminate();worker=null;ready=false;busy=false;start=-1;g=null;oriDefault=null;drag=null;
  $('generate').disabled=true;$('generate').textContent='Loading road network…';$('retryRegion').hidden=true;
- $('origin').replaceChildren(new Option('Choose on map',''));$('origin').disabled=true;$('originHint').textContent='Loading selected region…';
+ $('origin').replaceChildren(new Option('Choose on map',''));$('origin').disabled=true;$('originHint').textContent='Loading selected region…';$('originSummary').textContent='Loading start locations…';
  $('regionCoverage').textContent=r.coverage+' · bounded study area';$('coverageNodes').textContent=r.nodes.toLocaleString('en-US');$('graphSize').textContent=(r.bytes/1e6).toFixed(1)+' MB graph';$('mapRegion').textContent=r.name;
  document.querySelector('.header-place').textContent=r.name;canvas.setAttribute('aria-label','Interactive '+r.name+' walking network; click to choose a start.');
  $('mapHint').textContent='Loading '+r.name+'…';
  $('graphDownload').href='./'+r.binary;$('graphMetaDownload').href='./'+r.meta;
- activeWeather=null;weatherLabel='';$('peerGenerate').disabled=true;$('peerStatus').textContent='Region changed. Local computation only until you allow a new peer request.';
+ activeWeather=null;weatherLabel='';$('peerGenerate').disabled=true;$('peerStatus').textContent='Local only · No request sent.';
  invalidate();window.dispatchEvent(new CustomEvent('runweave-region-change',{detail:{regionId:r.id}}));
  status('Loading and verifying '+r.name+' region pack…');
  try{
@@ -414,7 +422,7 @@ export async function loadExampleWorkout(){
  if(regionId!==DEFAULT_REGION||!g||!oriDefault){await selectRegion(DEFAULT_REGION);}
  else {setStart(oriDefault.node,0,'default');resetView();if(ready)launch();}
  const stillExample=regionId===DEFAULT_REGION&&g&&oriDefault&&start===oriDefault.node&&mode==='tempo'&&Number($('budget').value)===45&&JSON.stringify(phases)===JSON.stringify(modePresets.tempo);
- if(stillExample)$('peerStatus').textContent='Local sample. No peer request is required.';
+ if(stillExample)$('peerStatus').textContent='Local sample · No request sent.';
  return Boolean(stillExample);
 }
 
@@ -444,10 +452,21 @@ $('peerGenerate').onclick=()=>{
    if(out.regionId!==regionId||out.graphVersion!==getRegion(regionId).graphVersion||out.result.start!==start||!Array.isArray(out.result.routes)||out.result.routes.length>3||out.result.routes.some(r=>!Array.isArray(r.nodes)||r.nodes[0]!==start||r.nodes.at(-1)!==start||r.nodes.length!==r.cumulative?.length||r.nodes.some(n=>!Number.isInteger(n)||n<0||n>=g.x.length)||!Number.isFinite(r.length)||!Array.isArray(r.phases)))throw Error('Peer returned incompatible route geometry.');
    result=out.result;for(const route of result.routes)route.phases.forEach((p,i)=>p.name=raw.phases[i]?.name||p.name);routeSource='RouteWeave · remote bridge';selected=0;dirty=false;
    $('peerStatus').textContent='Received '+result.routes.length+' loops from '+ROUTE_ORIGIN+' (official action bridge).';
-   status(result.routes.length?'Peer result · '+Math.round(result.ms)+' ms compute':'Peer returned no qualifying routes.',!result.routes.length);renderResults();fitRoutes();
+   status(result.routes.length?'':'Peer returned no qualifying routes.',!result.routes.length);renderResults();fitRoutes();
   }catch(e){if(id===reqId){$('peerStatus').textContent='Peer unavailable: '+e.message+'. Falling back to local worker.';addTrace({kind:'fallback',channel:'Local worker',origin:location.origin,status:'fallback'});busy=false;launch();}}
   finally{clearTimeout(remoteTimer);if(id===reqId){busy=false;updateSummary();}}
  };
 };
 
 $('fitBudget').onclick=()=>{const a=fitWorkout();if(!a.ok)status(a.reason,true);else status(a.changed?'Workout scaled to your time budget. Generate a new route.':'Workout already fits the entered time budget.');};
+
+function openLinkedDisclosure(hash){
+ if(!hash?.startsWith('#'))return;
+ const target=document.getElementById(hash.slice(1));
+ if(target?.tagName==='DETAILS')target.open=true;
+ let parent=target?.closest?.('details');
+ while(parent){parent.open=true;parent=parent.parentElement?.closest('details');}
+}
+for(const link of document.querySelectorAll('a[href^="#"]'))link.addEventListener('click',()=>openLinkedDisclosure(link.hash));
+window.addEventListener('hashchange',()=>openLinkedDisclosure(window.location?.hash));
+openLinkedDisclosure(window.location?.hash);

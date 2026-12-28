@@ -32,7 +32,9 @@ def wait_answer(page):
  check('real LLM' in page.locator('.ns-llmbadge').inner_text(),'No verified real-LLM indicator.')
 def new_turn(page,prompt):
  page.locator('#ns-newchat').click()
- if page.locator('#traceClear').is_enabled():page.locator('#traceClear').click()
+ if page.locator('#traceClear').is_enabled():
+  if not page.locator('#execution-trace').evaluate('el=>el.open'):page.locator('#execution-trace > summary').click()
+  page.locator('#traceClear').click()
  page.locator('#ns-input').fill(prompt);page.locator('#ns-send').click()
 def get_route(page,origin,region):
  rs=[r for r in rows(page) if r.get('action')=='generate_loops' and r.get('status')=='received' and r.get('origin')==origin]
@@ -54,8 +56,10 @@ try:
   try:
    stage='V11 page and provider setup'
    page.goto(A);check('V11' in page.locator('header').inner_text(),'This is not V11. Deploy V11 first.')
+   page.locator('#assistant > summary').click()
    page.wait_for_selector('#ns-key',timeout=30000);page.locator('#ns-key').fill(key)
    with page.expect_navigation(wait_until='domcontentloaded',timeout=45000):page.locator('#ns-apply').click()
+   if not page.locator('#assistant').evaluate('el=>el.open'):page.locator('#assistant > summary').click()
    page.wait_for_selector('#ns-input',timeout=30000);page.wait_for_selector('.route',timeout=30000)
    stage='missing weather internal specialist'
    st=len(req);new_turn(page,'Ask the Workout Context Agent to explain my current workout and whether weather is loaded.')

@@ -100,3 +100,27 @@ export function phasePresentation(p){
     pace:Number.isFinite(seconds)?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' /km':'—',
     ascent:metres(p.gain),signals:String(p.signals)};
 }
+
+// Four visible route metrics: distance, moving time, and two objectives.
+// The full table retains headwind, total gain, errors, overlap, etc.
+export function quickRoutePresentation(route,mode){
+  const workCount=route.phases.filter(p=>p.kind==='work').length;
+  const density=(gain,distance)=>distance>0&&Number.isFinite(gain)?(gain/distance*1000).toFixed(1)+' m/km':'—';
+  const signals={label:workCount?'Work-phase signals':'Mapped signals',value:String(route.focusSignals)};
+  let objectives;
+  if(mode==='hill')objectives=[{label:workCount?'Work ascent / km':'Ascent / km',value:density(route.focusGain,route.focusMetres)},signals];
+  else if(mode==='easy')objectives=[{label:'Mapped signals',value:String(route.signals)},{label:'Ascent / km',value:density(route.gain,route.length)}];
+  else objectives=[signals,{label:workCount>1?'Work gaps (sum)':workCount?'Longest work gap':'Longest route gap',value:km(route.focusLongest)}];
+  return {distance:km(route.length),movingTime:route.estimatedMinutes.toFixed(1)+' min moving',objectives};
+}
+// Keep local date and timezone visible without repeating the date on every
+// same-day endpoint. DST/cross-midnight endpoints remain unambiguous.
+export function compactWindowLabel(start,end,timezone){
+  const date=new Intl.DateTimeFormat('en-US',{timeZone:timezone,weekday:'short',month:'short',day:'numeric'});
+  const time=new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const a=new Date(start*1000),b=new Date(end*1000),ad=date.format(a),bd=date.format(b);
+  const zone=d=>time.formatToParts(d).find(p=>p.type==='timeZoneName')?.value;
+  const sameZone=zone(a)===zone(b);
+  const first=ad===bd&&sameZone?new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'numeric',minute:'2-digit'}).format(a):time.format(a);
+  return ad+' · '+first+' – '+(ad===bd?'':bd+' · ')+time.format(b);
+}

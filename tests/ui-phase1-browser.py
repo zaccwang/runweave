@@ -45,7 +45,7 @@ def assert_sample(page):
     need("Illustrative forecast" in page.locator("#weatherStatus").inner_text(),"Weather source label missing")
     need("Top match" in page.locator(".route").first.inner_text(),"Engine rank missing")
     need("Selected" in page.locator(".route").first.inner_text(),"Selected route label missing")
-    need("Work headwind estimate" in page.locator(".route").first.inner_text(),"Sample route headwind missing")
+    need("Work headwind estimate" in page.locator("#comparisonTable").text_content(),"Sample route headwind missing from full comparison")
     need(page.locator("#routeTarget").is_visible(),"Shared workout target missing")
 
 with sync_playwright() as pw:
@@ -65,6 +65,7 @@ with sync_playwright() as pw:
         need(b["context"]["top"]>b["map"]["top"],"Optional context before core map")
         shot(desktop,"ui-v2-desktop.png")
         # Explicit public fixture, not any personal activity file.
+        desktop.locator("#historyPanel summary").first.click()
         desktop.locator("#historyFiles").set_input_files({"name":"synthetic.csv","mimeType":"text/csv","buffer":b"date,distance_km,duration_min,rpe\n2026-12-26,5.0,32,4\n"})
         desktop.wait_for_function("document.querySelector('#historyStatus').textContent.includes('Your imported activities')")
         history=desktop.locator("#historyStatus").inner_text()

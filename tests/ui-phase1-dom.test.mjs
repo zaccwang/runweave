@@ -13,6 +13,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
  let doc;
  class E extends EventTarget{
   constructor(tag='div'){super();this.tag=tag.toLowerCase();this.children=[];this.style={};this.attrs={};this.hidden=false;this.disabled=false;this.value='';this.className='';this.dataset={};this.clientWidth=700;this.clientHeight=380;this._text='';this.files=[];this.open=true;}
+  get tagName(){return this.tag.toUpperCase()}
   get classList(){const self=this;return {toggle(c,on){const x=new Set(self.className.split(/\s+/).filter(Boolean));if(on===undefined)on=!x.has(c);on?x.add(c):x.delete(c);self.className=[...x].join(' ');return on;},contains(c){return self.className.split(/\s+/).includes(c)}}}
   set textContent(t){this._text=String(t);this.children=[]} get textContent(){return this._text+this.children.map(x=>x.textContent??String(x)).join(' ')}
   set innerHTML(t){this.textContent=t}
@@ -31,7 +32,9 @@ test('actual app + context modules: sample switches region, computes loops, keep
   click(){return this.onclick?.()}
   scrollIntoView(){}
  }
- for(const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/g))nodes.set(match[2],new E(match[1]));
+ for(const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
+  const e=new E(match[1]);e.open=/\sopen(?:\s|=|>)/.test(match[0]);e.hidden=/\shidden(?:\s|=|>)/.test(match[0]);nodes.set(match[2],e);
+ }
  const presets=['easy','tempo','hill'].map(mode=>{const e=new E('button');e.dataset.mode=mode;return e});
  const controls=new E('aside'),headerPlace=new E('span');
  doc={getElementById:id=>nodes.get(id),createElement:tag=>new E(tag),createTextNode:t=>{const e=new E('#text');e.textContent=t;return e},querySelector:q=>q==='.header-place'?headerPlace:q==='.controls'?controls:null,querySelectorAll:q=>q==='[data-mode]'?presets:q==='.minimap'?nodes.get('routes').querySelectorAll('.minimap'):[],activeElement:null};
@@ -63,6 +66,11 @@ test('actual app + context modules: sample switches region, computes loops, keep
   const ctx=await import('../runweave/context-ui.mjs');
   await wait(()=>app.getPublicPlan().routes?.length>0);
   assert(el('routes').children.length===3);
+  for(const id of ['phaseEditor','comparisonPanel','historyPanel','assistant','execution-trace','how-it-works'])assert(!el(id).open,id+' initially expanded');
+  assert(el('phaseFocus').hidden&&el('inspectionSummary').hidden&&el('fitBudget').hidden);
+  win.location={hash:'#assistant'};win.dispatchEvent(new Event('hashchange'));assert(el('assistant').open);el('assistant').open=false;
+  win.location.hash='#execution-trace';win.dispatchEvent(new Event('hashchange'));assert(el('execution-trace').open);el('execution-trace').open=false;
+  win.location.hash='';
   el('historyFiles').files=[{name:'example.csv',size:100,text:async()=> 'date,distance_km,duration_min,rpe\n2026-12-26,5.0,32,4\n'}];
   await el('historyFiles').onchange();
   const imported=el('historyStatus').textContent;
@@ -77,14 +85,19 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.equal(el('weatherRange').value,'tomorrow');assert(weather.ok&&weather.illustrative);
   assert.equal(el('historyStatus').textContent,imported);
   assert.match(el('routes').children[0].textContent,/Top match/);
-  assert.match(el('routes').children[0].textContent,/Work headwind estimate/);
+  assert.match(el('routes').children[0].textContent,/Longest work gap/);
+  assert(!el('routes').children[0].textContent.includes('headwind estimate'));
+  assert(el('routes').children.every(r=>r.querySelectorAll('.quick-metric').length===2));
+  assert.equal(el('windows').querySelectorAll('button').filter(x=>!x.hidden).length,1);
+  assert(!el('comparisonPanel').open);
+  el('comparisonPanel').open=true;
   el('routes').children[1].click();
   assert.equal(el('routes').children[1].attrs['aria-pressed'],'true');
   assert.equal(doc.activeElement,el('routes').children[1]);
   assert.equal(el('selectedBadge').textContent,'ROUTE B');
   assert(!el('windPick').disabled);
   // Phase 2 runs against the real computed route, not mocked metrics.
-  assert(!el('comparisonPanel').hidden);
+  assert(!el('comparisonPanel').hidden);assert(el('comparisonPanel').open);
   assert.match(el('comparisonTable').textContent,/Work-phase signals/);
   assert.match(el('comparisonTable').textContent,/Longest work gap/);
   assert.match(el('comparisonTable').textContent,/Work headwind estimate/);
@@ -95,7 +108,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   const phaseButtons=el('phaseLegend').querySelectorAll('button');
   assert.equal(phaseButtons.length,3);phaseButtons[1].click();
   assert.equal(phaseButtons[1].attrs['aria-pressed'],'true');
-  assert.match(el('inspectionSummary').textContent,/Phase 2 · Tempo/);
+  assert.match(el('inspectionSummary').textContent,/Phase 2 · Tempo/);assert(!el('phaseFocus').hidden);assert.match(el('phaseFocus').textContent,/mapped signals/);
   assert.match(el('mapInspection').textContent,/Phase 2 · Tempo/);
   assert(!el('mapInspection').hidden);
   assert.match(el('positionDistance').textContent,/km/);
@@ -105,10 +118,16 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert.equal(phaseButtons[2].attrs['aria-pressed'],'true');
   const activeText=el('mapInspection').textContent;
   const windows=el('windows').querySelectorAll('button');
-  if(windows.length>1){windows[1].click();assert.equal(windows[1].attrs['aria-pressed'],'true');assert.equal(el('mapInspection').textContent,activeText);assert.match(el('routeWeather').textContent,/Illustrative forecast/);}
+  if(windows.length>1){
+   assert(windows[1].hidden);el('weatherToggle').click();
+   assert(windows.every(x=>!x.hidden));assert.equal(el('weatherToggle').attrs['aria-expanded'],'true');
+   windows[1].click();assert.equal(windows[1].attrs['aria-pressed'],'true');
+   assert.equal(el('mapInspection').textContent,activeText);assert.match(el('routeWeather').textContent,/Illustrative forecast/);
+   el('weatherToggle').click();assert.equal(windows.filter(x=>!x.hidden).length,1);assert(!windows[1].hidden);
+  }
   assert.deepEqual(app.getPublicPlan(),originalPlan,'Weather selection reranked/changed routes');
   el('clearInspection').click();
-  assert(el('mapInspection').hidden);assert(el('clearInspection').disabled);
+  assert(el('mapInspection').hidden&&el('phaseFocus').hidden&&el('inspectionSummary').hidden);assert(el('clearInspection').disabled);
   el('phaseLegend').querySelectorAll('button')[0].click();
   el('routes').children[0].click();
   assert(el('mapInspection').hidden,'Phase cursor leaked to a different route');
@@ -120,7 +139,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
   // Actual scrolling and touch gestures still require the real browser test.
   el('phaseLegend').querySelectorAll('button')[0].click();
   presets[2].click();
-  assert(el('phaseExplorer').hidden&&el('mapInspection').hidden&&el('comparisonPanel').hidden,'Stale inspection/comparison after plan edit');
+  assert(el('phaseExplorer').hidden&&el('mapInspection').hidden&&el('comparisonPanel').hidden&&!el('comparisonPanel').open,'Stale inspection/comparison after plan edit');
   el('generate').click();await wait(()=>app.getPublicPlan().mode==='hill'&&app.getPublicPlan().routes?.length>0);
   assert.match(el('comparisonTable').textContent,/Work ascent \/ km/);
   el('phaseLegend').querySelectorAll('button')[0].click();
@@ -129,6 +148,8 @@ test('actual app + context modules: sample switches region, computes loops, keep
   await wait(()=>app.getPublicPlan().regionId==='boston'&&app.getPublicPlan().routes?.length>0);
   assert(!ctx.getWeatherContext().ok&&!el('comparisonTable').textContent.includes('headwind estimate'));
 
+  el('budget').value='20';el('budget').oninput();assert(!el('fitBudget').hidden);assert(el('generate').disabled);
+  el('budget').value='45';el('budget').oninput();assert(el('fitBudget').hidden);
   assert(fetches.every(x=>x.startsWith(site.href+'data/')));
   assert.equal(errors.length,0);
   console.log('UI shim: real Bellevue → New York → Bellevue sample → Boston; comparison, phase seek, route/weather selection, invalidation and private history checked; no non-file fetches.');

@@ -390,3 +390,133 @@ main{max-width:1500px;padding:18px 26px 26px}
  .position-inspector{padding:10px}
  .window-metrics b{font-size:15px}
 }
+
+/* UI V2 Phase 2.1 — visual reduction through progressive disclosure.
+   The engine, agent runtime and consent dialogs retain their original styles. */
+#fitBudget[hidden],#clearInspection[hidden],#inspectionSummary[hidden],#phaseFocus[hidden],#weatherToggle[hidden],#weatherSourceDetail[hidden],.window-card[hidden]{display:none!important}
+.controls .status:empty{display:none}
+.overview{padding:18px 24px;margin-bottom:16px}
+.overview h1{font-size:clamp(30px,3.05vw,44px)}
+.hero-actions p:last-child{font-size:11px}
+.controls{padding:17px}
+.controls .fieldlabel{margin:12px 0 5px}
+.controls .hint{font-size:12px}
+.controls .summary{margin:13px 0 10px;padding:12px;background:#edf5e9}
+.controls .summary small{font-size:12px}
+.controls .summary strong{font-size:25px}
+.controls .status{margin:7px 0 0}
+.phase-editor summary,.planner-constraints summary{font-size:13px;padding:7px 0}
+.phase-editor summary span{font-size:11px}
+.right{gap:14px}
+.results-head{align-items:center}
+.route-target{padding:0;background:transparent;font-size:12px;color:var(--muted);font-weight:600}
+.compare-actions{gap:6px 14px}
+.compare-actions a,.compare-actions button{font-size:12px}
+.route-weather{padding:7px 9px;font-size:11px;line-height:1.45;border-left:2px solid #659884;background:#f0f5ed}
+.route{gap:8px;padding:13px;border:1px solid #dce4da;box-shadow:none}
+.route.active{padding:12px;border:2px solid var(--green);box-shadow:none}
+.route .r-title{min-height:24px}
+.route .route-distance{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px}
+.route-distance strong{font-size:clamp(20px,2.1vw,28px);letter-spacing:-.7px;line-height:1.12;margin:0;color:var(--forest)}
+.route-distance span{color:var(--muted);font-size:12px;line-height:1.3}
+.route .minimap{height:74px}
+.route-objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #e0e8dd;padding-top:9px}
+.quick-metric{display:flex;flex-direction:column;gap:3px;min-width:0}
+.quick-metric+ .quick-metric{padding-left:8px;border-left:1px solid #e0e8dd}
+.quick-metric b{font-size:17px;color:var(--forest);line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.quick-metric span{font-size:12px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.disclosure.panel{padding:13px 15px}
+.disclosure>summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:36px;list-style:none;line-height:1.3;color:var(--forest);font-weight:750;font-size:15px}
+.disclosure>summary::-webkit-details-marker{display:none}
+.disclosure>summary::after{content:'+';font-size:20px;line-height:1;font-weight:500;color:var(--green);margin-left:auto;flex:0 0 16px;text-align:center}
+.disclosure[open]>summary::after{content:'−'}
+.disclosure[open]>summary{margin-bottom:10px}
+.disclosure-meta{font-size:11px;color:var(--muted);font-weight:600;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.disclosure-meta+span{margin-left:0}
+.disclosure>summary:has(.disclosure-meta)::after{margin-left:2px}
+.comparison-panel{padding:11px 14px}
+.comparison-head{margin:0 0 8px}
+.comparison-head p{font-size:12px}
+.comparison-panel .rank-details{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}
+.detail{padding:17px}
+.detail-heading h2{font-size:21px}
+.detail-heading #detailInfo{font-size:12px}
+.phase-explorer-heading{margin-top:13px;min-height:30px}
+.phase-explorer-heading h3,.profile-heading h3{font-size:13px;font-weight:650}
+.phasebar{display:block;height:auto;overflow:visible;margin-top:5px;background:transparent;border-radius:0;gap:0}
+.phasebar>div.phaselegend{display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;padding:3px 2px 6px;margin:0;scrollbar-width:thin;min-width:0;align-items:stretch}
+.phasebar .phase-choice{flex-basis:0;min-width:76px;min-height:56px;justify-content:center;gap:4px;align-items:center;text-align:center;border:1px solid transparent;border-radius:6px;padding:7px 5px;color:#fff;background:#315b96}
+.phasebar .phase-choice.work-choice{background:#007d64;color:#fff}
+.phasebar .phase-choice:hover{filter:brightness(1.08)}
+.phasebar .phase-choice.inspected{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #173d35;border-color:#173d35}
+.phasebar .phase-choice strong{display:block;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.phasebar .phase-choice span:not(.phase-number):not(.phase-range){color:#fff;font-size:12px;font-weight:650}
+.phase-focus{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#f1f6ed;border-radius:7px;padding:8px 10px;color:var(--forest);margin-top:3px;font-size:12px}
+.phase-focus span{color:var(--muted);line-height:1.4}
+.profile-heading{margin-top:10px}
+.detail #elevation{height:165px}
+.position-inspector{padding:9px 11px;margin:4px 0 9px;background:#f5f7f2;border:none}
+.position-header label,.position-header output{font-size:12px}
+#routePosition{height:30px}
+.position-ends{font-size:10px}
+#inspectionSummary{font-size:12px;margin-top:7px}
+.detail-limits{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px}
+.detail-limits summary{font-weight:650;cursor:pointer;color:var(--green)}
+.detail-limits p{margin:6px 0}
+.peer-box.panel{padding:15px 16px;gap:5px 12px;align-items:center}
+.peer-box .peer-copy h3{font-size:16px}
+.peer-box .peer-copy p{font-size:12px;margin-top:4px}
+.peer-box #peerStatus{font-size:11px}
+.peer-box .trace-link{font-size:11px}
+#weatherPanel,#historyPanel{scroll-margin-top:106px}
+.context-section{margin-top:22px}
+.context-grid{gap:12px;align-items:start}
+.context-card{padding:15px}
+.context-card .cardtop h2{font-size:18px}
+.context-card .cardtop p{margin:2px 0 8px;font-size:12px}
+.context-card .context-note,.context-card .context-status{font-size:12px}
+.window-card{position:relative;padding:12px;border-radius:9px}
+.window-heading{margin-bottom:6px}
+.window-time{font-size:14px}
+.window-metrics{gap:7px;margin:10px 0 7px}
+.window-metrics b{font-size:20px;letter-spacing:-.4px;line-height:1.2}
+.window-metrics small{font-size:11px;line-height:1.3}
+.weather-glyph{display:inline-block;margin-right:4px;color:var(--green)!important;font-size:13px!important}
+.window-card .window-daylight{font-size:12px}
+#weatherPanel .cardtop a{color:var(--green);text-underline-offset:2px}
+#weatherToggle{width:100%;font-size:12px;min-height:36px;margin:0 0 2px}
+.weather-selection{font-size:11px;margin:6px 0;color:var(--muted)}
+#historyPanel .context-disclosure{margin-top:11px}
+#historyPanel .cap-label{margin-top:7px}
+#how-it-works,#assistant,#execution-trace{margin-top:12px;margin-bottom:0}
+#how-it-works .how-grid{margin-top:8px}
+#assistant>summary{font-size:16px}
+#assistant>p{font-size:13px}
+footer .context-disclosure{margin-top:7px}
+footer .context-disclosure summary{font-size:12px}
+@media(max-width:1050px){
+ .route-distance strong{font-size:23px}
+ .quick-metric b{font-size:15px}
+}
+@media(max-width:760px){
+ .overview{padding:15px;margin-bottom:12px}
+ .overview h1{font-size:30px}
+ .controls,.detail{padding:13px}
+ .route{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.85fr);gap:7px 12px;padding:12px}
+ .route.active{padding:11px}
+ .route .r-title{grid-column:1/-1}
+ .route .route-distance{grid-column:1;grid-row:2;align-content:center;align-items:baseline}
+ .route .minimap{grid-column:2;grid-row:2;height:68px}
+ .route-objectives{grid-column:1/-1;gap:10px}
+ .quick-metric b{font-size:17px}
+ .disclosure.panel{padding:11px 12px}
+ .disclosure>summary{font-size:14px}
+ .disclosure-meta{font-size:10px}
+ .phasebar .phase-choice{min-width:74px}
+ .phasebar .phase-choice strong{font-size:11px}
+ .detail #elevation{height:150px}
+ .window-metrics b{font-size:17px}
+ .peer-box.panel{grid-template-columns:1fr;align-items:start}
+}
+
+#assistant.disclosure{padding:13px 15px!important}
