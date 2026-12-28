@@ -8,7 +8,7 @@ const site=new URL('../runweave/',import.meta.url);
 const html=await readFile(new URL('index.html',site),'utf8');
 
 test('actual app + context modules: sample switches region, computes loops, keeps imported history, no external network',async()=>{
- const nodes=new Map(),workers=[],fetches=[],errors=[];let resizeMap;
+ const nodes=new Map(),workers=[],fetches=[],errors=[];let resizeMap,failRegionFetch=false,nextWorkerResult=null;
  const canvasCalls=new Set(['setLineDash','arc','fillRect']);
  let doc;
  class E extends EventTarget{
@@ -56,6 +56,7 @@ test('actual app + context modules: sample switches region, computes loops, keep
  set('fetch',async input=>{
   const u=new URL(input);fetches.push(u.href);
   assert.equal(u.protocol,'file:','External fetch attempted');
+  if(failRegionFetch&&u.pathname.endsWith('/new-york/graph.json'))return new Response('unavailable',{status:503});
   return new Response(await readFile(u));
  });
  set('Worker',class{
@@ -65,7 +66,18 @@ test('actual app + context modules: sample switches region, computes loops, keep
    this.worker.on('message',data=>{try{this.onmessage?.({data})}catch(e){errors.push(e)}});
    this.worker.on('error',e=>{errors.push(e);this.onerror?.(e)});
   }
-  postMessage(msg,transfer){this.worker.postMessage(msg,transfer)}
+  postMessage(msg,transfer){
+   // Controlled failure/empty messages for UI state tests. All normal
+   // generation still uses the actual regional Node worker.
+   if(msg.type==='generate'&&nextWorkerResult){
+    const fixture=nextWorkerResult;nextWorkerResult=null;
+    queueMicrotask(()=>{
+     this.onmessage?.({data:{type:'progress',id:msg.id,regionId:msg.req.regionId,stage:2,count:0}});
+     assert.match(el('routeStateProgress').textContent,/Search pass 2 of 5 completed/);
+     this.onmessage?.({data:{id:msg.id,regionId:msg.req.regionId,...fixture}});
+    });
+   }else this.worker.postMessage(msg,transfer);
+  }
   terminate(){this.worker.terminate()}
  });
  const wait=async cond=>{const deadline=Date.now()+15000;while(!cond()){if(errors.length)throw errors[0];if(Date.now()>deadline)throw Error('Worker did not produce UI result');await new Promise(r=>setTimeout(r,25));}};
@@ -74,6 +86,9 @@ test('actual app + context modules: sample switches region, computes loops, keep
   const ctx=await import('../runweave/context-ui.mjs');
   await wait(()=>app.getPublicPlan().routes?.length>0);
   assert(el('routes').children.length===3);
+  assert(el('routeState').hidden&&!el('routes').hidden&&!el('selectedBadge').hidden&&!el('detailLimits').hidden);
+  assert.equal(el('routeState').dataset.state,'results');
+  assert.equal(el('routes').attrs['aria-busy'],'false');
   assert.equal(el('mapTitle').textContent,'Route A');
   assert.equal(el('showAlternatives').attrs['aria-pressed'],'false');
   assert(!el('showAlternatives').disabled&&el('alternativeLegend').hidden);
@@ -97,8 +112,15 @@ test('actual app + context modules: sample switches region, computes loops, keep
   await el('historyFiles').onchange();
   const imported=el('historyStatus').textContent;
   assert.match(imported,/Your imported activities/);
-  el('regionSelect').value='new-york';await el('regionSelect').onchange();
+  // Real loader failure on a locally intercepted regional metadata fetch.
+  failRegionFetch=true;el('regionSelect').value='new-york';const failedLoad=el('regionSelect').onchange();
+  assert.equal(el('routeState').dataset.state,'loading');assert(el('download').disabled&&el('phaseExplorer').hidden);
+  await failedLoad;assert.equal(el('routeState').dataset.state,'region-error');
+  assert(!el('routeStateAction').hidden&&!el('retryRegion').hidden&&el('generate').disabled);
+  assert(el('routes').hidden&&el('detailLimits').hidden);
+  failRegionFetch=false;el('routeStateAction').click();
   await wait(()=>app.getPublicPlan().regionId==='new-york'&&app.getPublicPlan().routes?.length>0);
+  assert.equal(el('routeState').dataset.state,'results');assert(el('retryRegion').hidden);
   presets[0].click();el('generate').click();await wait(()=>app.getPublicPlan().mode==='easy'&&app.getPublicPlan().routes?.length>0);
   await el('tryExample').onclick();
   await wait(()=>app.getPublicPlan().regionId==='bellevue'&&app.getPublicPlan().routes?.length>0);
@@ -203,7 +225,28 @@ test('actual app + context modules: sample switches region, computes loops, keep
   assert(!ctx.getWeatherContext().ok&&!el('comparisonTable').textContent.includes('headwind estimate'));
 
   el('budget').value='20';el('budget').oninput();assert(!el('fitBudget').hidden);assert(el('generate').disabled);
+  assert.equal(el('routeState').dataset.state,'invalid');assert(el('peerGenerate').disabled&&el('detailLimits').hidden);
+  el('routeStateAction').click();assert.equal(doc.activeElement,el('budget'));
   el('budget').value='45';el('budget').oninput();assert(el('fitBudget').hidden);
+  assert.equal(el('routeState').dataset.state,'ready');assert(!el('generate').disabled);
+  nextWorkerResult={type:'error',message:'Synthetic search failure for UI recovery'};
+  el('routeStateAction').click();assert.equal(el('routeState').dataset.state,'searching');
+  assert.equal(el('routes').attrs['aria-busy'],'true');assert(el('peerGenerate').disabled);
+  await wait(()=>el('routeState').dataset.state==='search-error');
+  assert.equal(el('routeStateAction').textContent,'Retry search');assert(!el('generate').disabled);
+  // Recover with actual worker; then simulate a legitimate zero-result
+  // response without running an arbitrary long search for an empty region.
+  el('routeStateAction').click();
+  await wait(()=>app.getPublicPlan().routes?.length>0);
+  const {getRegion}=await import('../runweave/regions.mjs');
+  nextWorkerResult={type:'result',graphVersion:getRegion('boston').graphVersion,result:{routes:[]}};
+  el('generate').click();await wait(()=>el('routeState').dataset.state==='empty');
+  assert.match(el('routeStateTitle').textContent,/No qualifying loops/);
+  assert(el('download').disabled&&el('comparisonPanel').hidden&&el('phaseExplorer').hidden);
+  el('routeStateAction').click();assert.equal(doc.activeElement,el('planner'));
+  el('generate').click();await wait(()=>app.getPublicPlan().routes?.length>0);
+  assert.equal(el('routeState').dataset.state,'results');
+  assert(el('routeState').hidden&&!el('routes').hidden);
   assert(fetches.every(x=>x.startsWith(site.href+'data/')));
   assert.equal(errors.length,0);
   console.log('UI shim: real Bellevue → New York → Bellevue sample → Boston; comparison, phase seek, route/weather selection, invalidation and private history checked; no non-file fetches.');

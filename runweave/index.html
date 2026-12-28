@@ -6,19 +6,30 @@
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
   <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#assistant">Agent</a></nav>
-  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.3</span></div>
+  <div class="header-end"><span class="header-place">Bellevue, WA</span><span class="version">V11.1 · UI V2.2.4</span></div>
 </header>
 <main id="top">
-  <section class="planner-section" id="planner" aria-labelledby="hero-title" tabindex="-1">
+  <section class="product-intro" id="productIntro" aria-labelledby="hero-title">
+    <div class="intro-copy">
+      <h1 id="hero-title">Your workout. <span>Your loop.</span></h1>
+      <p>Plan a run around your time, pace and training goals. No account or AI key.</p>
+    </div>
+    <!-- Reserved for a later, independent product demo. Nothing is rendered until it exists. -->
+    <div id="demoSlot" hidden></div>
+    <div class="intro-actions">
+      <button type="button" id="tryExample" class="sample-cta" disabled aria-describedby="sampleDescription">Try a sample run <span aria-hidden="true">↓</span></button>
+      <span id="sampleDescription">Bellevue · sample weather · history unchanged</span>
+    </div>
+  </section>
+  <section class="planner-section" id="planner" aria-labelledby="plannerHeading" tabindex="-1">
   <div class="workspace">
     <section class="controls panel" aria-label="Workout settings">
       <div class="planner-heading">
-        <div><h1 id="hero-title">Plan your workout</h1><p>Loops shaped around your time, pace and workout. No account or AI key.</p></div>
-        <div class="planner-sample"><button type="button" id="tryExample" class="sample-cta" disabled aria-describedby="sampleDescription">Try a sample run <span aria-hidden="true">↗</span></button><span id="sampleDescription">Bellevue tempo · sample weather · history unchanged</span></div>
+        <h2 id="plannerHeading">Plan your workout</h2>
       </div>
       <div class="planner-fields">
         <div class="planner-field area-field">
-          <label class="fieldlabel" for="regionSelect">Running area <span>bounded coverage</span></label>
+          <label class="fieldlabel" for="regionSelect">Running area</label>
           <div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div>
         </div>
         <div class="planner-field origin-field">
@@ -31,10 +42,10 @@
           <div class="presets" role="group" aria-labelledby="trainingLabel"><button data-mode="easy" aria-pressed="false">Easy</button><button class="active" data-mode="tempo" aria-pressed="true">Tempo</button><button data-mode="hill" aria-pressed="false">Hill</button></div>
         </div>
         <div class="planner-field budget-field">
-          <label class="fieldlabel" for="budget">Time budget <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
+          <label class="fieldlabel" for="budget">Time budget (min)</label><input id="budget" type="number" min="1" max="480" value="45">
           <button class="textbutton" id="fitBudget" hidden>Fit phases to budget</button>
         </div>
-        <div class="summary planner-summary"><div><small>Planned distance</small><strong id="plannedKm">—</strong></div><div><small>Moving time</small><strong id="plannedTime">—</strong></div></div>
+        <div class="summary planner-summary"><div><small>Target distance</small><strong id="plannedKm">—</strong></div><div><small>Moving time</small><strong id="plannedTime">—</strong></div></div>
         <div class="planner-action"><button class="primary" id="generate" disabled>Loading road network…</button></div>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">Preparing the local routing engine.</div>
@@ -47,6 +58,7 @@
       </div>
     </section>
     <section class="right">
+      <section class="run-surface panel" id="runSurface" aria-label="Route and workout workspace">
       <div class="map-route-layout" id="mapWorkspace">
       <div class="map panel">
         <div class="map-top"><div><span class="map-region" id="mapRegion">Bellevue, WA</span><h2 id="mapTitle">Your running loop</h2></div><div class="map-tools"><button type="button" id="showAlternatives" aria-pressed="false" aria-controls="map" disabled>Show alternatives</button><button id="fit" title="Fit visible routes to view">Fit view</button><button id="reset" title="Reset map">Reset view</button><button id="panMap" class="touch-pan" aria-pressed="false" title="Enable touch dragging on the map">Touch pan</button></div></div>
@@ -55,15 +67,19 @@
         <p id="mapInspection" class="map-inspection" hidden></p>
       </div>
       <section class="route-sidebar panel" id="routeSidebar" aria-labelledby="routesHeading">
-        <div class="results-head" id="compare"><div><h2 id="routesHeading">Choose your loop</h2><p id="resultsInfo" role="status">Finding your first running loop…</p></div><button id="download" disabled class="secondary">Export GPX ↓</button></div>
+        <div class="results-head" id="compare"><div><h2 id="routesHeading">Choose your loop</h2><p id="resultsInfo" role="status"></p></div><button id="download" disabled class="secondary">Export GPX ↓</button></div>
         <div id="routeTarget" class="route-target" hidden></div>
-        <div id="routes" class="routes" aria-live="polite"><div class="empty panel">Your route options will appear here.</div></div>
+        <div id="routeState" class="route-state" data-state="loading">
+          <div class="state-copy" role="status" aria-live="polite"><div class="state-heading"><span id="routeStateSpinner" class="state-spinner" aria-hidden="true"></span><strong id="routeStateTitle" tabindex="-1">Loading the road network</strong></div><p id="routeStateBody">Preparing the local map and router.</p><p id="routeStateProgress" hidden></p></div>
+          <button type="button" id="routeStateAction" class="secondary" hidden></button>
+        </div>
+        <div id="routes" class="routes" aria-live="polite" aria-busy="true" hidden></div>
         <div class="compare-actions"><a href="#comparisonPanel" id="comparisonLink" class="inline-link" hidden>Full comparison ↓</a><a href="#weatherPanel" class="inline-link">Weather</a><a href="#historyPanel" class="inline-link">Activity history</a><button class="textbutton" id="windPick" disabled>Lowest estimated headwind</button></div>
         <div id="routeWeather" class="route-weather" hidden></div>
       </section>
       </div>
       <section class="detail panel" id="route-detail">
-        <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Select a route to view its workout.</p></div><div id="selectedBadge" class="version">NO ROUTE</div></div>
+        <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Generate a loop to explore its phases and elevation.</p></div><div id="selectedBadge" class="version" hidden>NO ROUTE</div></div>
         <div id="phaseExplorer" hidden>
           <div class="phase-explorer-heading"><h3>Workout phases</h3><button type="button" class="textbutton" id="clearInspection" disabled hidden>Show whole loop</button></div>
           <div id="phasebar" class="phasebar"><div id="phaseLegend" class="phaselegend" role="group" aria-label="Inspect a workout phase"></div></div>
@@ -78,7 +94,8 @@
             <a id="inspectionMapLink" href="#map" class="inline-link" hidden>See highlighted phase on map ↑</a>
           </div>
         </div>
-        <details class="detail-limits"><summary>Route details &amp; estimates</summary><p id="detailMetrics">Generate a route to inspect the workout.</p><p>Phase boundaries follow entered duration and pace. Moving times exclude delays. Terrain estimate · No live traffic.</p></details>
+        <details class="detail-limits" id="detailLimits" hidden><summary>Route details &amp; estimates</summary><p id="detailMetrics">Generate a route to inspect the workout.</p><p>Phase boundaries follow entered duration and pace. Moving times exclude delays. Terrain estimate · No live traffic.</p></details>
+      </section>
       </section>
       <details id="comparisonPanel" class="comparison-panel panel disclosure" hidden>
         <summary id="comparisonHeading">Full comparison</summary>

@@ -23,14 +23,14 @@ for(const m of html.matchAll(/<(\/?)([a-z][\w-]*)\b([^>]*)>/gi)){
 const id=n=>ids.get(n);
 const hasClass=(node,c)=>String(node?.attrs.class??'').split(/\s+/).includes(c);
 const ancestor=(node,predicate)=>{for(let n=node?.parent;n;n=n.parent)if(predicate(n))return n;return null};
-test('Phase 2.2: toolbar follows header, fields in one logical group, map and route sidebar share a row',()=>{
+test('Phase 2.2/2.4: toolbar below independent intro, fields in one logical group, map and route sidebar share a row',()=>{
  const planner=id('planner'),controls=ancestor(id('regionSelect'),n=>hasClass(n,'controls'));
  assert.equal(planner.parent.name,'main');
- assert.equal(planner.parent.children[0],planner,'Marketing hero remains above toolbar');
+ assert.deepEqual(planner.parent.children.slice(0,2),[id('productIntro'),planner],'Intro must be separate from planner');
  const fields=ancestor(id('regionSelect'),n=>hasClass(n,'planner-fields'));
  assert(fields&&ancestor(fields,n=>n===controls));
  for(const key of ['origin','trainingLabel','budget','plannedKm','plannedTime','generate'])assert(ancestor(id(key),n=>n===fields),key+' outside toolbar');
- assert(ancestor(id('tryExample'),n=>n===controls));
+ assert(ancestor(id('tryExample'),n=>n===id('productIntro')));
  assert(ancestor(id('phaseEditor'),n=>n===controls));
  const row=id('mapWorkspace'),map=ancestor(id('map'),n=>hasClass(n,'map')),side=id('routeSidebar');
  assert.equal(map.parent,row);assert.equal(side.parent,row);
@@ -41,8 +41,9 @@ test('Phase 2.2: full-width workout immediately follows map row; comparison rema
  const row=id('mapWorkspace'),workout=id('route-detail'),comparison=id('comparisonPanel');
  assert.equal(row.parent,workout.parent);
  assert.equal(workout.parent.children.indexOf(workout),row.parent.children.indexOf(row)+1);
- assert.equal(comparison.parent,workout.parent);
- assert.equal(comparison.parent.children.indexOf(comparison),workout.parent.children.indexOf(workout)+1);
+ const surface=id('runSurface');assert.equal(row.parent,surface);
+ assert.equal(comparison.parent,surface.parent);
+ assert.equal(comparison.parent.children.indexOf(comparison),surface.parent.children.indexOf(surface)+1);
  assert.equal(id('comparisonLink').attrs.href,'#comparisonPanel');
  assert.equal(comparison.name,'details');assert(!('open' in comparison.attrs));
  for(const key of ['phaseLegend','elevation','routePosition','phaseFocus'])assert(ancestor(id(key),n=>n===workout));

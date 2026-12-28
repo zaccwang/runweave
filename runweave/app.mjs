@@ -4,7 +4,7 @@ import {addTrace} from './trace-store.mjs';
 import {remoteSolve} from './peer.mjs';
 import {ROUTE_ORIGIN} from './peer-config.mjs';
 import {workHeadwind} from './weather.mjs';
-import {describeMode,quickRoutePresentation,comparisonRows,inspectDistance,phasePresentation,routeBounds,profilePlot,profileDistanceAtPoint} from './ui-presentation.mjs';
+import {describeMode,quickRoutePresentation,comparisonRows,inspectDistance,phasePresentation,routeBounds,profilePlot,profileDistanceAtPoint,plannerState} from './ui-presentation.mjs';
 
 import {decodeGraph,nearest,normalizePlan} from './engine.mjs';
 const $=id=>document.getElementById(id);
@@ -19,11 +19,19 @@ export function getRegionId(){return regionId;}
 let mode='tempo',phases=structuredClone(modePresets.tempo),g,worker,ready=false,busy=false,start=-1,result=null,selected=0,reqId=0,view={x:0,y:0,scale:.1},dirty=true;
 const canvas=$('map'),ctx=canvas.getContext('2d'),profile=$('elevation');
 let inspectionRoute=null,inspectionDistance=null,viewKind='region',showAlternatives=false;
+let regionFailure='',searchFailure='',validationFailure='',searchPass=null,peerPending=false;
 const phaseNames=['Warm-up','Easy run','Tempo','Hill work','Interval','Recovery','Cool-down'];
 const parsePace=value=>{let m=String(value).trim().match(/^(\d{1,2}):(\d{2})$/);return m&&Number(m[2])<60?Number(m[1])+Number(m[2])/60:NaN;};
 export function request(){return {regionId,mode,start,budget:Number($('budget').value),phases:phases.map(p=>({...p,pace:parsePace(p.pace)}))}}
 function status(t,error=false){$('status').textContent=t;$('status').classList.toggle('error',error)}
-function invalidate(){$('exampleNotice').hidden=true;window.dispatchEvent(new Event('runweave-context-change'));if(ready)$('generate').textContent='Generate routes';dirty=true;result=null;selected=0;showAlternatives=false;reqId++;busy=false;$('download').disabled=true;renderResults();draw();}
+function invalidate(){
+ $('exampleNotice').hidden=true;
+ if(ready)$('generate').textContent='Generate routes';
+ dirty=true;result=null;selected=0;showAlternatives=false;reqId++;busy=false;peerPending=false;
+ searchFailure='';validationFailure='';searchPass=null;
+ $('download').disabled=true;renderResults();draw();
+ window.dispatchEvent(new Event('runweave-context-change'));
+}
 function updateSummary(){
   let planned=phases.reduce((s,p)=>s+Number(p.minutes),0),km=phases.reduce((s,p)=>s+Number(p.minutes)/parsePace(p.pace),0);
   $('plannedKm').innerHTML=Number.isFinite(km)?km.toFixed(2)+' <em>km</em>':'—';
@@ -31,8 +39,14 @@ function updateSummary(){
   $('phaseCount').textContent=phases.length+' phase'+(phases.length===1?'':'s');
   const budget=Number($('budget').value);
   $('fitBudget').hidden=!(Number.isFinite(planned)&&Number.isFinite(budget)&&budget>0&&planned>budget);
-  try{normalizePlan(request());$('generate').disabled=!ready||busy; if(dirty&&ready)status('Ready to calculate.'); $('peerGenerate').disabled=!ready||busy;}
-  catch(e){$('generate').disabled=true;status(e.message,true);}
+  validationFailure='';
+  try{normalizePlan(request());}
+  catch(e){validationFailure=e.message;}
+  const available=ready&&!busy&&!validationFailure&&g&&start>=0;
+  $('generate').disabled=!available;$('peerGenerate').disabled=!available;
+  if(ready&&validationFailure)status(validationFailure,true);
+  else if(ready&&dirty&&!busy)status('');
+  renderRouteState();
 }
 export function fitWorkout(maxKm=Infinity){
  const raw=request(),mins=raw.phases.reduce((s,p)=>s+p.minutes,0),km=raw.phases.reduce((s,p)=>s+p.minutes/p.pace,0);
@@ -80,29 +94,47 @@ function setStart(n,snap=0,preset=''){
 }
 export function launch(){
  if(!ready||busy||!g||start<0)return;
- try{normalizePlan(request())}catch(e){status(e.message,true);return;}
- busy=true;dirty=false;result=null;showAlternatives=false;routeSource='Local worker';renderResults();draw();$('generate').disabled=true;$('generate').textContent='Finding loops…';status('Searching local road network…');
- worker.postMessage({type:'generate',id:++reqId,req:request()});
+ try{normalizePlan(request())}catch(e){validationFailure=e.message;status(e.message,true);renderRouteState();return;}
+ busy=true;dirty=false;result=null;showAlternatives=false;peerPending=false;
+ searchFailure='';validationFailure='';searchPass=null;routeSource='Local worker';
+ $('generate').disabled=true;$('peerGenerate').disabled=true;$('generate').textContent='Finding loops…';status('');
+ renderResults();draw();
+ try{worker.postMessage({type:'generate',id:++reqId,req:request()});}
+ catch(e){failRegion('Routing worker unavailable. Retry the area.');}
 }
 $('generate').onclick=launch;
+function failRegion(message){
+ if(peerPending)$('peerStatus').textContent='Independent comparison interrupted. Retry the area.';
+ clearTimeout(workerTimer);worker?.terminate();worker=null;ready=false;busy=false;peerPending=false;
+ regionFailure=message||'Area unavailable. Retry the area.';searchPass=null;result=null;selected=0;showAlternatives=false;reqId++;
+ $('generate').disabled=true;$('generate').textContent='Area unavailable';$('peerGenerate').disabled=true;
+ $('retryRegion').hidden=false;status(regionFailure,true);
+ $('mapHint').textContent=g?'Router unavailable · retry area':'Map unavailable · retry area';
+ renderResults();draw();
+}
+function failSearch(message){
+ busy=false;peerPending=false;searchFailure=message||'Route search interrupted.';searchPass=null;
+ $('generate').textContent='Generate routes';status(searchFailure,true);
+ updateSummary();renderResults();draw();
+}
 function startWorker(buffer,meta,epoch){
  const w=new Worker('./worker.mjs',{type:'module'});worker=w;const r=getRegion(regionId);
- workerTimer=setTimeout(()=>{if(epoch===regionEpoch&&worker===w){w.terminate();ready=false;busy=false;status('Road network worker timed out. Retry the region.',true);$('retryRegion').hidden=false;}},20000);
+ workerTimer=setTimeout(()=>{if(epoch===regionEpoch&&worker===w)failRegion('Road network worker timed out. Retry the area.');},20000);
  w.onmessage=({data:m})=>{
   if(epoch!==regionEpoch||w!==worker)return;
-  if(m.type==='ready'){clearTimeout(workerTimer);if(m.regionId!==regionId||m.graphVersion!==r.graphVersion){status('Region worker version mismatch.',true);$('retryRegion').hidden=false;return;}ready=true;$('generate').textContent='Generate routes';updateSummary();launch();return;}
-  if(m.id===undefined&&m.type==='error'){clearTimeout(workerTimer);ready=false;busy=false;status(m.message,true);$('retryRegion').hidden=false;return;}
+  if(m.type==='ready'){clearTimeout(workerTimer);if(m.regionId!==regionId||m.graphVersion!==r.graphVersion){failRegion('Region worker version mismatch. Retry the area.');return;}ready=true;regionFailure='';$('generate').textContent='Generate routes';updateSummary();launch();return;}
+  if(m.id===undefined&&m.type==='error'){failRegion(m.message);return;}
   if(m.id!==reqId||m.regionId!==regionId)return;
-  if(m.type==='progress'){status('Search pass '+m.stage+' / 5 · '+m.count+' diverse loops found');return;}
+  if(m.type==='progress'){searchPass=m.stage;renderRouteState();return;}
   busy=false;$('generate').textContent='Generate routes';$('generate').disabled=!ready;
   $('peerGenerate').disabled=!ready;
-  if(m.type==='error'){status(m.message,true);return;}
-  if(m.graphVersion!==r.graphVersion){status('Region result version mismatch.',true);return;}
-  result=m.result;selected=0;
-  status(result.routes.length?'':'No route met all constraints. Try another origin or a longer duration.',!result.routes.length);
+  if(m.type==='error'){failSearch(m.message);return;}
+  if(m.graphVersion!==r.graphVersion){failRegion('Region result version mismatch. Retry the area.');return;}
+  result=m.result;selected=0;searchPass=null;searchFailure='';
+  status('');
   renderResults();if(result.routes.length)fitRoutes();else draw();
  };
- w.onerror=()=>{if(epoch!==regionEpoch||w!==worker)return;clearTimeout(workerTimer);ready=false;busy=false;status('Routing worker failed. Retry the region.',true);$('retryRegion').hidden=false;};
+ w.onerror=()=>{if(epoch!==regionEpoch||w!==worker)return;failRegion('Routing worker failed. Retry the area.');};
  const workerBuffer=buffer.slice(0); // Keep the main-thread graph's typed-array backing buffer intact.
  w.postMessage({type:'init',regionId:r.id,meta,buffer:workerBuffer},[workerBuffer]);
 }
@@ -123,7 +155,7 @@ function trace(c,r,project,from=0,to=r.length){
 function currentInspection(r=result?.routes[selected]){return inspectionRoute===r?inspectDistance(r,inspectionDistance):null;}
 function draw(){
  const {w,h,c}=resolution(canvas);c.fillStyle='#f0f3ee';c.fillRect(0,0,w,h);
- if(!g)return;
+ if(!g){$('scale').textContent='';$('scale').style.width='0px';return;}
  const project=(x,y)=>point(x,y,w,h);
  const [minX,maxY]=unpoint(-8,-8,w,h),[maxX,minY]=unpoint(w+8,h+8,w,h);
  // Real walking graph rendered locally, with edge categories from OSM.
@@ -190,6 +222,7 @@ function fitRoutes(){
 $('fit').onclick=fitRoutes;$('reset').onclick=resetView;
 function syncMapControls(){
  const n=result?.routes.length??0;
+ for(const id of ['fit','reset','plus','minus','panMap'])$(id).disabled=!g;
  $('showAlternatives').disabled=n<2;
  $('showAlternatives').setAttribute('aria-pressed',String(n>1&&showAlternatives));
  $('showAlternatives').textContent=n>1&&showAlternatives?'Hide alternatives':'Show alternatives';
@@ -239,17 +272,41 @@ let activeWeather=null,weatherLabel='',routeSource='Local worker';
 export function setWeatherWindow(w,label=''){activeWeather=w;weatherLabel=w?label:'';renderResults();draw();}
 export function chooseWindRoute(){if(!activeWeather||!result?.routes.length)return;selected=result.routes.reduce((best,r,i)=>workHeadwind(r,g,activeWeather)<workHeadwind(result.routes[best],g,activeWeather)?i:best,0);renderResults();drawSelection();}
 export function getPublicPlan(){const r=request();let plan;try{plan=normalizePlan(r)}catch(e){return {ok:false,regionId,reason:e.message}};return {ok:true,regionId,mode:r.mode,budget:r.budget,phases:r.phases.map(({kind,minutes,pace})=>({kind,minutes,pace})),targetKm:plan.target/1000,routeSource,routes:result?.routes.map(r=>({km:r.length/1000,minutes:r.estimatedMinutes,ascentM:r.gain,workSignals:r.focusSignals}))??[],peer:ROUTE_ORIGIN,limitations:'No exact origin, history, or raw GPX is included. No live road information.'};}
+function renderRouteState(){
+ const state=plannerState({ready,busy,routeCount:result?.routes.length??null,regionFailure,validationFailure,searchFailure,searchPass,peerPending});
+ const box=$('routeState'),holder=$('routes'),action=$('routeStateAction');
+ box.dataset.state=state.kind;box.hidden=state.kind==='results';holder.hidden=!box.hidden;
+ holder.setAttribute('aria-busy',String(state.kind==='loading'||state.kind==='searching'));
+ $('routeStateSpinner').hidden=!state.spin;
+ for(const [id,value] of [['routeStateTitle',state.title??''],['routeStateBody',state.body??''],['routeStateProgress',state.progress??'']]){
+  if($(id).textContent!==value)$(id).textContent=value;
+ }
+ $('routeStateProgress').hidden=!state.progress;
+ action.hidden=!state.action;action.dataset.action=state.action??'';action.textContent=state.label??'';
+ // Keep the route rail and workout in agreement even while a worker has
+ // no result. All old result controls are disabled by renderResults.
+ if(!box.hidden)$('resultsInfo').textContent='';
+}
+$('routeStateAction').onclick=()=>{
+ switch($('routeStateAction').dataset.action){
+  case 'retry-region':$('routeStateTitle').focus({preventScroll:true});$('retryRegion').click();break;
+  case 'generate':$('routeStateTitle').focus({preventScroll:true});$('generate').click();break;
+  case 'review-workout':
+   $('planner').focus({preventScroll:true});$('planner').scrollIntoView({block:'start'});
+   if(validationFailure&&!$('fitBudget').hidden)$('budget').focus({preventScroll:true});
+   else if(validationFailure)$('phaseEditor').open=true;
+   break;
+ }
+};
 function renderResults({focusSelected=false}={}){
  const holder=$('routes'),target=$('routeTarget'),explain=$('rankExplanation');
- const restoreFocus=focusSelected||holder.contains(document.activeElement);
- syncMapControls();
+ const restoreFocus=focusSelected||holder.contains(document.activeElement)||document.activeElement===$('routeStateTitle')||document.activeElement===$('routeStateAction');
+ syncMapControls();renderRouteState();
  holder.replaceChildren();target.hidden=true;explain.textContent='';$('rankDetails').hidden=true;
  $('comparisonPanel').hidden=true;$('comparisonLink').hidden=true;$('comparisonTable').replaceChildren();$('computeInfo').textContent='';$('routeWeather').hidden=true;$('routeWeather').textContent='';
  $('windPick').disabled=!(activeWeather&&result?.routes.length);
  if(!result?.routes.length){
   $('comparisonPanel').open=false;$('rankDetails').open=false;
-  let el=document.createElement('div');el.className='empty panel';el.textContent=result?'No candidate met all constraints. Try adjusting the workout or start.':busy?'Searching the local road network…':'Generate routes to compare your options.';
-  holder.append(el);$('resultsInfo').textContent=result?'No valid routes · broaden your search or adjust the plan.':busy?'Calculating…':'Set your workout and starting point.';
   $('download').disabled=true;renderDetail();return
  }
  const plan=normalizePlan(request()),count=plan.phases.filter(p=>p.kind==='work').length;
@@ -326,8 +383,9 @@ function renderDetail(){
  const r=result?.routes[selected];
  if(inspectionRoute!==r){inspectionRoute=r??null;inspectionDistance=null;}
  $('selectedBadge').textContent=r?'ROUTE '+String.fromCharCode(65+selected):'NO ROUTE';
+ $('selectedBadge').hidden=!r;$('detailLimits').hidden=!r;if(!r)$('detailLimits').open=false;
  $('detailMetrics').textContent=r?'Repeated '+(100*r.repeat).toFixed(1)+'% · max shared '+(100*r.overlap).toFixed(1)+'% · '+r.signals+' mapped signals':'Generate a route to inspect the workout.';
- $('detailInfo').textContent=r?(r.length/1000).toFixed(2)+' km · '+r.estimatedMinutes.toFixed(1)+' min est. moving · +'+Math.round(r.gain)+' m ascent (est.)':'Select a route to view its workout.';
+ $('detailInfo').textContent=r?(r.length/1000).toFixed(2)+' km · '+r.estimatedMinutes.toFixed(1)+' min est. moving · +'+Math.round(r.gain)+' m ascent (est.)':'Generate a loop to explore its phases and elevation.';
  $('phaseExplorer').hidden=!r;
  $('routePosition').disabled=!r;
  if(r)for(const [i,p] of r.phases.entries()){
@@ -441,7 +499,7 @@ const regionSelect=$('regionSelect');
 for(const r of REGIONS){const o=document.createElement('option');o.value=r.id;o.textContent=r.name;regionSelect.append(o);}
 async function selectRegion(id){
  const r=getRegion(id),epoch=++regionEpoch;regionId=r.id;regionSelect.value=r.id;
- clearTimeout(workerTimer);worker?.terminate();worker=null;ready=false;busy=false;start=-1;g=null;oriDefault=null;drag=null;
+ clearTimeout(workerTimer);worker?.terminate();worker=null;ready=false;busy=false;peerPending=false;regionFailure='';searchFailure='';validationFailure='';searchPass=null;start=-1;g=null;oriDefault=null;drag=null;
  $('generate').disabled=true;$('generate').textContent='Loading road network…';$('retryRegion').hidden=true;
  $('origin').replaceChildren(new Option('Choose on map',''));$('origin').disabled=true;$('originHint').textContent='Loading selected region…';$('originSummary').textContent='Loading start locations…';
  $('regionCoverage').textContent=r.coverage+' · bounded study area';$('coverageNodes').textContent=r.nodes.toLocaleString('en-US');$('graphSize').textContent=(r.bytes/1e6).toFixed(1)+' MB graph';$('mapRegion').textContent=r.name;
@@ -450,7 +508,7 @@ async function selectRegion(id){
  $('graphDownload').href='./'+r.binary;$('graphMetaDownload').href='./'+r.meta;
  activeWeather=null;weatherLabel='';$('peerGenerate').disabled=true;$('peerStatus').textContent='Local only · No request sent.';
  invalidate();window.dispatchEvent(new CustomEvent('runweave-region-change',{detail:{regionId:r.id}}));
- status('Loading and verifying '+r.name+' region pack…');
+ status('');
  try{
   const {graph,meta,buffer}=await loadGraph(r.id);
   if(epoch!==regionEpoch)return;g=graph;
@@ -460,13 +518,13 @@ async function selectRegion(id){
   $('origin').prepend(new Option(r.name+' · demo origin','default'));$('origin').disabled=false;
   $('origin').onchange=()=>{if(!g||!$('origin').value){status('Click the map to choose a start.');return;}const n=$('origin').value==='default'?oriDefault.node:Number($('origin').value);setStart(n,0,$('origin').value);view.x=g.x[n];view.y=g.y[n];draw();};
   setStart(oriDefault.node,0,'default');resetView();updateMapHint();startWorker(buffer,meta,epoch);
- }catch(e){if(epoch!==regionEpoch)return;status('Unable to load '+r.name+': '+e.message,true);$('retryRegion').hidden=false;$('mapHint').textContent='Region unavailable';}
+ }catch(e){if(epoch!==regionEpoch)return;failRegion('Unable to load '+r.name+': '+e.message);}
 }
 regionSelect.onchange=()=>selectRegion(regionSelect.value);$('retryRegion').onclick=()=>selectRegion(regionId);
 // Explicit local example. This resets only public workout inputs, not activity history.
 export async function loadExampleWorkout(){
  $('budget').value='45';setMode('tempo');
- if(regionId!==DEFAULT_REGION||!g||!oriDefault){await selectRegion(DEFAULT_REGION);}
+ if(regionId!==DEFAULT_REGION||!g||!oriDefault||regionFailure){await selectRegion(DEFAULT_REGION);}
  else {setStart(oriDefault.node,0,'default');resetView();if(ready)launch();}
  const stillExample=regionId===DEFAULT_REGION&&g&&oriDefault&&start===oriDefault.node&&mode==='tempo'&&Number($('budget').value)===45&&JSON.stringify(phases)===JSON.stringify(modePresets.tempo);
  if(stillExample)$('peerStatus').textContent='Local sample · No request sent.';
@@ -502,7 +560,7 @@ $('peerGenerate').onclick=()=>{
   if(dlg.returnValue!=='allow'){addTrace({kind:'consent',channel:'Direct action bridge',origin:ROUTE_ORIGIN,status:'declined',args:{...payload,detail:'geometry'},privateMap:true});$('peerStatus').textContent='Declined. No peer request was sent. Local routes remain available.';return;}
   if(JSON.stringify(request())!==JSON.stringify(raw)){$('peerStatus').textContent='Workout changed. Request again.';return;}
   addTrace({kind:'consent',channel:'Direct action bridge',origin:ROUTE_ORIGIN,status:'allowed',args:{...payload,detail:'geometry'},privateMap:true});
-  const id=++reqId;busy=true;$('generate').disabled=true;$('peerGenerate').disabled=true;
+  const id=++reqId;busy=true;peerPending=true;searchFailure='';searchPass=null;$('generate').disabled=true;$('peerGenerate').disabled=true;renderRouteState();
   $('peerStatus').textContent='Contacting RouteWeave…';let remoteTimer;
   try{
    const out=await Promise.race([remoteSolve(payload),new Promise((_,reject)=>remoteTimer=setTimeout(()=>reject(Error('Peer timeout')),22000))]);
@@ -510,9 +568,9 @@ $('peerGenerate').onclick=()=>{
    if(out.regionId!==regionId||out.graphVersion!==getRegion(regionId).graphVersion||out.result.start!==start||!Array.isArray(out.result.routes)||out.result.routes.length>3||out.result.routes.some(r=>!Array.isArray(r.nodes)||r.nodes[0]!==start||r.nodes.at(-1)!==start||r.nodes.length!==r.cumulative?.length||r.nodes.some(n=>!Number.isInteger(n)||n<0||n>=g.x.length)||!Number.isFinite(r.length)||!Array.isArray(r.phases)))throw Error('Peer returned incompatible route geometry.');
    result=out.result;for(const route of result.routes)route.phases.forEach((p,i)=>p.name=raw.phases[i]?.name||p.name);routeSource='RouteWeave · remote bridge';selected=0;showAlternatives=false;dirty=false;
    $('peerStatus').textContent='Received '+result.routes.length+' loops from '+ROUTE_ORIGIN+' (official action bridge).';
-   status(result.routes.length?'':'Peer returned no qualifying routes.',!result.routes.length);renderResults();fitRoutes();
+   status('');renderResults();fitRoutes();
   }catch(e){if(id===reqId){$('peerStatus').textContent='Peer unavailable: '+e.message+'. Falling back to local worker.';addTrace({kind:'fallback',channel:'Local worker',origin:location.origin,status:'fallback'});busy=false;launch();}}
-  finally{clearTimeout(remoteTimer);if(id===reqId){busy=false;updateSummary();}}
+  finally{clearTimeout(remoteTimer);if(id===reqId){busy=false;peerPending=false;updateSummary();}}
  };
 };
 

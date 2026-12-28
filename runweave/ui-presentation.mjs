@@ -149,3 +149,19 @@ export function profileDistanceAtPoint(length,width,height,x,y){
      x<p.left||x>p.right||y<p.bandTop||y>p.bottom)return null;
   return length*(x-p.left)/(p.right-p.left);
 }
+
+// Presentation only: distinguish real asynchronous states from an empty
+// result. No guessed route cards, completion percentages or safety claims.
+export function plannerState({ready=false,busy=false,routeCount=null,regionFailure='',validationFailure='',searchFailure='',searchPass=null,peerPending=false}={}){
+  if(regionFailure)return {kind:'region-error',title:'Map unavailable',body:'Reload the selected running area, or choose another area.',action:'retry-region',label:'Retry area'};
+  if(!ready)return {kind:'loading',title:'Loading the road network',body:'Preparing the local map and router.',spin:true};
+  if(routeCount>0)return {kind:'results'};
+  if(validationFailure)return {kind:'invalid',title:'Review your workout',body:'Resolve the message in the workout settings to generate loops.',action:'review-workout',label:'Review settings'};
+  if(busy)return peerPending
+    ?{kind:'searching',title:'Waiting for RouteWeave',body:'Running the requested independent comparison.',spin:true}
+    :{kind:'searching',title:'Finding your loops',body:'Searching the local road network for this workout.',spin:true,
+      progress:Number.isInteger(searchPass)&&searchPass>=1&&searchPass<=5?'Search pass '+searchPass+' of 5 completed':null};
+  if(searchFailure)return {kind:'search-error',title:'Search interrupted',body:'Try generating again, or change your workout.',action:'generate',label:'Retry search'};
+  if(routeCount===0)return {kind:'empty',title:'No qualifying loops',body:'Try a different start or adjust your workout. Route constraints are unchanged.',action:'review-workout',label:'Adjust workout'};
+  return {kind:'ready',title:'Ready for a new loop',body:'Generate routes using your updated workout and start.',action:'generate',label:'Generate routes'};
+}

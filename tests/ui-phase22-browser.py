@@ -22,7 +22,7 @@ def bounds(page):
     return page.evaluate("""()=>{
       const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
       return {viewport:{w:innerWidth,h:innerHeight,docW:document.documentElement.scrollWidth},
-        header:rect('.site-header'),toolbar:rect('.controls'),main:rect('#mapWorkspace'),
+        header:rect('.site-header'),intro:rect('#productIntro'),toolbar:rect('.controls'),main:rect('#mapWorkspace'),surface:rect('#runSurface'),
         map:rect('.map.panel'),canvas:rect('#map'),rail:rect('#routeSidebar'),workout:rect('#route-detail'),comparison:rect('#comparisonPanel'),
         fields:[...document.querySelector('.planner-fields').children].map(e=>e.getBoundingClientRect().toJSON()),
         cards:[...document.querySelectorAll('.route')].map(e=>e.getBoundingClientRect().toJSON())};
@@ -34,7 +34,8 @@ def validate_layout(page,w,h,initial=True):
     check(b["viewport"]["docW"]<=w, "Page horizontal overflow")
     check(b["canvas"]["height"]>=285 and b["canvas"]["width"]>=250,"Map too small")
     check(close(b["toolbar"]["x"],b["main"]["x"]) and close(b["toolbar"]["width"],b["main"]["width"]),"Toolbar not full width")
-    check(0<=b["toolbar"]["top"]-b["header"]["bottom"]<=32,"Toolbar not directly beneath header")
+    check(0<=b["intro"]["top"]-b["header"]["bottom"]<=32,"Intro not beneath header")
+    check(0<=b["toolbar"]["top"]-b["intro"]["bottom"]<=24,"Toolbar not directly beneath intro")
     check(0<=b["main"]["top"]-b["toolbar"]["bottom"]<=24,"Map row not directly beneath toolbar")
     if w>980:
         check(close(b["map"]["top"],b["rail"]["top"]),"Map and route rail not top-aligned")
@@ -47,7 +48,8 @@ def validate_layout(page,w,h,initial=True):
             check(max(card["bottom"] for card in b["cards"])<=h,"Initial candidate cards below first viewport")
     else:
         check(b["rail"]["top"]>=b["map"]["bottom"] and close(b["rail"]["x"],b["map"]["x"]),"Narrow layout not stacked")
-    check(0<=b["workout"]["top"]-max(b["map"]["bottom"],b["rail"]["bottom"])<=24,"Workout detail not immediately below map row")
+    check(0<=b["workout"]["top"]-max(b["map"]["bottom"],b["rail"]["bottom"])<=3,"Workout detail not fused with map row")
+    check(close(b["surface"]["top"],b["main"]["top"]) and close(b["surface"]["bottom"],b["workout"]["bottom"]),"Map and workout are not one surface")
     check(close(b["workout"]["width"],b["main"]["width"]) and close(b["workout"]["x"],b["main"]["x"]),"Workout not full width")
     check(b["comparison"]["top"]>=b["workout"]["bottom"],"Comparison inserted before workout")
     if w>1050:
