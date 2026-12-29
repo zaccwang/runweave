@@ -194,3 +194,39 @@ data. On any release-blocking issue, stop; restore the prior successful
 production deployments using the existing Cloudflare dashboard, then
 verify both origins. Keep two known-good project deployments available.
 Only after the hosted checks pass should the new demo be recorded.
+
+## 7. Windows TLS transport hotfix
+
+Owner production test on 2026-12-28: the intended two local production
+inventories were constructed successfully, but urllib rejected the TLS
+certificate chain as expired for every public asset. Windows curl.exe
+successfully returned HTTP 200 for RunWeave's manifest with wildcard
+CORS and application/json. The precise certificate in the failing
+Python chain has not been identified.
+
+The check now supports an explicit alternate HTTPS transport using the
+installed curl executable:
+
+```powershell
+python tools/check_deployment.py public --run-origin $RunOrigin --route-origin $RouteOrigin --transport curl
+```
+
+This explicitly asks curl to perform normal certificate validation,
+ignores curlrc, uses HTTPS only, follows only checked same-origin
+redirects and compares the full expected byte length/hash and all
+existing response headers. No insecure mode, real provider request or
+deployment change is involved. Certificate errors stop the scan
+rather than repeating the same failure 93 times. The underlying
+Python trust-chain difference may still need a separate diagnosis.
+
+Extract the hotfix in the already-built detached deployment worktree
+and also in the source repository so the correction persists in CI.
+The patch contains only tools/check_deployment.py, tests/test_check_deployment.py,
+and this document; there is no change to any published site asset.
+Run the Python unit suite and public check from the unchanged deployment
+worktree. Commit/push the hotfix files from the original source checkout
+only, not the generated production-config worktree. The updated suite
+has 12 no-network tests. An additional actual curl loopback HTTPS check
+rejected an untrusted certificate and fetched binary bytes and final
+headers with an explicitly trusted temporary test certificate. Windows
+and actual public verification with curl remain owner-run checks.

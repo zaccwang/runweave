@@ -1,5 +1,7 @@
 """No-network regression for the V3.1 release gate."""
 import unittest
+from unittest.mock import patch
+from subprocess import CompletedProcess
 from pathlib import Path
 from urllib.request import Request
 from tools import check_deployment as gate
@@ -72,6 +74,68 @@ class DeploymentGateTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.check_headers("routeweave", "bridge/action-bridge.html", headers)
         gate.check_headers("routeweave", "bridge/action-bridge.html", {})
+
+    def test_curl_uses_final_header_block_and_binary_body(self):
+        payload = b"\x00\xff\r\nDATA"
+        def fake_run(cmd, **kwargs):
+            self.assertEqual(cmd[1], "--disable")
+            self.assertIn("--no-insecure", cmd)
+            self.assertNotIn("--insecure", cmd)
+            self.assertNotIn("--location", cmd)
+            self.assertIn("=https", cmd)
+            self.assertFalse(kwargs.get("shell", False))
+            Path(cmd[cmd.index("--output")+1]).write_bytes(payload)
+            Path(cmd[cmd.index("--dump-header")+1]).write_bytes(
+                b"HTTP/1.1 200 Connection established\r\n\r\n"
+                b"HTTP/2 200\r\nContent-Type: application/octet-stream\r\n"
+                b"Access-Control-Allow-Origin: *\r\n\r\n")
+            return CompletedProcess(cmd, 0, b"200", b"")
+        with patch.object(gate.shutil, "which", return_value="curl"), patch.object(gate.subprocess, "run", side_effect=fake_run):
+            got, headers = gate.fetch_curl("https://example.invalid/data/graph.bin", len(payload))
+        self.assertEqual(got, payload)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), "*")
+
+    def test_curl_checks_redirect_before_second_request(self):
+        def fake_run(cmd, **kwargs):
+            Path(cmd[cmd.index("--output")+1]).write_bytes(b"")
+            Path(cmd[cmd.index("--dump-header")+1]).write_bytes(
+                b"HTTP/2 302\r\nLocation: https://other.invalid/file\r\n\r\n")
+            return CompletedProcess(cmd, 0, b"302", b"")
+        with patch.object(gate.shutil, "which", return_value="curl"), patch.object(gate.subprocess, "run", side_effect=fake_run) as run:
+            with self.assertRaisesRegex(ValueError, "cross-origin"):
+                gate.fetch_curl("https://example.invalid/file", 1)
+            self.assertEqual(run.call_count, 1)
+
+    def test_curl_follows_same_origin_pretty_url(self):
+        urls = []
+        def fake_run(cmd, **kwargs):
+            urls.append(cmd[cmd.index("--url")+1])
+            if len(urls) == 1:
+                response, code, data = b"HTTP/2 301\r\nLocation: /bridge/action-bridge\r\n\r\n", b"301", b""
+            else:
+                response, code, data = b"HTTP/2 200\r\nContent-Type: text/html\r\n\r\n", b"200", b"OK"
+            Path(cmd[cmd.index("--output")+1]).write_bytes(data)
+            Path(cmd[cmd.index("--dump-header")+1]).write_bytes(response)
+            return CompletedProcess(cmd, 0, code, b"")
+        with patch.object(gate.shutil, "which", return_value="curl"), patch.object(gate.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(gate.fetch_curl("https://example.invalid/bridge/action-bridge.html", 2)[0], b"OK")
+        self.assertEqual(urls, ["https://example.invalid/bridge/action-bridge.html", "https://example.invalid/bridge/action-bridge"])
+
+    def test_curl_certificate_error_fails_closed(self):
+        with patch.object(gate.shutil, "which", return_value="curl"), patch.object(gate.subprocess, "run", return_value=CompletedProcess([], 60, b"000", b"expired")):
+            with self.assertRaisesRegex(gate.TLSCertificateError, "certificate verification failed"):
+                gate.fetch_curl("https://example.invalid/file", 10)
+
+    def test_tls_error_stops_inventory_without_false_pass(self):
+        calls = []
+        def rejected(url, size):
+            calls.append(url)
+            raise gate.TLSCertificateError("Certificate rejected")
+        with self.assertRaises(gate.TLSCertificateError):
+            gate.verify("runweave", "https://example.invalid",
+                        {"index.html": (2, gate.digest(b"OK")), "site.js": (2, gate.digest(b"OK"))},
+                        rejected)
+        self.assertEqual(len(calls), 1)
 
 if __name__ == "__main__":
     unittest.main()

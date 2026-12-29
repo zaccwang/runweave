@@ -3,9 +3,14 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import ssl
+import subprocess
 import sys
+import tempfile
+from email.parser import BytesHeaderParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError, URLError
 
@@ -107,15 +112,83 @@ class SameOriginRedirect(HTTPRedirectHandler):
         need((old.scheme, old.netloc) == (new.scheme, new.netloc), "Unexpected cross-origin redirect.")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
+class TLSCertificateError(ValueError):
+    """A transport rejected the certificate; stop the release check."""
+
+def https_redirect(old, location):
+    need(bool(location), "Redirect missing Location header.")
+    new = urljoin(old, location)
+    a, b = urlsplit(old), urlsplit(new)
+    need(a.scheme == b.scheme == "https" and a.netloc == b.netloc and not b.username and not b.password,
+         "Unexpected cross-origin or non-HTTPS redirect.")
+    return new
+
 def fetch(url, expected_size):
     # Never send credentials or cookies. Read at most expected bytes + 1 to
     # identify an unexpected fallback HTML or oversized response safely.
     request = Request(url, headers={"Accept-Encoding": "identity", "Cache-Control": "no-cache",
                                     "User-Agent": "RunWeave-release-check/3.1"})
-    with build_opener(SameOriginRedirect()).open(request, timeout=45) as response:
-        need(response.status == 200, "Expected HTTP 200.")
-        need(response.headers.get("Content-Encoding", "identity").lower() == "identity", "Expected uncompressed response for byte comparison.")
-        return response.read(expected_size+1), response.headers
+    try:
+        with build_opener(SameOriginRedirect()).open(request, timeout=45) as response:
+            need(response.status == 200, "Expected HTTP 200.")
+            need(response.headers.get("Content-Encoding", "identity").lower() == "identity", "Expected uncompressed response for byte comparison.")
+            return response.read(expected_size+1), response.headers
+    except URLError as exc:
+        if isinstance(exc.reason, ssl.SSLCertVerificationError):
+            raise TLSCertificateError("Python TLS certificate verification failed: "
+                                      + str(exc.reason.verify_message)
+                                      + ". Check certificate trust or explicitly use --transport curl.") from None
+        raise
+
+def curl_headers(raw, expected_status):
+    # A proxy CONNECT or informational response may precede the actual HTTP
+    # response. Select the last status-bearing block, never the first.
+    final = None
+    for block in re.split(rb"\r?\n\r?\n", raw.strip()):
+        match = re.match(rb"HTTP/[^ \r\n]+ +([0-9]{3})[^\r\n]*\r?\n(.*)", block+b"\n", re.S)
+        if match:
+            final = (int(match.group(1)), BytesHeaderParser().parsebytes(match.group(2)))
+    need(final is not None and final[0] == expected_status, "curl HTTP status/header mismatch.")
+    return final[1]
+
+def fetch_curl(url, expected_size):
+    """Use installed curl with its normal CA trust; never bypass TLS verification."""
+    need(urlsplit(url).scheme == "https", "curl transport requires HTTPS.")
+    exe = shutil.which("curl.exe" if sys.platform == "win32" else "curl")
+    need(exe is not None, "curl executable not found.")
+    with tempfile.TemporaryDirectory(prefix="runweave-release-") as directory:
+        body, header = Path(directory)/"body", Path(directory)/"headers"
+        for _ in range(6):
+            # --disable first ignores curlrc (including insecure or redirect flags).
+            # Do not use --location; validate every redirect before requesting it.
+            cmd = [exe, "--disable", "--no-insecure", "--proto", "=https",
+                   "--silent", "--show-error", "--connect-timeout", "10",
+                   "--max-time", "45", "--max-filesize", str(max(expected_size+1, 65536)),
+                   "--header", "Accept-Encoding: identity", "--header", "Cache-Control: no-cache",
+                   "--user-agent", "RunWeave-release-check/3.1",
+                   "--dump-header", str(header), "--output", str(body),
+                   "--write-out", "%{http_code}", "--url", url]
+            body.unlink(missing_ok=True)
+            header.unlink(missing_ok=True)
+            try:
+                result = subprocess.run(cmd, capture_output=True, timeout=50, check=False)
+            except subprocess.TimeoutExpired:
+                raise TimeoutError("curl request timed out.") from None
+            if result.returncode in (51, 60, 77):
+                raise TLSCertificateError(f"curl TLS certificate verification failed (exit {result.returncode}); do not disable certificate verification.")
+            need(result.returncode == 0, f"curl transport failed (exit {result.returncode}).")
+            code = result.stdout.strip()
+            need(re.fullmatch(rb"[0-9]{3}", code) is not None, "curl returned invalid HTTP status.")
+            status = int(code)
+            headers = curl_headers(header.read_bytes(), status)
+            if status in (301, 302, 303, 307, 308):
+                url = https_redirect(url, headers.get("Location"))
+                continue
+            need(status == 200, f"HTTP {status}; expected HTTP 200.")
+            need(headers.get("Content-Encoding", "identity").lower() == "identity", "Expected uncompressed response for byte comparison.")
+            with body.open("rb") as f:
+                return f.read(expected_size+1), headers
+        raise ValueError("Too many same-origin redirects.")
 
 def check_headers(site, name, headers):
     header = lambda key: (headers.get(key) or "").strip().lower()
@@ -142,6 +215,9 @@ def verify(site, target, items, fetcher=fetch):
             data, headers = fetcher(target+path, size)
             need(len(data) == size and digest(data) == expected, "Bytes/hash differ from intended build (old release, wrong asset, or transformed response).")
             check_headers(site, name, headers)
+        except TLSCertificateError:
+            # A common certificate rejection would otherwise repeat for every asset.
+            raise
         except (ValueError, HTTPError, URLError, TimeoutError, OSError) as exc:
             # Do not print response bodies, URLs with parameters or HTTP headers.
             reason = str(exc) if isinstance(exc, ValueError) else f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
@@ -154,6 +230,7 @@ def main():
     parser.add_argument("--run-origin", default="https://runweave-zac.pages.dev")
     parser.add_argument("--route-origin", default="https://routeweave-zac.pages.dev")
     parser.add_argument("--allow-loopback", action="store_true", help="Allow local HTTP origins for preflight development tests only")
+    parser.add_argument("--transport", choices=("urllib", "curl"), default="urllib", help="HTTPS transport for public mode; both enforce certificate verification")
     args = parser.parse_args()
     try:
         need(not (args.mode == "public" and args.allow_loopback), "Public mode requires HTTPS; loopback is for preflight testing only.")
@@ -164,9 +241,11 @@ def main():
         for site, items in snapshots.items():
             print(f"{site}: {len(items)} selected assets; {sum(v[0] for v in items.values())} bytes; inventory SHA256 {summary_hash(items)}", flush=True)
         if args.mode == "public":
+            fetcher = fetch_curl if args.transport == "curl" else fetch
+            print(f"HTTPS transport: {args.transport} (certificate verification enabled)", flush=True)
             failures = []
             for site, target in (("runweave", run), ("routeweave", route)):
-                errors = verify(site, target, snapshots[site])
+                errors = verify(site, target, snapshots[site], fetcher)
                 failures.extend(errors)
                 print(f"{site}: {len(snapshots[site])-len(errors)}/{len(snapshots[site])} public assets and applicable headers PASS", flush=True)
                 for error in errors:
