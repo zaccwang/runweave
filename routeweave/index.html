@@ -1,50 +1,87 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RouteWeave — Running route engine</title><link rel="stylesheet" href="styles.css"><link rel="agent-manifest" href="./agent-manifest.json"></head>
-<body>
-<header>
-  <div class="wordmark"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Route<span>Weave</span></div>
-  <span class="header-sep"></span><span class="header-place">Bellevue, WA</span>
-  <div class="header-end"><span class="online"><i></i> Offline route engine</span></div>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172c45"><title>RouteWeave — Agent routing service</title>
+  <meta name="description" content="Public, deterministic running-loop actions for compatible agentic websites. Explore coverage, execute a request and inspect verified route summaries.">
+  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./portal.css">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+</head>
+<body class="service-portal">
+<a class="portal-skip" href="#playground">Skip to playground</a>
+<header class="portal-header">
+  <a class="portal-brand" href="./"><span class="portal-logo" aria-hidden="true">RW</span>RouteWeave</a>
+  <nav aria-label="Service navigation"><a href="#capabilities">Actions</a><a href="#playground">Playground</a><a href="#regions">Data</a><a href="#connect">Connect</a></nav>
+  <a class="portal-header-api" href="./developer.html">Developer API ↗</a>
 </header>
-<main>
-  <div class="overview"><div><p class="eyebrow">PUBLIC SPECIALIST AGENT</p><h1>Routing intelligence for the agentic web.</h1><p>Callable by RunWeave and other compatible agentic sites. Public read-only route summaries; detailed geometry restricted to authorized callers.</p><div class="node-links"><a href="./developer.html">Developer API ↗</a><a href="./routeweave.network.json">Network JSON ↗</a></div></div><div class="coverage"><strong id="coverageNodes">—</strong><span>routing graph nodes</span></div></div>
-  <section class="region-picker panel" aria-label="Choose running area"><div><label for="regionSelect">Running area</label><p id="regionCoverage" class="context-note">Select a bounded, offline study region.</p></div><div class="region-choice"><select id="regionSelect" aria-label="Running area"></select><button id="retryRegion" class="secondary" hidden>Retry</button></div></section>
-  <div class="workspace">
-    <aside class="controls panel">
-      <div class="section-title"><h2>Workout</h2></div>
-      <label class="fieldlabel">Training type</label>
-      <div class="presets"><button data-mode="easy">Easy</button><button class="active" data-mode="tempo">Tempo</button><button data-mode="hill">Hill</button></div>
-      <div class="rowlabel"><p>Workout phases</p><span>min / min:sec per km</span></div>
-      <div id="phases"></div>
-      <button id="addphase" class="textbutton">+ Add a phase</button>
-      <label class="fieldlabel" for="budget">Available time <span>min</span></label><input id="budget" type="number" min="1" max="480" value="45">
-      <div class="summary"><div><small>Planned distance</small><strong id="plannedKm">7.01 <em>km</em></strong></div><div><small>Moving time</small><strong id="plannedTime">40 <em>min</em></strong></div></div>
-      <label class="fieldlabel" for="origin">Starting point</label>
-      <select id="origin"><option value="">Choose on map</option></select>
-      <p class="hint" id="originHint">Click the map to move the start.</p>
-      <button class="primary" id="generate" disabled>Loading road network…</button>
-      <div class="status" id="status" role="status" aria-live="polite">Preparing the local routing engine.</div>
-      <div class="note"><strong>Route constraints</strong><p>±5% planned distance · ≤10% repeated edges · ≤70% pairwise overlap. Moving time excludes delays.</p></div>
-    </aside>
-    <section class="right">
-      <div class="map panel">
-        <div class="map-top"><div><span class="labelcaps">OFFLINE ROAD NETWORK</span><h2>Explore the loop</h2></div><div class="map-tools"><button id="fit" title="Fit routes to view">Fit routes</button><button id="reset" title="Reset map">Reset view</button></div></div>
-        <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="Interactive regional road network; click a point to set an origin. Use start selector as a keyboard alternative."></canvas><div class="map-over"><span class="north">↑ N</span><span id="mapHint">Click to choose start · Drag to pan</span></div><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><div class="scale" id="scale"></div><div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a></div></div>
-        <div class="legend"><span><i class="warm"></i>Warm-up / easy</span><span><i class="work"></i>Work phase</span><span><i class="signal"></i>Mapped signal</span><span><i class="origin"></i>Start / finish</span></div>
+<main class="portal-main">
+  <section class="service-hero" aria-labelledby="portalTitle">
+    <div class="service-intro">
+      <p class="service-eyebrow">Public specialist agent</p>
+      <h1 id="portalTitle">Route intelligence<br>for the agentic web<span>.</span></h1>
+      <p class="service-description">Compute workout-aware running loops from bounded, verified regional graphs. Reusable public actions for compatible agentic sites, including <a id="runweaveLink" target="_blank" rel="noopener">RunWeave</a>.</p>
+      <div class="service-hero-actions"><a class="portal-primary" href="#playground">Run a sample request ↓</a><a class="portal-secondary" href="#connect">Connect your agent</a></div>
+    </div>
+    <div class="service-spec" aria-label="Service specification">
+      <p class="service-eyebrow">Service specification</p>
+      <dl><div><dt>Network</dt><dd><code>routeweave</code></dd></div><div><dt>Transport</dt><dd>Official Action Bridge</dd></div><div><dt>Public actions</dt><dd>Read-only</dd></div><div><dt>Compute</dt><dd>Browser worker</dd></div><div><dt>Routing key</dt><dd>Not required</dd></div></dl>
+      <div class="service-spec-links"><a href="./agent-manifest.json">Manifest ↗</a><a href="./routeweave.network.json">Network JSON ↗</a></div>
+    </div>
+    <dl class="service-metrics" aria-label="Published region catalog totals"><div><dt>Study regions</dt><dd id="serviceRegionCount">—</dd></div><div><dt>Graph nodes</dt><dd id="serviceNodeCount">—</dd></div><div><dt>Public starts</dt><dd id="serviceStartCount">—</dd></div><div><dt>Route target range</dt><dd>1–14 <small>km</small></dd></div></dl>
+  </section>
+  <section id="capabilities" class="portal-section" aria-labelledby="actionsHeading">
+    <div class="portal-section-heading"><h2 id="actionsHeading">Agent capabilities</h2><a href="./developer.html">API reference ↗</a></div>
+    <div class="capability-grid">
+      <article class="capability-card"><div class="capability-top"><code>get_coverage</code><span class="access-label">Read</span></div><p>Discover graph versions, supported regions and valid public starts without loading route geometry.</p><button type="button" class="portal-text" data-action="get_coverage">Try coverage →</button></article>
+      <article class="capability-card"><div class="capability-top"><code>generate_loops</code><span class="access-label">Read</span></div><p>Compute up to three validated loop summaries from explicit workout parameters and a public start ID.</p><button type="button" class="portal-text" data-action="generate_loops">Try route generation →</button></article>
+    </div>
+  </section>
+  <section id="playground" class="portal-section" aria-labelledby="playgroundHeading" data-state="idle">
+    <div class="portal-section-heading"><div><h2 id="playgroundHeading" tabindex="-1">Interactive playground</h2><p>Execute the same public action handlers locally. No model, remote agent, or routing API key.</p></div><a href="#execution-trace">Execution trace ↓</a></div>
+    <div class="playground-console">
+      <form id="playgroundForm" class="request-pane">
+        <div class="console-pane-head"><h3>Request</h3><span class="console-lang">JSON</span></div>
+        <div class="console-controls">
+          <label for="actionSelect">Action<select id="actionSelect"><option value="generate_loops">generate_loops</option><option value="get_coverage">get_coverage</option></select></label>
+          <label for="exampleRegion">Example region<select id="exampleRegion"></select></label>
+        </div>
+        <div class="editor-head"><label for="requestJSON">Action arguments</label><button id="resetExample" class="portal-text" type="button">Load example</button></div>
+        <textarea id="requestJSON" class="json-editor" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="4096" aria-describedby="requestHelp" rows="12" required></textarea>
+        <p id="requestHelp" class="portal-note">Use public start IDs from coverage, not private coordinates or graph node IDs. Edit the JSON to test other plans.</p>
+        <button type="submit" id="executeAction" class="portal-primary">Execute action</button>
+      </form>
+      <div class="response-pane" aria-labelledby="responseHeading">
+        <div class="console-pane-head"><h3 id="responseHeading">Response</h3><span id="responseLabel" class="response-label">Not executed</span></div>
+        <p id="playgroundStatus" class="execution-status" role="status" aria-live="polite">Ready to execute a request.</p>
+        <div id="responseSummary" class="response-summary" hidden></div>
+        <div class="raw-heading"><span>Response JSON</span><button type="button" id="copyResponse" class="portal-text" disabled>Copy JSON</button></div>
+        <pre id="responseJSON" class="response-json" tabindex="0" aria-label="Actual action response">No response yet.</pre>
+        <p class="portal-note" id="copyStatus" role="status"></p>
+        <a id="previewRequest" href="./preview.html" target="_blank" rel="noopener" class="portal-secondary" hidden>Inspect this request on the local map ↗</a>
+        <p id="previewNote" class="portal-note" hidden>Opens a separate tab and recomputes the public inputs locally. Geometry is not part of the public response.</p>
       </div>
-      <div class="results-head"><div><h2>Suggested routes</h2><p id="resultsInfo">Select a starting point and generate a loop.</p></div><button id="download" disabled class="secondary">↓ Export GPX</button></div>
-      <div id="routes" class="routes" aria-live="polite"><div class="empty panel">Your route options will appear here.</div></div>
-      <section class="detail panel">
-        <div class="detail-heading"><div><h2>Workout on the route</h2><p id="detailInfo">Distance, phase boundaries and terrain elevation.</p></div><div id="selectedBadge" class="version">NO ROUTE</div></div>
-        <div id="phasebar" class="phasebar"></div>
-        <div id="phaseLegend" class="phaselegend"></div>
-        <canvas id="elevation" height="170" aria-label="Estimated elevation profile"></canvas>
-        <div class="detail-bottom"><span id="detailMetrics">Generate a route to inspect the workout.</span><span>Terrain estimate · No live traffic</span></div>
-      </section>
-    </section>
-  </div>
+    </div>
+    <details class="portal-disclosure"><summary>Validation &amp; limits</summary><p>Up to three loops, ±5% target distance, within the time budget, at most 10% repeated distance and 70% pairwise overlap. Estimates exclude delays and live conditions. A valid response can return zero routes. The playground applies a local limit of six compute attempts per minute; the public bridge separately enforces six per frame and one in flight. These are not server-wide quotas.</p></details>
+  </section>
+  <section id="regions" class="portal-section" aria-labelledby="regionsHeading">
+    <div class="portal-section-heading"><div><h2 id="regionsHeading">Region data</h2><p>Bounded, hash-verified graph snapshots. Not whole-city coverage.</p></div><a href="./data/regions.json">Region catalog ↗</a></div>
+    <div id="regionCards" class="region-card-grid"></div>
+    <p class="portal-note">Road database © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="https://www.usgs.gov/3d-elevation-program/" target="_blank" rel="noopener">USGS 3DEP</a> terrain · <a href="./data/">Complete data downloads &amp; source notices</a></p>
+  </section>
+  <section id="connect" class="portal-section" aria-labelledby="connectHeading">
+    <div class="portal-section-heading"><h2 id="connectHeading">Connect your agent</h2><a href="./developer.html">Integration guide ↗</a></div>
+    <div class="connection-grid">
+      <div class="connect-card"><h3>Network discovery</h3><p>Use this network identifier in the official Agentic Web runtime and enable the peer in your policy.</p><code id="networkIdentifier" class="network-address"></code><button type="button" class="portal-text" id="copyNetwork">Copy network URL</button><p id="networkCopyStatus" class="portal-note" role="status"></p><div class="connect-links"><a href="./agent-manifest.json">Manifest</a><a href="./routeweave.network.json">Network JSON</a><a href="./.well-known/nsdeploy.json">Discovery JSON</a></div></div>
+      <div class="connect-card"><h3>Integration flow</h3><ol class="connection-steps"><li>Discover <code>routeweave</code> via the official runtime.</li><li>Request visitor consent before contacting the peer.</li><li>Call <code>get_coverage</code>, then <code>generate_loops</code>.</li><li>Retain the returned attribution and validation result.</li></ol><p class="portal-note">Public callers receive summaries only. Detailed bridge geometry is restricted to the configured RunWeave origin. No server-side REST endpoint.</p></div>
+    </div>
+    <div class="map-preview-entry"><div><h3>Local map preview</h3><p>Explore the road graph, elevation and GPX separately from the public summary API.</p></div><a class="portal-secondary" href="./preview.html">Open map preview ↗</a></div>
+  </section>
 <details id="assistant" class="assistant panel"><summary id="assistant-heading"><span>Ask RouteWeave</span><small>AI assistant · model key</small></summary><p>Optional browser AI assistant. Read public coverage and compute route summaries.</p><p class="assistant-note">Messages and tool results are sent to your chosen model provider. Avoid sensitive locations and health information.</p><p><a class="trace-link" href="#execution-trace">View execution trace ↓</a></p><p id="assistant-status" role="status">Open to load the optional assistant.</p><div id="agent-app" aria-busy="false"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div></details>
-<section id="execution-trace" class="panel trace-panel" aria-labelledby="traceHeading"><div class="cardtop"><div><h2 id="traceHeading">Agent execution trace</h2><p>Actual tool receipts, not model-generated route numbers. The record remains in this tab.</p></div><span id="traceCount" class="small-tag">No events yet</span></div><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></section>
-  <footer><p><b>Research preview.</b> Recorded path access, signal locations and terrain can be incomplete. A route with zero mapped signals does not guarantee uninterrupted running or safe access. Check current conditions before heading out.</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors (ODbL)</a> · USGS 3DEP terrain · Acquisition dates in metadata. All route calculations happen locally. · <a href="./developer.html">Developer API</a> · <a id="graphDownload" href="./data/graph.bin">Download selected ODbL database</a> · <a id="graphMetaDownload" href="./data/graph.json">Metadata</a> · <a href="./data/">All region downloads &amp; licences</a> · <a href="./data/regions.json">Region catalog</a> · <a href="./NOTICE.txt">Software notices</a></p><p class="build-meta" id="buildVersion">V11 · UI V3.1.1</p></footer>
-</main><script type="module" src="app.mjs"></script><script type="module" src="site.js"></script></body></html>
+<details id="execution-trace" class="panel trace-panel"><summary id="traceHeading"><span>Execution trace</span><small id="traceCount">No events yet</small></summary><p class="context-note">Actual action receipts, not model-generated route numbers. The record remains in this tab.</p><div id="traceLatest"></div><div id="traceContext"></div><div class="context-actions"><button id="traceDownload" class="secondary">Export trace JSON</button><button id="traceClear" class="textbutton">Clear record</button></div><p class="context-note">Export excludes chat and handoff text, private map start, context snapshots and route geometry.</p><div id="traceEvents" class="trace-events"></div></details>
+  <footer class="portal-footer">
+    <p><b>Research preview.</b> Recorded access, mapped signals and terrain may be incomplete; no live traffic, closures or field safety guarantee. Check current conditions.</p>
+    <div class="portal-footer-links"><a href="./data/">Data &amp; licences</a><a href="./NOTICE.txt">Software notices</a><a href="./developer.html">Developer API</a><span id="buildVersion" class="build-meta">V11 · UI V3.2</span></div>
+  </footer>
+</main>
+<script type="module" src="./portal.mjs"></script><script type="module" src="./site.js"></script>
+</body></html>

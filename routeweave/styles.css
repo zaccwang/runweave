@@ -131,3 +131,8 @@ footer .build-meta{font-size:11px;color:var(--muted);margin-top:7px}
  #assistant>summary{font-size:15px}
  #assistant>summary small{margin-left:5px}
 }
+
+/* Local geometry viewer (separate from the V3.2 service portal). */
+header a.wordmark{text-decoration:none;color:var(--ink)}
+header .header-end>a.secondary{text-decoration:none;font-size:12px;white-space:normal}
+@media(max-width:430px){header .header-end>a.secondary{font-size:11px;padding:7px}header .wordmark{font-size:18px}header .header-place{display:none}}

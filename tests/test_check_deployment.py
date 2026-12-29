@@ -42,6 +42,9 @@ class DeploymentGateTest(unittest.TestCase):
             self.assertIn("bridge/bridge-actions.js", paths)
             self.assertIn("runtime/sandbox-worker.js", paths)
             self.assertIn("assistant-loader.mjs", paths)
+            if site == "routeweave":
+                for name in ("portal.css", "portal.mjs", "portal-model.mjs", "preview.html", "trace-panel.mjs", "trace-store.mjs"):
+                    self.assertIn(name, paths)
             self.assertIn("data/graph.bin", paths)
             for region in ("new-york", "boston"):
                 self.assertIn(f"data/{region}/graph.bin", paths)

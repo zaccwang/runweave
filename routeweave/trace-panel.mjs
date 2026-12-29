@@ -31,7 +31,7 @@ function render(){
  root.replaceChildren();latest.replaceChildren();
  const received=[...rows].reverse().find(r=>r.kind==='action'&&r.result?.ok&&r.result?.normalized&&['generate_loops','generate_map_loops'].includes(r.action));
  if(received){latest.append(summary(received.result));latest.append(el('p',`Source: ${received.origin} · ${received.channel} · ${new Date(received.at).toLocaleTimeString()}`,'context-note'));}
- else latest.append(el('p','No route tool receipt yet. Ask the peer or use AI chat.','context-note'));
+ else latest.append(el('p','No route tool receipt yet. Execute a playground request or use the optional assistant.','context-note'));
  const context=$('traceContext');if(context){context.replaceChildren();const found=[...rows].reverse().find(r=>r.action==='get_workout_context'&&r.result?.schema==='runweave.workout-context.v1');if(found)context.append(contextSummary(found.result));}
 
  $('traceCount').textContent=rows.length?rows.length+' events · this tab':'No events yet';

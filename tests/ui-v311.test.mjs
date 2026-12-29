@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=(site,file)=>readFileSync(new URL(`../${site}/${file}`,import.meta.url),'utf8');
-const run=read('runweave','index.html'),route=read('routeweave','index.html');
+const run=read('runweave','index.html'),route=read('routeweave','index.html'),preview=read('routeweave','preview.html');
 test('V3.1.1: one peer button in the route rail, consent unchanged and assistant separate',()=>{
  const rail=run.slice(run.indexOf('id="routeSidebar"'),run.indexOf('id="route-detail"'));
  const hub=run.slice(run.indexOf('id="agentTools"'),run.indexOf('id="how-it-works"'));
@@ -27,14 +27,14 @@ test('V3.1.1: compact optional forecast preserves controls, licensing, consent a
  assert.match(js,/if\(!window\.confirm\('Request '/);
 });
 test('V3.1.1: distinguish the public specialist, keep release metadata off both headers and retry actually hidden',()=>{
- for(const [site,html,version] of [['runweave',run,'V11.1'],['routeweave',route,'V11']]){
+ for(const [site,html,version,ui] of [['runweave',run,'V11.1','V3.1.1'],['routeweave',preview,'V11','V3.2']]){
   assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0],/V11|UI V3/);
-  assert.ok(html.match(/<footer>[\s\S]*?<\/footer>/)[0].includes(`id="buildVersion">${version} · UI V3.1.1`));
+  assert.ok(html.match(/<footer>[\s\S]*?<\/footer>/)[0].includes(`id="buildVersion">${version} · UI ${ui}`));
   assert.match(html,/<button id="retryRegion"[^>]* hidden>/);
   assert.match(read(site,'styles.css'),/#retryRegion\[hidden\]\{display:none!important\}/);
  }
- assert.match(route,/PUBLIC SPECIALIST AGENT/);
- assert.match(route,/Routing intelligence for the agentic web/);
+ assert.match(route,/Public specialist agent/);
+ assert.match(route,/Route intelligence<br>for the agentic web/);
  assert.match(route,/href="\.\/developer\.html"/);
  assert.match(route,/href="\.\/routeweave\.network\.json"/);
  assert.match(route,/<details id="assistant" class="assistant panel">/);

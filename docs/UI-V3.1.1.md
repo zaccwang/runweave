@@ -1,5 +1,7 @@
 # V3.1.1 — final UI polish candidate
 
+Historical owner-accepted release. For the current RouteWeave-only redesign, see [V3.2](UI-V3.2.md). RunWeave remains V3.1.1.
+
 Base: owner-accepted V3.1 production release, including TLS hotfix.
 This is an incremental patch, not a new product version or a new agent.
 No route engine, graph pack, weather calculation, action schema, agent network,

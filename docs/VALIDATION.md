@@ -66,3 +66,15 @@ New browser test covers both sites and is enabled in CI; actual browser run
 in the build workspace was blocked by a missing Chromium executable.
 Owner local/hosted Chrome tests, real provider and production deployment
 are not claimed as complete. See docs/UI-V3.1.1.md.
+
+## V3.2 RouteWeave service portal candidate
+
+V3.1.1 base verified against the owner-accepted incremental archive. All
+RunWeave site files, graph packs, route engines, public contracts, action
+bridges, manifests, network definitions and official runtime remain unchanged.
+72/72 Node tests (including a real portal-controller/worker test), 12/12 Python
+release tests, canonical region sync, demo fixture, 174-file public audit and
+100 selected-asset two-site static preflight passed in the build workspace.
+New portal browser acceptance and updated V3.1.1 regression are enabled in CI.
+Chromium launch was blocked by the missing binary in this workspace. Owner
+Chrome, hosted bytes, actual partner/real-model acceptance remain to be done.

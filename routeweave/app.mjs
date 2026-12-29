@@ -1,6 +1,8 @@
 import {REGIONS,getRegion,DEFAULT_REGION} from './regions.mjs';
 import {loadGraph,latLon} from './region-loader.mjs';
 import {decodeGraph,nearest,normalizePlan} from './engine.mjs';
+import {parsePreviewRequest} from './portal-model.mjs';
+import {stripIgnoredUrlKey} from './assistant-loader.mjs';
 const $=id=>document.getElementById(id);
 const colors={easy:'#315b96',work:'#00866b'};
 const modePresets={
@@ -35,7 +37,7 @@ function renderPhases(){
   for(const name of phaseNames){let o=document.createElement('option');o.value=o.textContent=name;sel.append(o);}
   sel.value=p.name;
   sel.onchange=()=>{p.name=sel.value;p.kind=['Tempo','Hill work','Interval'].includes(p.name)?'work':'easy';div.classList.toggle('workphase',p.kind==='work');phaseChanged()};
-  const min=document.createElement('input');min.type='number';min.min='1';min.max='180';min.step='1';min.value=p.minutes;min.setAttribute('aria-label','Phase '+(i+1)+' minutes');min.oninput=()=>{p.minutes=Number(min.value);phaseChanged()};
+  const min=document.createElement('input');min.type='number';min.min='0.01';min.max='180';min.step='any';min.value=p.minutes;min.setAttribute('aria-label','Phase '+(i+1)+' minutes');min.oninput=()=>{p.minutes=Number(min.value);phaseChanged()};
   const pace=document.createElement('input');pace.value=p.pace;pace.placeholder='6:00';pace.inputMode='text';pace.setAttribute('aria-label','Phase '+(i+1)+' pace min:sec');pace.oninput=()=>{p.pace=pace.value;phaseChanged()};
   const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Remove phase '+(i+1));del.disabled=phases.length===1;del.onclick=()=>{phases.splice(i,1);renderPhases();phaseChanged()};
   div.append(sel,min,pace,del);holder.append(div);
@@ -45,7 +47,8 @@ function renderPhases(){
 $('addphase').onclick=()=>{phases.push({name:'Easy run',kind:'easy',minutes:5,pace:'6:30'});renderPhases();phaseChanged()};
 $('budget').oninput=phaseChanged;
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;phases=structuredClone(modePresets[mode]);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));renderPhases();phaseChanged()};
-function setStart(n,snap=0,preset=''){
+function setStart(n,snap=0,preset='',initializing=false){
+ if(!initializing)pendingPreview=null;
  start=n;$('origin').value=preset;
  const {lat,lon}=latLon(g.meta,g.x[n],g.y[n]);
  $('originHint').textContent='Start: '+lat.toFixed(5)+', '+lon.toFixed(5)+(snap>0?' · snapped '+Math.round(snap)+' m':'');
@@ -192,9 +195,23 @@ function drawElevation(r){
 $('download').onclick=()=>{
  const r=result?.routes[selected];if(!r)return;
  let points=r.nodes.map(n=>{const {lat,lon}=latLon(g.meta,g.x[n],g.y[n]);return '<trkpt lat="'+lat.toFixed(7)+'" lon="'+lon.toFixed(7)+'"><ele>'+g.z[n].toFixed(1)+'</ele></trkpt>';}).join('');
- const xml='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RouteWeave V11" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Contains data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). USGS 3DEP terrain estimate. Research route; verify conditions.</desc></metadata><trk><name>RunWeave '+(r.length/1000).toFixed(2)+' km</name><trkseg>'+points+'</trkseg></trk></gpx>';
- const url=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=url;a.download='runweave-'+regionId+'-route.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const xml='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RouteWeave V11" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Contains data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). USGS 3DEP terrain estimate. Research route; verify conditions.</desc></metadata><trk><name>RouteWeave '+(r.length/1000).toFixed(2)+' km</name><trkseg>'+points+'</trkseg></trk></gpx>';
+ const url=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=url;a.download='routeweave-'+regionId+'-route.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+// The portal can pass ONLY a validated public request in a fragment. The map
+// independently computes it using the existing local worker; no API geometry.
+stripIgnoredUrlKey(window.location,window.history);
+let pendingPreview=null;
+try{
+ pendingPreview=parsePreviewRequest(window.location.hash);
+ if(pendingPreview){
+  mode=pendingPreview.mode;
+  phases=pendingPreview.phases.map(p=>({...p,name:p.kind==='work'?(mode==='hill'?'Hill work':mode==='tempo'?'Tempo':'Interval'):'Easy run'}));
+  $('budget').value=pendingPreview.budget;
+  for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('active',b.dataset.mode===mode);
+  $('previewInputNotice').textContent='Loaded public request: '+getRegion(pendingPreview.regionId).name+' · start ID '+pendingPreview.publicStartId+'. Recomputing independently in this browser; later edits apply only to this viewer.';
+ }
+}catch{$('previewInputNotice').textContent='Invalid public request fragment. Showing the default local example instead; it is not a preview of that request.';}
 renderPhases();renderDetail();
 const regionSelect=$('regionSelect');
 for(const r of REGIONS){const o=document.createElement('option');o.value=r.id;o.textContent=r.name;regionSelect.append(o);}
@@ -218,9 +235,11 @@ async function selectRegion(id){
   if(!oriDefault)throw Error('Region has no public start.');
   $('origin').prepend(new Option(r.name+' · demo origin','default'));$('origin').disabled=false;
   $('origin').onchange=()=>{if(!g||!$('origin').value){status('Click the map to choose a start.');return;}const n=$('origin').value==='default'?oriDefault.node:Number($('origin').value);setStart(n,0,$('origin').value);view.x=g.x[n];view.y=g.y[n];draw();};
-  setStart(oriDefault.node,0,'default');resetView();$('mapHint').textContent='Click to choose start · Drag to pan';startWorker(buffer,meta,epoch);
+  const publicStart=pendingPreview?.regionId===r.id?meta.testOrigins.find(a=>a.id===pendingPreview.publicStartId):null;
+  if(pendingPreview?.regionId===r.id&&!publicStart)throw Error('Preview public start unavailable in the verified graph.');
+  setStart(publicStart?.node??oriDefault.node,0,publicStart?String(publicStart.node):'default',true);resetView();$('mapHint').textContent='Click to choose start · Drag to pan';startWorker(buffer,meta,epoch);
  }catch(e){if(epoch!==regionEpoch)return;status('Unable to load '+r.name+': '+e.message,true);$('retryRegion').hidden=false;$('mapHint').textContent='Region unavailable';}
 }
-regionSelect.onchange=()=>selectRegion(regionSelect.value);$('retryRegion').onclick=()=>selectRegion(regionId);
-await selectRegion(DEFAULT_REGION);
+regionSelect.onchange=()=>{pendingPreview=null;$('previewInputNotice').textContent='Local map geometry is computed on your device; it is not returned by the public API.';selectRegion(regionSelect.value);};$('retryRegion').onclick=()=>selectRegion(regionId);
+await selectRegion(pendingPreview?.regionId??DEFAULT_REGION);
 new ResizeObserver(()=>{draw();renderDetail();if(result?.routes.length)document.querySelectorAll('.minimap').forEach((a,i)=>mini(a,result.routes[i]));}).observe(canvas);

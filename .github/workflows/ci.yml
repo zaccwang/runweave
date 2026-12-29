@@ -52,6 +52,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           curl -fsS http://localhost:8081/ >/dev/null
+          python tests/ui-v32-browser.py
           python tests/ui-v311-browser.py
           python tests/ui-v3-browser.py
           python tests/ui-phase28-browser.py
