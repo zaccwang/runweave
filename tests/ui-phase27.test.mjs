@@ -16,7 +16,7 @@ test('Phase 2.7: workout, weather controls, forecast choices, private history, t
  assert.match(html,/<a href="#historyPanel" class="inline-link">Activity history<\/a>/);
  assert.match(html,/<details class="panel context-card disclosure" id="historyPanel">/);
  assert.match(html,/GPX \/ CSV · stays in this tab · not available to agents/);
- assert.match(html,/No forecast · Live requests need consent\./);
+ assert.match(html,/Choose a live or sample city forecast\. Live requests need consent\./);
  assert.match(html,/id="windows"[^>]*role="group"[^>]*data-expanded="false"/);
 });
 test('Phase 2.7: weather strip responds to forecast expansion, history expansion and smaller viewports',()=>{

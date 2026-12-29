@@ -1,3 +1,4 @@
+import {installAssistantLoader,stripIgnoredUrlKey} from "./assistant-loader.mjs";
 // Adapted for RunWeave / RouteWeave from the Apache-2.0 agentic-web website template; see NOTICE.
 import {attachExecutionTrace,recordConsent} from './trace-store.mjs';
 import './trace-panel.mjs';
@@ -311,5 +312,18 @@ export class AssistantMount {
 
 // Boot only in a browser. Node tests import this file to check the dialog's words.
 if (typeof window !== "undefined") {
-  await AssistantMount.start();
+  stripIgnoredUrlKey(window.location, window.history);
+  const details = document.querySelector("#assistant");
+  function revealLinkedAssistant() {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target && (target === details || details.contains(target))) details.open = true;
+  }
+  revealLinkedAssistant();
+  window.addEventListener("hashchange", revealLinkedAssistant);
+  installAssistantLoader({
+    details,
+    mount: document.querySelector("#agent-app"),
+    status: document.querySelector("#assistant-status"),
+    start: () => AssistantMount.start(),
+  });
 }

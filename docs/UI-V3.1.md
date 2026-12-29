@@ -1,5 +1,7 @@
 # V3.1 — production release and acceptance
 
+Historical release; for the current UI candidate, use [V3.1.1](UI-V3.1.1.md). The V3.1 TLS transport fix remains in the new release.
+
 This is a release-gate patch for the accepted V11.1 · UI V3.0 product,
 not a new UI or algorithm version. Both existing Pages projects are reused.
 The core planner, public action contracts, weather, privacy/consent, graph

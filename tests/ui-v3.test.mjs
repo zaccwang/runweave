@@ -54,6 +54,6 @@ test('V3: actual entry defers runtime, retains eager trace and uses the existing
   assert.doesNotMatch(site,/await AssistantMount\.start\(\)/);
   assert.match(site,/stripIgnoredUrlKey\(window\.location, window\.history\);[\s\S]*?installAssistantLoader\(\{/);
   assert.match(site,/start: \(\) => AssistantMount\.start\(\)/);
-  assert.match(html,/V11\.1 · UI V3\.0/);
+  assert.match(html,/V11\.1 · UI V3\.1\.1/);
   assert.match(html,/<div id="agent-app" aria-busy="false">/);
 });

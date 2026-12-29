@@ -27,7 +27,9 @@ function weatherRender(){
  $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
  const range=$('weatherRange').value,now=Date.now(),regionId=getRegionId(),dates=forecastDates(now,regionId);
  const dayText=range==='today'?'Today ('+dates.today+')':range==='tomorrow'?'Tomorrow ('+dates.tomorrow+')':'Next 48 hours';
- if(!forecast||forecast.regionId!==regionId)return;
+ const available=forecast&&forecast.regionId===regionId;
+ $('weatherPanel').dataset.forecastState=available?'ready':'empty';
+ if(!available)return;
  try{
   const source=forecast.source;
   $('weatherSourceDetail').textContent=source+' · retrieved '+formatRetrieved(forecast.fetchedAt,regionId)+' · '+getRegion(regionId).name+' city grid only';$('weatherSourceDetail').hidden=false;
@@ -73,20 +75,20 @@ function weatherRender(){
    };holder.append(b);
   });
   holder.querySelector('button').click();
- }catch(e){$('weatherStatus').textContent=e.message;$('clothing').textContent='No clothing guidance without a complete forecast.';}
+ }catch(e){$('weatherPanel').dataset.forecastState='error';$('weatherStatus').textContent=e.message;$('clothing').textContent='No clothing guidance without a complete forecast.';}
 }
 function clearWeather(){
  weatherEpoch++;forecast=null;active=null;weatherRender();$('liveWeather').disabled=false;
- $('weatherStatus').textContent='No forecast · '+getRegion(getRegionId()).name+' · consent for live.';
+ $('weatherStatus').textContent='Choose a live or sample forecast for '+getRegion(getRegionId()).name+'. Live needs consent.';
  $('clothing').textContent='Clothing guidance appears after choosing a window.';changed();
 }
 window.addEventListener('runweave-region-change',clearWeather);
 $('liveWeather').onclick=async()=>{
  const r=getRegion(getRegionId());
  if(!window.confirm('Request '+r.name+' city-level forecast from Open-Meteo? Only fixed regional coordinates ('+r.weatherGrid.latitude+', '+r.weatherGrid.longitude+') and forecast options are sent. No route start or activity data.'))return;
- const epoch=++weatherEpoch;forecast=null;active=null;weatherRender();$('liveWeather').disabled=true;$('exampleNotice').hidden=true;$('weatherStatus').textContent='Fetching '+r.name+' forecast…';
+ const epoch=++weatherEpoch;forecast=null;active=null;weatherRender();$('liveWeather').disabled=true;$('exampleNotice').hidden=true;$('weatherPanel').dataset.forecastState='loading';$('weatherStatus').textContent='Fetching '+r.name+' forecast…';
  try{const f=await fetchForecast(r.id);if(epoch!==weatherEpoch||r.id!==getRegionId())return;forecast=f;weatherRender();}
- catch(e){if(epoch!==weatherEpoch)return;forecast=null;weatherRender();$('weatherStatus').textContent='Live forecast unavailable. Choose the explicitly illustrative demo, or continue without weather.';$('clothing').textContent='Weather unknown.';}
+ catch(e){if(epoch!==weatherEpoch)return;forecast=null;weatherRender();$('weatherPanel').dataset.forecastState='error';$('weatherStatus').textContent='Live forecast unavailable. Choose the explicitly illustrative demo, or continue without weather.';$('clothing').textContent='Weather unknown.';}
  finally{if(epoch===weatherEpoch)$('liveWeather').disabled=false;}
 };
 function loadSampleWeather(){

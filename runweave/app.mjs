@@ -29,6 +29,7 @@ function invalidate(){
  if(ready)$('generate').textContent='Generate routes';
  dirty=true;result=null;selected=0;showAlternatives=false;reqId++;busy=false;peerPending=false;
  searchFailure='';validationFailure='';searchPass=null;
+ $('peerStatus').textContent='Local only · No request for this workout.';
  $('download').disabled=true;renderResults();draw();
  window.dispatchEvent(new Event('runweave-context-change'));
 }
@@ -102,7 +103,7 @@ export function launch(){
  try{worker.postMessage({type:'generate',id:++reqId,req:request()});}
  catch(e){failRegion('Routing worker unavailable. Retry the area.');}
 }
-$('generate').onclick=launch;
+$('generate').onclick=()=>{if(ready&&!busy&&!validationFailure)$('peerStatus').textContent='Local only · No request for this search.';launch();};
 function failRegion(message){
  if(peerPending)$('peerStatus').textContent='Independent comparison interrupted. Retry the area.';
  clearTimeout(workerTimer);worker?.terminate();worker=null;ready=false;busy=false;peerPending=false;
@@ -573,7 +574,7 @@ $('peerGenerate').onclick=()=>{
    if(id!==reqId)return;
    if(out.regionId!==regionId||out.graphVersion!==getRegion(regionId).graphVersion||out.result.start!==start||!Array.isArray(out.result.routes)||out.result.routes.length>3||out.result.routes.some(r=>!Array.isArray(r.nodes)||r.nodes[0]!==start||r.nodes.at(-1)!==start||r.nodes.length!==r.cumulative?.length||r.nodes.some(n=>!Number.isInteger(n)||n<0||n>=g.x.length)||!Number.isFinite(r.length)||!Array.isArray(r.phases)))throw Error('Peer returned incompatible route geometry.');
    result=out.result;for(const route of result.routes)route.phases.forEach((p,i)=>p.name=raw.phases[i]?.name||p.name);routeSource='RouteWeave · remote bridge';selected=0;showAlternatives=false;dirty=false;
-   $('peerStatus').textContent='Received '+result.routes.length+' loops from '+ROUTE_ORIGIN+' (official action bridge).';
+   $('peerStatus').textContent='Received '+result.routes.length+' loop'+(result.routes.length===1?'':'s')+' · official action bridge.';
    status('');renderResults();fitRoutes();
   }catch(e){if(id===reqId){$('peerStatus').textContent='Peer unavailable: '+e.message+'. Falling back to local worker.';addTrace({kind:'fallback',channel:'Local worker',origin:location.origin,status:'fallback'});busy=false;launch();}}
   finally{clearTimeout(remoteTimer);if(id===reqId){busy=false;peerPending=false;updateSummary();}}

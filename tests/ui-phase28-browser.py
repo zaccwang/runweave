@@ -35,12 +35,12 @@ def geometry(page,w):
     need(b["actions"]["top"]>=max(c["bottom"] for c in b["cards"])-1,"Route actions not after candidate cards")
     need(b["inspect"]["right"]<=b["download"]["left"]+1,"Route actions overlap")
     need(abs(b["workout"]["top"]-b["map"]["bottom"])<=2,"Workout not fused to map")
-    need(b["tools"]["top"]>=b["workout"]["bottom"] and b["peer"]["top"]>=b["tools"]["top"],"Agent tools overlap primary planner")
+    need(b["tools"]["top"]>=b["workout"]["bottom"] and b["peer"]["bottom"]<=min(c["top"] for c in b["cards"])+1,"Agent tools overlap primary planner")
     if w>760 and not b["assistantOpen"] and not b["traceOpen"]:
-        need(b["assistant"]["top"]>=b["peer"]["bottom"] and b["execution"]["left"]>=b["assistant"]["right"],"Collapsed tools not side by side")
+        need(b["assistant"]["top"]>=b["tools"]["top"] and b["execution"]["left"]>=b["assistant"]["right"],"Collapsed tools not side by side")
     else:
-        need(b["assistant"]["top"]>=b["peer"]["bottom"] and b["execution"]["top"]>=b["assistant"]["bottom"],"Opened or mobile tools should stack")
-        need(abs(b["assistant"]["width"]-b["peer"]["width"])<=2,"Assistant does not take full width")
+        need(b["assistant"]["top"]>=b["tools"]["top"] and b["execution"]["top"]>=b["assistant"]["bottom"],"Opened or mobile tools should stack")
+        need(abs(b["assistant"]["width"]-b["execution"]["width"])<=2,"Assistant does not take full width")
     return b
 def download_gpx(page,letter):
     with page.expect_download() as d:

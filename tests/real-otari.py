@@ -55,7 +55,7 @@ try:
   page=browser.new_page();req=[];page.on('request',lambda r:req.append(f'{urlsplit(r.url).scheme}://{urlsplit(r.url).netloc}'))
   try:
    stage='V11 page and provider setup'
-   page.goto(A);check('V11' in page.locator('header').inner_text(),'This is not V11. Deploy V11 first.')
+   page.goto(A);check('V11' in page.locator('#buildVersion').text_content(),'This is not V11. Deploy V11 first.')
    page.locator('#assistant > summary').click()
    page.wait_for_selector('#ns-key',timeout=30000);page.locator('#ns-key').fill(key)
    with page.expect_navigation(wait_until='domcontentloaded',timeout=45000):page.locator('#ns-apply').click()

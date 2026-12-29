@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page.on('request',lambda r:req.append(r.url))
     page.on('pageerror',lambda e:errors.append(str(e)))
     try:
-        page.goto(A);need('V11' in page.locator('header').inner_text(),'Expected V11, not deployed V10')
+        page.goto(A);need('V11' in page.locator('#buildVersion').text_content(),'Expected V11, not deployed V10')
         wait_routes(page)
         need(not any('/data/new-york/graph.bin' in u or '/data/boston/graph.bin' in u for u in req),'Preloaded unselected city')
         test_gpx(page,'bellevue')

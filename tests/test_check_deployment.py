@@ -41,6 +41,7 @@ class DeploymentGateTest(unittest.TestCase):
             self.assertIn("bridge/action-bridge.html", paths)
             self.assertIn("bridge/bridge-actions.js", paths)
             self.assertIn("runtime/sandbox-worker.js", paths)
+            self.assertIn("assistant-loader.mjs", paths)
             self.assertIn("data/graph.bin", paths)
             for region in ("new-york", "boston"):
                 self.assertIn(f"data/{region}/graph.bin", paths)

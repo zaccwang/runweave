@@ -55,3 +55,14 @@ and verification, not historical Stage 1 claims. The V3.1 gate passes
 seven offline Python tests in addition to 65 Node checks and the
 169-file deploy directory audit; the new public gate requires the
 owner's production build and publication.
+
+## V3.1.1 final UI polish candidate
+
+Workspace base matched V3.1 release and TLS hotfix archives byte for byte.
+Node regression: 68/68 passed (includes real worker and DOM workflow).
+Python release gate: 12/12 passed. Canonical region sync, demo fixture,
+170 public-file audit and 94 selected-asset local preflight passed.
+New browser test covers both sites and is enabled in CI; actual browser run
+in the build workspace was blocked by a missing Chromium executable.
+Owner local/hosted Chrome tests, real provider and production deployment
+are not claimed as complete. See docs/UI-V3.1.1.md.

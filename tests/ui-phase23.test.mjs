@@ -41,5 +41,5 @@ test('Phase 2.3: opt-in map overlay, chart description and native keyboard inspe
   assert.match(html,/id="elevation"[^>]*role="img"[^>]*aria-label="[^"]*distance slider for keyboard access/);
   assert.match(html,/type="range" id="routePosition"/);
   assert.match(html,/id="clearInspection"/);
-  assert.match(html,/V11\.1 · UI V3\.0/);
+  assert.match(html,/V11\.1 · UI V3\.1\.1/);
 });

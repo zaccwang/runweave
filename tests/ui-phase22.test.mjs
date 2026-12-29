@@ -55,7 +55,7 @@ test('Phase 2.2: full-width workout immediately follows map row; comparison rema
  const tools=id('agentTools'),glass=id('routeActions');
  assert.equal(tools.parent,comparison.parent);
  assert.equal(comparison.parent.children.indexOf(tools),comparison.parent.children.indexOf(comparison)+1);
- assert.equal(id('peer-compare').parent,id('assistant').parent);
+ assert.equal(id('peer-compare').parent,id('routeSidebar'));
  assert.equal(id('assistant').parent,id('execution-trace').parent);
  assert(ancestor(id('assistant'),n=>n===tools));
  assert.deepEqual(glass.children,[id('inspectWorkout'),id('download')]);

@@ -109,3 +109,25 @@ body > dialog button { margin-right: 8px; }
 .region-picker{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:15px 20px}.region-picker label{font-weight:700;font-size:16px}.region-picker p{margin:5px 0 0}.region-choice{display:flex;align-items:center;gap:8px;min-width:min(300px,100%)}.region-choice select{width:100%;min-width:160px;background:#fff;border:1px solid #b8c9bd;border-radius:8px;padding:9px 12px;color:#193b31;font:inherit}.context-authoritative{margin:12px 0 16px;border:1px solid #abcfc0;border-radius:10px;padding:14px;background:#f2f8f4}.context-authoritative[hidden]{display:none}.context-authoritative h3{font-size:15px;margin:0 0 8px;color:#185c4b}.context-authoritative .trace-result{padding:0;background:transparent;border:0;margin:0}.context-authoritative .context-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.context-kpis div{border:1px solid #d6e4d9;border-radius:8px;padding:9px;background:white}.context-kpis small{display:block;color:#546b61}.context-kpis strong{font-size:18px;color:#173c31}.context-time{font-size:17px;font-weight:700;color:#183f33}.context-authoritative .context-note{margin:5px 0}.context-authoritative .context-clothing{margin:5px 0;font-size:13px}@media(max-width:580px){.region-picker{align-items:stretch;flex-direction:column}.region-choice{min-width:0}.context-authoritative .context-kpis{grid-template-columns:1fr 1fr}}
 
 .credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.credit{font-size:10px}.context-note a{color:var(--green)}
+
+/* UI V3.1.1 — public compute node, not a second consumer app. */
+#retryRegion[hidden]{display:none!important}
+.overview .eyebrow{color:#315b96;font-weight:750}
+.overview h1{color:#244c78}
+.overview>div:first-child>p:not(.eyebrow){max-width:680px;color:var(--muted);margin:0;line-height:1.5}
+.node-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:13px}
+.node-links a{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border:1px solid #a9bbd5;border-radius:7px;color:#244c78;background:#eef3fa;text-decoration:none;font-size:13px;font-weight:700}
+.node-links a:hover{background:#e0eaf6}
+.node-links a:focus-visible,#assistant>summary:focus-visible{outline:3px solid #e3a457;outline-offset:2px}
+#assistant.panel{margin-top:24px;min-width:0;padding:14px 17px}
+#assistant>summary{cursor:pointer;font-weight:750;color:var(--ink);line-height:1.5;font-size:16px}
+#assistant>summary small{font-size:12px;font-weight:500;color:var(--muted);margin-left:9px}
+#assistant[open]>summary{padding-bottom:9px;border-bottom:1px solid var(--line)}
+#assistant:not([open]) #agent-app{display:none}
+#assistant .assistant-note{font-size:12px;color:var(--muted)}
+footer .build-meta{font-size:11px;color:var(--muted);margin-top:7px}
+@media(max-width:760px){
+ .node-links a{min-height:44px}
+ #assistant>summary{font-size:15px}
+ #assistant>summary small{margin-left:5px}
+}

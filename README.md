@@ -66,13 +66,13 @@ as described in [DEPLOY.md](DEPLOY.md). Use a new browser tab/profile for
 private testing; do not enter sensitive data or keys into project files.
 
 Browser checks: install Playwright (`python -m pip install playwright==1.62.0`)
-with Chrome installed; then run `python tests/ui-v3-browser.py`,
+with Chrome installed; then run `python tests/ui-v311-browser.py`, `python tests/ui-v3-browser.py`,
 `python tests/ui-phase28-browser.py` and `python tests/v11-browser.py`. The
-proposed V3.0 CI workflow runs these using installed Chromium and both local
+CI workflow runs these using installed Chromium and both local
 origins, without a real provider key. Actual provider testing is separate and
 may incur charges; see [tests](tests/README.md) and [V3.0](docs/UI-V3.0.md).
 
-For publishing the accepted V3.0 UI, follow the [V3.1 release gate](docs/UI-V3.1.md). Keep source/CI configured for local origins and build the public sites in a separate Git worktree.
+For publishing UI V3.1.1, follow the [V3.1.1 release guide](docs/UI-V3.1.1.md). Keep source/CI configured for local origins and build the public sites in a separate Git worktree.
 
 ## Tested region packs
 

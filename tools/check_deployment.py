@@ -1,4 +1,4 @@
-"""V3.1 static release gate. No model, weather, bridge execution, auth or writes to public sites."""
+"""V3.1.1 static release gate. No model, weather, bridge execution, auth or writes to public sites."""
 import argparse
 import hashlib
 import json
@@ -32,7 +32,7 @@ EXTRA = {
                  "context-ui.mjs", "context-contract.mjs", "weather.mjs",
                  "trace-panel.mjs", "trace-store.mjs", "product-demo.mjs",
                  "demo-data.mjs", "demo-model.mjs", "ui-presentation.mjs"),
-    "routeweave": ("callers.mjs", "public-gate.mjs", "developer.html"),
+    "routeweave": ("callers.mjs", "public-gate.mjs", "developer.html", "assistant-loader.mjs"),
 }
 PUBLIC_CORS = {"agent-manifest.json", "agent-mcp.json", "links.json",
                ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json"}
@@ -74,8 +74,9 @@ def check_config(root, run, route):
     peer = route+"/routeweave"
     guide = next(t for t in network["tools"] if t["name"] == "runweave_guide")
     need(peer in guide["tools"] and network.get("link_labels", {}).get(peer) == "RouteWeave", "RunWeave compiled network has wrong RouteWeave link.")
-    need("V11.1 · UI V3.0" in (a/"index.html").read_text(encoding="utf-8"), "Expected approved UI V3.0 in source.")
-    need((a/"assistant-loader.mjs").is_file(), "Missing deferred assistant source.")
+    for directory, version in ((a, "V11.1"), (b, "V11")):
+        need(f'id="buildVersion">{version} · UI V3.1.1</p>' in (directory/"index.html").read_text(encoding="utf-8"), f"{directory.name}: expected UI V3.1.1 footer marker.")
+        need((directory/"assistant-loader.mjs").is_file(), f"{directory.name}: missing deferred assistant source.")
     # Generated, public graph copies must equal the canonical approved copies.
     for region in REGIONS:
         prefix = Path("data") if region == "bellevue" else Path("data")/region
@@ -251,7 +252,7 @@ def main():
                 for error in errors:
                     print("FAIL:", error, flush=True)
             need(not failures, "Public asset verification failed. Do not mark release accepted.")
-        print(f"V3.1 {args.mode.upper()} PASS — static checks only; browser, Stage 1 and real model are separate.", flush=True)
+        print(f"V3.1.1 {args.mode.upper()} PASS — static checks only; browser, Stage 1 and real model are separate.", flush=True)
     except (ValueError, OSError, KeyError, StopIteration, TypeError) as exc:
         print("FAIL:", str(exc) if isinstance(exc, ValueError) else type(exc).__name__, file=sys.stderr)
         return 1

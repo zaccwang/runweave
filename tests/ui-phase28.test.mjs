@@ -18,7 +18,7 @@ test('Phase 2.8: selected-route actions follow candidates and precede the existi
  assert.match(app,/a\.download='runweave-'\+regionId\+'-route-'\+String\.fromCharCode\(97\+selected\)\+'\.gpx'/);
 });
 test('Phase 2.8: optional agent hub and consent remain distinct from local planning',()=>{
- const order=['id="comparisonPanel"','id="agentTools"','id="peer-compare"','id="peerGenerate"','id="assistant"','id="agent-app"','id="execution-trace"','id="how-it-works"'].map(k=>html.indexOf(k));
+ const order=['id="routeSidebar"','id="peer-compare"','id="peerGenerate"','id="routes"','id="comparisonPanel"','id="agentTools"','id="assistant"','id="agent-app"','id="execution-trace"','id="how-it-works"'].map(k=>html.indexOf(k));
  assert(order.every(n=>n>=0)&&order.every((n,i)=>i===0||n>order[i-1]));
  assert.match(html,/<a href="#agentTools">Agent<\/a>/);
  assert.match(html,/<section id="agentTools"[^>]*aria-labelledby="agentToolsHeading"[^>]*tabindex="-1">/);
