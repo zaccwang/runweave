@@ -56,3 +56,6 @@ agentic-web/
 **/runtime/generated/agent-runner.bundle.js
 # Historical Bellevue packer scratch output
 /data/
+
+/ui-phase2-screenshots/
+/ui-phase21-screenshots/

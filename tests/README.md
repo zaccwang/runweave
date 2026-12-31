@@ -17,6 +17,7 @@ Regression transformations are in the tests and weather module. Not a live
 forecast. See DATA-LICENSE.md.
 
 With both local origins serving and Playwright installed:
+- `python tests/ui-final-conformance-browser.py`: both root pages, desktop and 320px, explicit AI setup, official control marks, key-save reload and a real coverage action with an intercepted synthetic model. No real key/provider/peer traffic.
 - `python tests/ui-v32-browser.py`: RouteWeave service portal at five viewport widths, cold-load resource checks, real public coverage and route actions, raw response and trace, invalid request handling and separately computed local geometry/GPX. Use `--screenshots <private directory>` if desired.
 - `python tests/ui-v311-browser.py`: both sites, 1440/390/320 px, in-rail peer consent and trace, compact forecast empty state, specialist cold/one-time/deep-link boot and actual region retry failure/recovery. No real provider or forecast calls.
 - `python tests/ui-v3-browser.py`: desktop/mobile cold-load request assertions,
@@ -31,7 +32,7 @@ With both local origins serving and Playwright installed:
 - `python tests/v11-browser.py` uses the
 real Chrome UI and Action Bridge with a scripted provider for one specialist
 test. Use Chrome, Playwright and `--chromium-path` (or CHROMIUM_PATH) if required.
-The CI workflow installs pinned Playwright, Chromium, and runs these five
+The CI workflow installs pinned Playwright, Chromium, and runs these six
 scripts. None requires a real provider key or live forecast.
 `python tests/real-otari.py` is opt-in on deployed URLs, uses your own limited
 key, never writes it to a file, and may incur charges.

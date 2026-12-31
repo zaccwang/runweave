@@ -78,3 +78,19 @@ release tests, canonical region sync, demo fixture, 174-file public audit and
 New portal browser acceptance and updated V3.1.1 regression are enabled in CI.
 Chromium launch was blocked by the missing binary in this workspace. Owner
 Chrome, hosted bytes, actual partner/real-model acceptance remain to be done.
+
+## F1 submission conformance compatibility candidate
+
+The owner reported 100/100 hosted assets passing on the preceding build.
+Latest official Stage 1 passed its published-file checks but failed RunWeave
+P1: it selected the direct peer action, not the lazy AI UI. The Otari key
+precheck passed. P2–P6, RouteWeave Stage 1, partner check and real provider
+regression did not run. F1 adds the real setup launcher and official control
+marks, preserving the existing runtime and consent. See F1-CONFORMANCE.md.
+
+Development checks: 74/74 Node tests, 12/12 Python release tests, canonical
+region sync, 100 selected-asset local preflight, 174-file deploy audit, 261-file
+staged-content audit and demo fixture check passed. New scripted-provider
+browser test is included in CI; launching Chromium in the build workspace
+failed because the executable is missing. Owner browser and actual official
+Stage 1 acceptance are pending. No real provider call was attempted here.

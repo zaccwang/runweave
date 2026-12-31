@@ -1126,3 +1126,10 @@ footer .build-meta{font-size:11px;color:var(--muted);margin:7px 0 0}
  #peer-compare.peer-route-card{scroll-margin-top:110px}
  #peer-compare #peerGenerate{min-height:44px}
 }
+
+/* Final conformance: an explicit, keyboard-accessible optional AI entry. */
+.site-nav #assistantLaunch{font:inherit;font-size:13px;font-weight:650;color:var(--green);background:transparent;border:0;border-radius:3px;padding:4px 0;white-space:nowrap}
+.site-nav #assistantLaunch:hover{text-decoration:underline;text-underline-offset:4px}
+.site-nav #assistantLaunch:focus-visible{outline:3px solid #b45b23;outline-offset:3px}
+@media(max-width:760px){.site-nav #assistantLaunch{font-size:12px;min-height:32px}.site-nav{flex-wrap:wrap}}
+@media(max-width:365px){.site-nav #assistantLaunch{font-size:11px}}

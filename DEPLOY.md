@@ -1,6 +1,6 @@
 # Source-release local acceptance and deployment (PowerShell)
 
-**Current release candidate: follow [V3.2 RouteWeave service portal](docs/UI-V3.2.md).**
+**Current release candidate: follow [F1 conformance](docs/F1-CONFORMANCE.md) on top of the [V3.2 RouteWeave service portal](docs/UI-V3.2.md).**
 It keeps the public build in a separate worktree and adds byte/hash and
 header checks against the actual deployed origins. The instructions below
 are historical source-release context and manual live-weather verification.

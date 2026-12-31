@@ -317,6 +317,8 @@ if (typeof window !== "undefined") {
     details: document.querySelector("#assistant"),
     mount: document.querySelector("#agent-app"),
     status: document.querySelector("#assistant-status"),
+    launcher: document.querySelector("#assistantLaunch"),
+    location: window.location,
     start: () => AssistantMount.start(),
   });
 }

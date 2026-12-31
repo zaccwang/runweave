@@ -78,9 +78,9 @@ def inspect(path, data, mode):
     if "\0" in text:
         error(f"Binary content in text: {path}")
         return
-    # The single known placeholder is only permitted in the scripted browser test
+    # The single known placeholder is only permitted in the named scripted browser tests
     # and this script documenting it. Do not exempt arbitrary strings labelled "test".
-    if path in {"tests/v11-browser.py","tools/audit_release.py"}:
+    if path in {"tests/v11-browser.py","tests/ui-final-conformance-browser.py","tools/audit_release.py"}:
         text=text.replace(FAKE,"[known synthetic test credential]")
     # Patterns are defined as strings in this script; scan the other files.
     if path=="tools/audit_release.py":

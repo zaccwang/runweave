@@ -324,6 +324,8 @@ if (typeof window !== "undefined") {
     details,
     mount: document.querySelector("#agent-app"),
     status: document.querySelector("#assistant-status"),
+    launcher: document.querySelector("#assistantLaunch"),
+    location: window.location,
     start: () => AssistantMount.start(),
   });
 }

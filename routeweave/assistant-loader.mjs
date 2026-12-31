@@ -1,6 +1,16 @@
 // Load the optional AI UI only when the visitor opens it. Local planning and
 // direct peer consent/trace are independent and must not wait on this boot.
-export function installAssistantLoader({details, mount, status, start}) {
+// Mark the actual controls supplied by the reference runtime, using the
+// published Stage 1 control convention. No alternate test-only chat or key path.
+export function markAssistantControls(mount) {
+  for (const [id, mark] of Object.entries({
+    'ns-key': 'key', 'ns-apply': 'key-save', 'ns-input': 'input', 'ns-send': 'send',
+  })) {
+    mount.querySelector?.('#' + id)?.setAttribute('data-agent-check', mark);
+  }
+}
+
+export function installAssistantLoader({details, mount, status, start, launcher, location}) {
   let state = 'idle';
   let pending = null;
   function update(next, message) {
@@ -16,6 +26,7 @@ export function installAssistantLoader({details, mount, status, start}) {
     // A partial boot is not safe to repeat; reload is the explicit recovery.
     pending = Promise.resolve().then(start).then(engine => {
       if (!engine) throw new Error('Assistant did not start');
+      markAssistantControls(mount);
       update('ready'); // Preserve the provider status supplied by start().
       return engine;
     }).catch(() => {
@@ -26,6 +37,20 @@ export function installAssistantLoader({details, mount, status, start}) {
   }
   update('idle', 'Open to load the optional assistant.');
   details.addEventListener('toggle', activate);
+  if (launcher) {
+    const sync = () => launcher.setAttribute('aria-expanded', String(details.open));
+    launcher.addEventListener('click', () => {
+      // Ordinary visitor intent: open the same optional assistant. Retain the
+      // fragment so the reference runtime's key-save reload reopens the chat.
+      details.open = true;
+      if (location.hash !== '#assistant') location.hash = '#assistant';
+      details.scrollIntoView({block: 'start'});
+      sync();
+      activate();
+    });
+    details.addEventListener('toggle', sync);
+    sync();
+  }
   activate(); // Also handle an already-open disclosure or initial deep link.
   return {activate};
 }

@@ -5,7 +5,7 @@
 <a class="skip-link" href="#planner">Skip to planner</a>
 <header class="site-header">
   <a class="wordmark" href="#top" aria-label="RunWeave home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Run<span>Weave</span></a>
-  <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#agentTools">Agent</a></nav>
+  <nav class="site-nav" aria-label="Main navigation"><a href="#planner">Planner</a><a href="#compare">Routes</a><a href="#run-context">Context</a><a href="#agentTools">Agent</a><button type="button" id="assistantLaunch" aria-controls="assistant" aria-expanded="false" aria-label="AI assistant setup">Assistant setup</button></nav>
   <div class="header-end"><span class="header-place">Bellevue, WA</span></div>
 </header>
 <main id="top">
@@ -128,7 +128,7 @@
         <div class="results-head" id="compare"><div><h2 id="routesHeading">Choose your loop</h2><p id="resultsInfo" role="status"></p></div></div>
         <section id="peer-compare" class="peer-route-card" aria-labelledby="peerHeading">
           <div class="peer-copy"><h3 id="peerHeading">Independent route agent</h3><p>Review before sharing · No AI key</p></div>
-          <button type="button" class="secondary" id="peerGenerate" disabled>Ask RouteWeave</button>
+          <button type="button" class="secondary" id="peerGenerate" disabled>Compare with RouteWeave</button>
           <p id="peerStatus" class="context-status" role="status">Local only · No request sent.</p><div class="peer-links"><a id="peerLink" target="_blank" rel="noopener">About RouteWeave ↗</a><a class="trace-link" href="#execution-trace">Execution trace ↓</a></div>
         </section>
         <div id="routeTarget" class="route-target" hidden></div>

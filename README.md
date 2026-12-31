@@ -77,7 +77,7 @@ CI workflow runs these using installed Chromium and both local
 origins, without a real provider key. Actual provider testing is separate and
 may incur charges; see [tests](tests/README.md) and [V3.0](docs/UI-V3.0.md).
 
-For publishing the RouteWeave UI V3.2 service portal (RunWeave remains UI V3.1.1), follow the [V3.2 release guide](docs/UI-V3.2.md). Keep source/CI configured for local origins and build the public sites in a separate Git worktree.
+For the final Stage 1 compatibility hotfix, see [F1 conformance](docs/F1-CONFORMANCE.md). For publishing the RouteWeave UI V3.2 service portal (RunWeave remains UI V3.1.1), follow the [V3.2 release guide](docs/UI-V3.2.md). Keep source/CI configured for local origins and build the public sites in a separate Git worktree.
 
 ## Tested region packs
 
