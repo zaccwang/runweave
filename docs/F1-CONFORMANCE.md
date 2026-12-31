@@ -1,5 +1,7 @@
 # F1 — submission conformance compatibility hotfix
 
+**Hosted RunWeave Stage 1 passed. For the follow-up RouteWeave discovery issue, use [F1.1](F1-ROUTEWEAVE-CONFORMANCE.md).**
+
 Base: the owner-accepted, hosted RunWeave UI V3.1.1 and RouteWeave UI V3.2.
 The owner's final static check matched all 100 selected hosted assets
 (51 RunWeave + 49 RouteWeave). The official Stage 1 checker at

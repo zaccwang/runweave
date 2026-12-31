@@ -74,11 +74,14 @@
 .console-controls label{font-size:11px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;gap:4px;min-width:0}
 .console-controls select{width:100%;min-width:0;border:1px solid #bacbdc;background:#fff;color:var(--ink);border-radius:7px;padding:8px;font-size:13px}
 .editor-head,.raw-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:650}
-.service-portal .json-editor,.service-portal .response-json{
+.service-portal .json-editor,.service-portal .request-json,.service-portal .response-json{
  width:100%;min-width:0;margin:0;color:#dfeaff;background:#172c45;border:1px solid #334c6b;border-radius:8px;
  font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;padding:13px;
  white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;overflow:auto
 }
+.editor-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 14px;min-width:0}
+#requestEditor{min-width:0}
+.service-portal .request-json{min-height:280px;max-height:360px;white-space:pre-wrap}
 .service-portal .json-editor{min-height:280px;resize:vertical;white-space:pre}
 .service-portal .response-json{min-height:210px;max-height:320px;white-space:pre-wrap;overflow:auto}
 .portal-note{font-size:11px;line-height:1.5;color:var(--muted);margin:2px 0}

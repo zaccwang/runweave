@@ -94,3 +94,23 @@ staged-content audit and demo fixture check passed. New scripted-provider
 browser test is included in CI; launching Chromium in the build workspace
 failed because the executable is missing. Owner browser and actual official
 Stage 1 acceptance are pending. No real provider call was attempted here.
+
+## F1.1 RouteWeave discovery follow-up
+
+Owner F1 hosted check: 100/100 byte-verified public assets and scripted
+browser acceptance passed. Actual official RunWeave Stage 1 PASS (including
+real Otari 200, grounded capabilities, consent refusal and key isolation).
+RouteWeave static checks PASS, P1 FAIL, no model request; subsequent checks
+not reached. Cold RouteWeave portal's JSON textarea matches the official
+generic chat heuristic; actual selection is not logged. F1.1 replaces only
+the default JSON editor with a noneditable preview, creating the editor on
+explicit user intent. Prior RunWeave site bytes remain unchanged. Local
+official scripted-only check is a mandatory gate before deployment; see
+F1-ROUTEWEAVE-CONFORMANCE.md.
+
+Development verification: 74/74 Node tests, 12/12 Python deployment tests,
+region sync, 100 selected-asset local preflight, 174-file public audit,
+262-file staged-content audit and fixed demo fixture passed. The portal DOM
+regression checks executable sample preview, valid edit/close, invalid draft
+retention, refusal, real handler results and trace. Owner browser and local
+official checker are still pending.

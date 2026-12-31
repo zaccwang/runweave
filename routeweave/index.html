@@ -45,9 +45,9 @@
           <label for="actionSelect">Action<select id="actionSelect"><option value="generate_loops">generate_loops</option><option value="get_coverage">get_coverage</option></select></label>
           <label for="exampleRegion">Example region<select id="exampleRegion"></select></label>
         </div>
-        <div class="editor-head"><label for="requestJSON">Action arguments</label><button id="resetExample" class="portal-text" type="button">Load example</button></div>
-        <textarea id="requestJSON" class="json-editor" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="4096" aria-describedby="requestHelp" rows="12" required></textarea>
-        <p id="requestHelp" class="portal-note">Use public start IDs from coverage, not private coordinates or graph node IDs. Edit the JSON to test other plans.</p>
+        <div class="editor-head"><span id="argumentsLabel">Action arguments</span><div class="editor-actions"><button id="resetExample" class="portal-text" type="button">Load example</button><button id="editRequest" class="portal-text" type="button" aria-controls="requestEditor" aria-expanded="false">Edit JSON</button></div></div>
+        <div id="requestEditor"><pre id="requestPreview" class="request-json" aria-labelledby="argumentsLabel"></pre></div>
+        <p id="requestHelp" class="portal-note">Use public start IDs from coverage, not private coordinates or graph node IDs. Edit JSON to test other plans.</p>
         <button type="submit" id="executeAction" class="portal-primary">Execute action</button>
       </form>
       <div class="response-pane" aria-labelledby="responseHeading">

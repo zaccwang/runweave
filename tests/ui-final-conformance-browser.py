@@ -69,6 +69,9 @@ with sync_playwright() as pw:
                 need(not page.locator("#assistant").evaluate("e=>e.open"), "Cold assistant opened")
                 need(not any(p.endswith("/runtime/index.js") for p in paths), "Cold runtime import")
                 need(not provider_calls and control(page, "key").count() == 0, "Cold provider UI")
+                if label == "RouteWeave":
+                    need(page.locator("textarea, [contenteditable=true]").count() == 0,
+                         "A cold playground editor competes with assistant discovery")
                 launch = page.get_by_role("button", name="AI assistant setup")
                 need(launch.is_visible(), "Setup button hidden")
                 launch.click()

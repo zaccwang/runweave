@@ -8,7 +8,9 @@ const fmt=n=>n.toLocaleString('en-US');
 const json=v=>JSON.stringify(v,null,2);
 const execute=createPlaygroundExecutor();
 let busy=false,latest=null;
-const action=$('actionSelect'),region=$('exampleRegion'),request=$('requestJSON');
+const action=$('actionSelect'),region=$('exampleRegion');
+const editorHost=$('requestEditor'),preview=$('requestPreview'),editButton=$('editRequest');
+let requestText='',editor=null;
 for(const r of REGIONS){const o=el('option',r.name);o.value=r.id;region.append(o);}
 region.value=DEFAULT_REGION;
 $('serviceRegionCount').textContent=fmt(REGIONS.length);
@@ -38,17 +40,42 @@ function clearResponse(message='Ready to execute a request.'){
  $('copyResponse').disabled=true;$('copyStatus').textContent='';$('previewRequest').hidden=true;$('previewNote').hidden=true;
  $('previewRequest').href='./preview.html';state('idle','Not executed',message);
 }
-function loadExample(){request.value=json(exampleRequest(action.value,region.value));clearResponse();}
+function renderRequest(){
+ if(editor)editor.value=requestText;
+ else preview.textContent=requestText;
+}
+function loadExample(){
+ requestText=json(exampleRequest(action.value,region.value));renderRequest();clearResponse();
+}
+// Samples are executable immediately; the JSON editor only exists when the
+// visitor asks to edit raw arguments. It is not a chat input on the cold portal.
+function toggleEditor(){
+ if(busy)return;
+ if(editor){
+  requestText=editor.value;
+  editor=null;renderRequest();editorHost.replaceChildren(preview);
+  editButton.textContent='Edit JSON';editButton.setAttribute('aria-expanded','false');
+  editButton.focus();
+ }else{
+  editor=el('textarea',undefined,'json-editor');editor.id='requestJSON';
+  for(const [key,value] of Object.entries({spellcheck:'false',autocomplete:'off',autocapitalize:'off',maxlength:'4096',rows:'12','aria-labelledby':'argumentsLabel','aria-describedby':'requestHelp'}))editor.setAttribute(key,value);
+  const field=editor;
+  field.oninput=()=>{if(editor!==field)return;requestText=field.value;clearResponse('Request changed. Execute to get a new response.');};
+  renderRequest();editorHost.replaceChildren(editor);
+  editButton.textContent='Done editing';editButton.setAttribute('aria-expanded','true');
+  editor.focus();
+ }
+}
+editButton.onclick=toggleEditor;
 function choose(name,regionId=region.value){
  if(busy)return;action.value=name;region.value=regionId;loadExample();
  $('playgroundHeading').focus({preventScroll:true});$('playground').scrollIntoView({block:'start'});
 }
 for(const b of document.querySelectorAll('[data-action]'))b.addEventListener('click',()=>choose(b.dataset.action));
 $('resetExample').onclick=loadExample;action.onchange=loadExample;region.onchange=loadExample;
-request.oninput=()=>clearResponse('Request changed. Execute to get a new response.');
 function disableForm(disabled){
  busy=disabled;
- for(const node of [action,region,request,$('resetExample'),$('executeAction'),...document.querySelectorAll('[data-action],[data-region]')])node.disabled=disabled;
+ for(const node of [action,region,...(editor?[editor]:[]),editButton,$('resetExample'),$('executeAction'),...document.querySelectorAll('[data-action],[data-region]')])node.disabled=disabled;
  $('playgroundForm').setAttribute('aria-busy',String(disabled));
 }
 function table(head,rows){
@@ -90,7 +117,8 @@ function receipt(name,args,result,elapsedMs){
 $('playgroundForm').onsubmit=async event=>{
  event.preventDefault();if(busy)return;
  clearResponse();let args;
- try{args=parseRequest(request.value);}catch(e){state('invalid','Not executed',e.message);return;}
+ if(editor)requestText=editor.value;
+ try{args=parseRequest(requestText);}catch(e){state('invalid','Not executed',e.message);return;}
  const name=action.value,started=performance.now();
  disableForm(true);state('running','Executing','Running '+name+' locally…');
  try{

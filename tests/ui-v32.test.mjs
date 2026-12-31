@@ -18,6 +18,9 @@ test('V3.2: service portal is not a second runner planner; local preview preserv
  assert.match(html,/get_coverage/);assert.match(html,/generate_loops/);
  assert.match(html,/same public action handlers locally/);
  assert.match(html,/Geometry is not part of the public response/);
+ assert.doesNotMatch(html,/<textarea\b|contenteditable\s*=/i);
+ assert.match(html,/<pre id="requestPreview"/);
+ assert.match(html,/id="editRequest"[^>]*aria-expanded="false"/);
  assert.match(html,/href="\.\/developer\.html"/);assert.match(html,/href="\.\/routeweave\.network\.json"/);
  assert.match(html,/id="buildVersion"[^>]*>V11 · UI V3\.2/);
  assert.match(preview,/src="app\.mjs"/);assert.match(preview,/id="map"/);assert.match(preview,/id="download"/);
@@ -61,6 +64,7 @@ test('V3.2: real portal DOM controller exercises real worker, actual responses, 
   scrollIntoView(){}
  }
  const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new E()]));
+ ids.requestEditor.append(ids.requestPreview);
  ids.actionSelect.value='generate_loops';
  globalThis.document={getElementById:id=>ids[id],createElement:()=>new E(),querySelectorAll:()=>[]};
  globalThis.window={addEventListener(){}};
@@ -81,20 +85,35 @@ test('V3.2: real portal DOM controller exercises real worker, actual responses, 
  assert(coverage.ok);assert.equal(coverage.regionId,'bellevue');assert(coverage.publicStarts.some(r=>r.id===12));
  assert(files.every(f=>f.endsWith('graph.json')));assert.equal(threads.length,0);
  assert.equal(traceRows().at(-1).action,'get_coverage');
+ // A valid custom draft remains the executed public input after closing the editor.
+ ids.editRequest.onclick();const custom=ids.requestEditor.children[0];
+ custom.value='{"regionId":"boston"}';custom.oninput();ids.editRequest.onclick();
+ assert.equal(ids.requestEditor.children[0],ids.requestPreview);
+ assert.deepEqual(JSON.parse(ids.requestPreview.textContent),{regionId:'boston'});
+ await submit();assert.equal(JSON.parse(ids.responseJSON.textContent).regionId,'boston');
+ assert.equal(threads.length,0);
  ids.actionSelect.value='generate_loops';ids.actionSelect.onchange();
  ids.exampleRegion.value='new-york';ids.exampleRegion.onchange();
- const submitted=JSON.parse(ids.requestJSON.value);assert.equal(submitted.publicStartId,13);
- const pending=submit();assert.equal(ids.playground.dataset.state,'running');assert(ids.executeAction.disabled&&ids.requestJSON.disabled);
+ const submitted=JSON.parse(ids.requestPreview.textContent);assert.equal(submitted.publicStartId,13);
+ assert.equal(ids.requestEditor.children[0],ids.requestPreview);
+ const pending=submit();assert.equal(ids.playground.dataset.state,'running');assert(ids.executeAction.disabled&&ids.editRequest.disabled);
+ ids.editRequest.onclick();assert.equal(ids.requestEditor.children[0],ids.requestPreview);
  await pending;
  const result=JSON.parse(ids.responseJSON.textContent);
  assert.equal(ids.playground.dataset.state,'success');assert(result.ok);assert.equal(result.regionId,'new-york');assert.equal(result.graphVersion,getRegion('new-york').graphVersion);assert.equal(result.routeCount,3);
  assert.equal(result.checks.status,'pass');assert(!result.routes.some(r=>'nodes' in r||'geometry' in r));assert.equal(result.targetKm,5.25);
  assert.equal(traceRows().at(-1).channel,'Local API playground');assert.deepEqual(traceRows().at(-1).result,result);
  assert.deepEqual(parsePreviewRequest(ids.previewRequest.href.slice(ids.previewRequest.href.indexOf('#'))),submitted);assert(!ids.previewRequest.hidden);
- assert(!ids.executeAction.disabled&&!ids.requestJSON.disabled);
- ids.requestJSON.value='{';ids.requestJSON.oninput();assert(ids.previewRequest.hidden&&ids.copyResponse.disabled);await submit();assert.equal(ids.playground.dataset.state,'invalid');
+ assert(!ids.executeAction.disabled&&!ids.editRequest.disabled);
+ ids.editRequest.onclick();let editor=ids.requestEditor.children[0];assert.equal(editor.id,'requestJSON');assert.equal(editor.value,JSON.stringify(submitted,null,2));
+ assert.equal(ids.editRequest.attrs['aria-expanded'],'true');
+ editor.value='{';editor.oninput();assert(ids.previewRequest.hidden&&ids.copyResponse.disabled);
+ ids.editRequest.onclick();assert.equal(ids.requestEditor.children[0],ids.requestPreview);assert.equal(ids.requestPreview.textContent,'{');
+ assert.equal(ids.editRequest.attrs['aria-expanded'],'false');
+ await submit();assert.equal(ids.playground.dataset.state,'invalid');
+ ids.editRequest.onclick();editor=ids.requestEditor.children[0];assert.equal(editor.value,'{');
  const traceCount=traceRows().length;
- ids.requestJSON.value=JSON.stringify({...submitted,private:'SECRET_SENTINEL'});ids.requestJSON.oninput();await submit();
+ editor.value=JSON.stringify({...submitted,private:'SECRET_SENTINEL'});editor.oninput();await submit();
  assert.equal(ids.playground.dataset.state,'refused');assert.equal(JSON.parse(ids.responseJSON.textContent).code,'INVALID_REQUEST');assert(ids.previewRequest.hidden);
  assert.equal(traceRows().length,traceCount+1);assert(!JSON.stringify(traceRows()).includes('SECRET_SENTINEL'));assert(!JSON.stringify(exportTrace()).includes('SECRET_SENTINEL'));
 });
