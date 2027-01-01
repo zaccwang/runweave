@@ -1,5 +1,32 @@
 # Evidence and validation scope
 
+## Latest accepted release — F1 / F1.1 (December 31, 2026)
+
+The [final acceptance report](evidence/F1-FINAL-ACCEPTANCE.md) supersedes the
+pending-acceptance statuses in older sections below. The owner reported
+100/100 selected hosted assets, hosted browser regression, both normal
+public roots passing official Stage 1 with real model requests, an OK
+partner check and 5/5 real Otari integrated scenarios. The RunWeave hosted
+inventory digest was unchanged between F1 and F1.1. These are owner-run
+results, not independent certification, field validation or judging approval.
+Live forecast verification is separate.
+
+### Historical regional feasibility (separate local environments)
+
+| Study area | At least one loop | All three | Chrome Worker P95 |
+|---|---:|---:|---:|
+| Bellevue | 72 / 76 | 71 / 76 | 206.95 ms |
+| New York | 101 / 104 | 98 / 104 | 149.5 ms |
+| Boston | 120 / 120 | 120 / 120 | 205.3 ms |
+
+These earlier graph/worker measurements are not a controlled cross-region
+speed comparison, a public cold-load measurement, or a field study. Raw
+historical benchmark receipts are in [evidence/](evidence/).
+
+The following dated sections describe development history. Statements about
+tests still pending apply to the specific historical revision in that section,
+not the final accepted F1.1 public build.
+
 ## Historical owner-run validation
 - Bellevue V5 actual Chrome/Node 76 scenarios: 72 at least one route, 71 all
   three routes; browser compute P95 206.95 ms.
